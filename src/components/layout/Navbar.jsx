@@ -106,7 +106,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
             >
               <Bell size={21} />
               {unread > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-saffron text-white text-[11px] font-bold inline-flex items-center justify-center">
+                <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-saffron text-ink text-[11px] font-bold inline-flex items-center justify-center">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}

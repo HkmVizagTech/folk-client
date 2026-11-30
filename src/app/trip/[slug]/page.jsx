@@ -1,0 +1,45 @@
+import { notFound } from 'next/navigation';
+import AppRoute from '../../../app-shell/AppRoute';
+import { SITE } from '../../../content/site';
+import { SITE_URL, buildMetadata, fetchTrips, jsonLd } from '../../../lib/seo/site';
+
+export const revalidate = 300;
+
+const getTrip = async (slug) => (await fetchTrips([{ field: 'slug', op: '==', value: slug }]))[0] || null;
+const iso = (v) => (v ? new Date(String(v)).toISOString() : undefined);
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const trip = await getTrip(slug);
+  if (!trip) return { title: 'Yatra', robots: { index: false } };
+  const description = trip.subtitle || (trip.description || '').slice(0, 160) || `A FOLK Vizag yatra to ${trip.location || 'a holy place'}.`;
+  return buildMetadata({ title: trip.title, description, path: `/trip/${slug}`, image: trip.coverImage || '/og_image.png' });
+}
+
+export default async function TripRoute({ params }) {
+  const { slug } = await params;
+  const trip = await getTrip(slug);
+  if (!trip && process.env.NEXT_PUBLIC_STRICT_TRIP_404 === '1') notFound();
+
+  const ld = trip && {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: trip.title,
+    description: trip.description || trip.subtitle,
+    startDate: iso(trip.startDate),
+    endDate: iso(trip.endDate),
+    image: trip.coverImage ? [trip.coverImage] : undefined,
+    eventStatus: trip.status === 'cancelled' ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: trip.location || trip.meetingPoint || 'Visakhapatnam', address: trip.location || SITE.contact.address },
+    organizer: { '@type': 'Organization', name: SITE.name, url: SITE_URL },
+    offers: trip.price != null ? { '@type': 'Offer', price: trip.price, priceCurrency: 'INR', url: `${SITE_URL}/trip/${slug}`, availability: trip.registrationOpen === false ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } : undefined,
+  };
+
+  return (
+    <>
+      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />}
+      <AppRoute />
+    </>
+  );
+}

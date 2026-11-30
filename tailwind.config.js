@@ -1,42 +1,62 @@
 /** @type {import('tailwindcss').Config} */
 
+import plugin from 'tailwindcss/plugin';
+import { THEMES, DEFAULT_THEME, themeVars } from './src/theme/palettes.js';
+
 // FOLK Vizag design tokens: warm, ISKCON-style.
-// Cream and white surfaces, traditional saffron, deep maroon and temple gold.
-// Token names are kept from the previous theme (navy, ink, marigold, ...), so
-// every screen follows the palette. "navy" resolves to maroon, the accent for
-// icons and chips; the logo keeps its own navy.
+// Brand colours are CSS variables defined per theme in src/theme/palettes.js, so
+// a theme switch recolours every screen. Token names are kept from earlier
+// themes (navy, ink, marigold, ...): "navy" is the primary colour, "saffron"
+// the highlight, "marigold" the gold. The logo keeps its own colours.
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 const navy = {
-  50: '#FBF0EE',
-  100: '#F4DAD5',
-  200: '#E6B3AA',
-  300: '#D3857A',
-  400: '#B85A4E',
-  500: '#9C3A30',
-  600: '#8A2C25',
-  700: '#7A1F2B', // deep maroon
-  800: '#5F1822',
-  900: '#43111A',
-  DEFAULT: '#7A1F2B',
+  50: v('navy-50'), 100: v('navy-100'), 200: v('navy-200'), 300: v('navy-300'), 400: v('navy-400'),
+  500: v('navy-500'), 600: v('navy-600'), 700: v('navy-700'), 800: v('navy-800'), 900: v('navy-900'),
+  DEFAULT: v('navy-700'),
 };
 
 const saffron = {
-  light: '#F6A660',
-  DEFAULT: '#E8731C',
-  dark: '#C45A0E',
-  50: '#FEF3E8',
-  100: '#FCE3CC',
-  600: '#C45A0E',
+  light: v('saffron-light'),
+  DEFAULT: v('saffron'),
+  dark: v('saffron-dark'),
+  50: v('saffron-50'),
+  100: v('saffron-100'),
+  600: v('saffron-dark'),
 };
 
 const marigold = {
-  light: '#F3D98E',
-  DEFAULT: '#D9A63A', // temple gold
-  dark: '#A87A1C',
+  light: v('marigold-light'),
+  DEFAULT: v('marigold'),
+  dark: v('marigold-dark'),
 };
+
+// Fresh accents shared by every theme: used sparingly, as tints and small icon
+// chips, never as large fills. Coral is soft, not orange.
+const leaf = {
+  DEFAULT: '#5E8C6E',
+  dark: '#3E6B50',
+  50: '#EAF3EC',
+  100: '#D6E7DB',
+};
+
+const coral = {
+  DEFAULT: '#D9786A',
+  dark: '#B04F41',
+  50: '#FCEEEA',
+  100: '#F7D9D2',
+};
+
+// Writes the variables for every theme: the default on :root, each theme under [data-theme].
+const themes = plugin(({ addBase }) => {
+  const base = { ':root': themeVars(THEMES[DEFAULT_THEME]) };
+  Object.entries(THEMES).forEach(([name, t]) => { base[`[data-theme="${name}"]`] = themeVars(t); });
+  addBase(base);
+});
 
 export default {
   content: [
-    "./index.html",
+    "./src/app/**/*.{js,jsx}",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
@@ -58,16 +78,22 @@ export default {
         navy,
         saffron,
         marigold,
+        leaf,
+        coral,
+        sand: v('sand'),
+        blush: v('blush'),
+        sage: v('sage'),
+        night: { DEFAULT: '#1B1013', soft: '#26171B', line: 'rgba(255,255,255,0.08)' },
         paper: {
-          DEFAULT: '#FBF6EC', // cream
-          dark: '#F3EADB',
+          DEFAULT: v('paper'), // warm cream
+          dark: v('paper-dark'),
         },
-        line: '#EADFCB',
+        line: v('line'),
         // Legacy names, re-pointed:
         gold: marigold,
         cream: {
-          DEFAULT: '#FBF6EC',
-          dark: '#F3EADB',
+          DEFAULT: v('paper'),
+          dark: v('sand'),
         },
         celestial: {
           light: navy[100],
@@ -76,13 +102,13 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
-        display: ['Lora', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Poppins', 'system-ui', 'sans-serif'],
+        display: ['var(--font-sans)', 'Poppins', 'system-ui', 'sans-serif'],
         // Legacy families resolve to the new faces.
-        inter: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
-        poppins: ['Lora', 'Georgia', 'serif'],
-        cinzel: ['Lora', 'Georgia', 'serif'],
-        playfair: ['Lora', 'Georgia', 'serif'],
+        inter: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        poppins: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        cinzel: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        playfair: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         '2xl': '1rem',
@@ -111,5 +137,5 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [themes],
 }

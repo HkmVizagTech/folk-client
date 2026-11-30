@@ -14,7 +14,7 @@ const Bar = ({ day, scale }) => {
         <div data-bar style={{ height: `${pct}%` }} className={cn('absolute inset-x-0 bottom-0 origin-bottom rounded-xl transition-[height] duration-500 ease-out', day.done ? 'bg-gradient-to-t from-saffron to-marigold' : 'bg-saffron-light/60')} />
         {tick !== null && <span style={{ bottom: `${tick}%` }} className="absolute inset-x-[-3px] border-t-2 border-dashed border-navy/40" aria-hidden="true" />}
       </div>
-      <span className={cn('inline-flex h-6 w-6 items-center justify-center rounded-full', day.done ? 'bg-saffron text-white' : 'bg-transparent')} aria-hidden="true">
+      <span className={cn('inline-flex h-6 w-6 items-center justify-center rounded-full', day.done ? 'bg-saffron text-ink' : 'bg-transparent')} aria-hidden="true">
         {day.done && <Check size={13} />}
       </span>
       <span className={cn('text-[12px] font-semibold', day.isToday ? 'text-navy' : 'text-ink-muted')}>{day.label}</span>

@@ -32,7 +32,7 @@ const TopPerformers = ({ users, onViewAll }) => (
     actions={<Button variant="ghost" size="sm" onClick={onViewAll}>View all</Button>}
   >
     {users.length === 0 ? (
-      <EmptyState icon={Trophy} title="No devotees yet" />
+      <EmptyState icon={Trophy} title="No members yet" />
     ) : (
       <ul className="-mx-2 max-h-[420px] divide-y divide-line/60 overflow-y-auto pr-1">
         {users.map((u, i) => <Row key={u.id} user={u} rank={i + 1} />)}

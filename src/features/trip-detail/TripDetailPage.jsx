@@ -30,6 +30,7 @@ import FaqSection from './components/FaqSection'
 import ContactBand from './components/ContactBand'
 import OtherTrips from './components/OtherTrips'
 import Lightbox from './components/Lightbox'
+import SectionNav from './components/SectionNav'
 
 // In-app the shell adds p-4 sm:p-6 md:p-10: cancel exactly that so the hero runs full-bleed.
 const BLEED = '-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 md:-mx-10 md:-mt-10'
@@ -86,6 +87,15 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
     cancelling: actions.cancelling, onCancel: actions.cancelRegistration,
   }
 
+  const navItems = [
+    trip.description && { id: 'about', label: 'About' },
+    content.locations.length > 0 && { id: 'places', label: 'Places' },
+    content.itinerary.length > 0 && { id: 'itinerary', label: 'Itinerary' },
+    (content.inclusions.length > 0 || content.exclusions.length > 0) && { id: 'included', label: 'Included' },
+    content.gallery.length > 0 && { id: 'gallery', label: 'Photos' },
+    { id: 'faq', label: 'FAQ' },
+  ].filter(Boolean)
+
   const page = (
     <Page width="max-w-none" className={isPublicView ? '' : BLEED} revealKey={trip.id}>
       <YatraStyles />
@@ -94,7 +104,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
         registrationClosed={registrationClosed} onBack={goBack}
       />
 
-      <div className="bg-paper">
+      <div className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />
 
@@ -109,7 +119,8 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
               </div>
             </aside>
 
-            <div className="min-w-0 space-y-6 sm:space-y-10 lg:order-1 lg:col-span-2">
+            <div className="min-w-0 space-y-10 sm:space-y-14 lg:order-1 lg:col-span-2">
+              <SectionNav items={navItems} topClass={isPublicView ? 'top-[70px]' : 'top-0'} />
               {hasNoContent(trip, content) && <ComingSoon />}
               {trip.description && <AboutSection description={trip.description} />}
               <PlacesSection locations={content.locations} tripTitle={trip.title} />

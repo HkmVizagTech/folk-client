@@ -12,11 +12,11 @@ const CONTACT_CARDS = [
 ];
 
 const ContactCard = ({ Icon, title, body }) => (
-  <li data-reveal className="flex items-start gap-4 rounded-2xl border border-line bg-paper p-5 shadow-soft">
+  <li data-reveal className="flex items-start gap-3 rounded-2xl border border-line bg-paper p-4 shadow-soft sm:gap-4 sm:p-5">
     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-saffron-dark shadow-soft">
       <Icon size={22} aria-hidden="true" />
     </span>
-    <div>
+    <div className="min-w-0">
       <h3 className="font-display text-[17px] font-semibold text-ink">{title}</h3>
       <p className="mt-1 text-[15px] leading-6 text-ink-muted">{body}</p>
     </div>
@@ -24,20 +24,20 @@ const ContactCard = ({ Icon, title, body }) => (
 );
 
 const StepsPanel = ({ onLoginClick }) => (
-  <div data-reveal className="relative overflow-hidden rounded-3xl bg-navy-900 p-7 shadow-premium-2xl sm:p-10">
-    <Mandala className="pointer-events-none absolute -right-24 -top-24 w-80 text-marigold/15" />
+  <div data-reveal className="relative overflow-hidden rounded-3xl panel-soft border border-line p-7 shadow-card sm:p-10">
+    <Mandala className="pointer-events-none absolute -right-32 -top-32 w-72 text-saffron/[0.10]" />
     <div className="relative">
-      <p className="kicker text-marigold">Getting started</p>
-      <h3 className="mt-3 font-display text-[28px] font-semibold leading-[1.15] text-white sm:text-[34px]">
-        Three steps and <span className="text-marigold">you are in.</span>
+      <p className="kicker">Getting started</p>
+      <h3 className="mt-3 font-display text-[28px] font-semibold leading-[1.15] text-ink sm:text-[34px]">
+        Three steps and <span className="text-navy">you are in.</span>
       </h3>
       <ol className="mt-8 space-y-5">
         {JOIN_STEPS.map((s) => (
           <li key={s.step} className="flex gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 font-display text-[14px] font-bold text-marigold">{s.step}</span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-white font-display text-[14px] font-bold text-saffron-dark">{s.step}</span>
             <div>
-              <p className="text-[16px] font-bold text-white">{s.title}</p>
-              <p className="mt-1 text-[14px] leading-6 text-white/65">{s.body}</p>
+              <p className="text-[16px] font-bold text-ink">{s.title}</p>
+              <p className="mt-1 text-[14px] leading-6 text-ink-muted">{s.body}</p>
             </div>
           </li>
         ))}
@@ -52,7 +52,7 @@ const StepsPanel = ({ onLoginClick }) => (
 const ContactSection = ({ onLoginClick }) => (
   <LandingSection id="contact">
     <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-      <div className="lg:col-span-6">
+      <div className="min-w-0 lg:col-span-6">
         <SectionHeading
           eyebrow="Contact"
           title="Come by, or just"
@@ -63,7 +63,7 @@ const ContactSection = ({ onLoginClick }) => (
           {CONTACT_CARDS.map((c) => <ContactCard key={c.title} {...c} />)}
         </ul>
       </div>
-      <div className="lg:col-span-6"><StepsPanel onLoginClick={onLoginClick} /></div>
+      <div className="min-w-0 lg:col-span-6"><StepsPanel onLoginClick={onLoginClick} /></div>
     </div>
   </LandingSection>
 );

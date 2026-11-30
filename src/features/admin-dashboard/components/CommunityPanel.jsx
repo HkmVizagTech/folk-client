@@ -12,14 +12,14 @@ const StageStrip = ({ users }) => {
   const total = users.length || 1
   return (
     <div>
-      <h4 className="mb-3 text-[12px] font-semibold uppercase tracking-label text-ink-muted">Devotees by journey stage</h4>
+      <h4 className="mb-3 text-[12px] font-semibold uppercase tracking-label text-ink-muted">FOLK members by journey stage</h4>
       <div className="flex h-2.5 gap-1 overflow-hidden rounded-full">
         {STAGES.map((s, i) => {
           const count = users.filter((u) => stageOf(u) === s.id).length
           return (
             <span
               key={s.id}
-              title={`${s.label}: ${count} devotees`}
+              title={`${s.label}: ${count} members`}
               className="h-full rounded-full transition-all duration-700"
               style={{ width: `${(count / total) * 100}%`, minWidth: count > 0 ? 6 : 0, backgroundColor: stagePalette[i] }}
             />
@@ -35,7 +35,7 @@ const StageStrip = ({ users }) => {
 }
 
 const CommunityPanel = ({ users, onExport }) => (
-  <PanelCard icon={Users} tone="maroon" title="Devotee reports">
+  <PanelCard icon={Users} tone="maroon" title="Member reports">
     <ul className="space-y-4">
       {roleBreakdown(users).map((r) => <MetricBar key={r.label} label={r.label} value={r.count} max={users.length || 1} tone={r.tone} />)}
     </ul>

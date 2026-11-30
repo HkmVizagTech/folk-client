@@ -38,10 +38,10 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
     <Modal
       open
       onClose={onClose}
-      title={devotee ? 'Edit devotee' : 'Add new devotee'}
+      title={devotee ? 'Edit member' : 'Add new member'}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" form="devotee-form" loading={saving}>{devotee ? 'Update devotee' : 'Save devotee'}</Button>
+        <Button type="submit" form="devotee-form" loading={saving}>{devotee ? 'Update member' : 'Save member'}</Button>
       </>}
     >
       <form id="devotee-form" onSubmit={submit} className="space-y-4">
@@ -53,7 +53,7 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
           <Field label="Role" hint={isAdmin ? undefined : 'Only an admin can change roles'}>
             {isAdmin ? (
               <Select value={form.role} onChange={set('role')}>
-                <option value="devotee">Devotee</option>
+                <option value="devotee">FOLK member</option>
                 <option value="folks_head">Folks Head</option>
                 <option value="admin">Admin</option>
               </Select>

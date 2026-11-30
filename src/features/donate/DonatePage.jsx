@@ -11,8 +11,8 @@ const DonatePage = () => {
     <Page width="max-w-6xl">
       <PageHeader
         kicker="Donations"
-        title="Give with devotion"
-        description="Every contribution keeps the temple programs, prasadam distribution and Gita education flourishing. Choose a cause and give securely via UPI or card."
+        title="Donate"
+        description="Support temple programs, prasadam and Gita classes. Pay by UPI or card."
       />
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-3" role="radiogroup" aria-label="Choose a cause">

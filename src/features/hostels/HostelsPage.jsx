@@ -27,8 +27,8 @@ const HostelsPage = () => {
     <Page revealKey={listings.loading}>
       <PageHeader
         kicker="Youth residency"
-        title="FOLK hostels"
-        description="Ongoing rooms and beds for youth devotees. Browse and request your stay."
+        title="Hostel stay"
+        description="Rooms and beds for youth members. Look around and ask for a place."
         actions={isStaff && <Button onClick={dialogs.listing.openCreate}><Plus size={18} aria-hidden="true" /> New listing</Button>}
       />
 
@@ -43,7 +43,7 @@ const HostelsPage = () => {
       {isStaff && (
         <Section
           title="Manage bookings"
-          action={bookings.pending.length > 0 && <Badge tone="saffron" className="bg-saffron text-white">{bookings.pending.length} pending</Badge>}
+          action={bookings.pending.length > 0 && <Badge tone="saffron" className="bg-saffron text-ink">{bookings.pending.length} pending</Badge>}
         >
           <ManageBookings bookings={bookings.bookings} loading={bookings.loading} onStatus={bookings.setStatus} />
         </Section>

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { BookOpenText, Check, Flame, QrCode } from 'lucide-react'
 import { Badge, Button, Skeleton } from '../../../components/ui'
 import ProgressRing from '../../../components/ui/ProgressRing'
@@ -6,30 +6,45 @@ import { Lotus } from '../../../components/site/Ornament'
 import { useCountUp } from '../../../hooks/useCountUp'
 import { gsap, useGSAP, prefersReducedMotion, EASE } from '../../../lib/motion'
 
-const GHOST_LIGHT = 'border-2 border-white/70 bg-transparent text-white shadow-none hover:bg-white hover:text-ink'
+const GHOST_LIGHT = 'border border-ink/15 bg-white text-ink shadow-none hover:bg-ink hover:text-white'
 
-const JapaRing = ({ rounds, target, done, loading }) => {
+/** Ring diameter: compact on phones so the greeting and actions share the first screen. */
+const useRingSize = () => {
+  const [size, setSize] = useState(96)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)')
+    const update = () => setSize(mq.matches ? 160 : 96)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return size
+}
+
+const JapaRing = ({ rounds, target, done, loading, size }) => {
   const shown = useCountUp(rounds)
-  if (loading) return <Skeleton className="h-[160px] w-[160px] rounded-full bg-white/10" />
+  const big = size >= 160
+  if (loading) return <Skeleton className="rounded-full" style={{ width: size, height: size }} />
   return (
     <ProgressRing
       value={rounds}
       max={target}
-      size={160}
-      stroke={12}
-      trackClass="text-white/20"
-      barClass={done ? 'text-marigold' : 'text-saffron-light'}
+      size={size}
+      stroke={big ? 12 : 9}
+      trackClass="text-ink/10"
+      barClass={done ? 'text-navy' : 'text-saffron'}
       label={`${rounds} of ${target} rounds today`}
     >
-      <span className="font-display text-[40px] font-bold leading-none">{shown}</span>
-      <span className="mt-1 text-[11px] font-bold uppercase tracking-label text-white/70">of {target} rounds</span>
+      <span className={`font-display font-bold leading-none ${big ? 'text-[40px]' : 'text-[28px]'}`}>{shown}</span>
+      <span className={`mt-1 font-bold uppercase tracking-label text-ink-muted ${big ? 'text-[11px]' : 'text-[9px]'}`}>of {target}</span>
     </ProgressRing>
   )
 }
 
-/** Greeting, verse of the day and today's japa ring. */
+/** Greeting, today's japa ring (tap it to log), the main actions and the verse of the day. */
 const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, streak, loading, hasLog, onLog, onQR }) => {
   const ref = useRef(null)
+  const ringSize = useRingSize()
   useGSAP(() => {
     if (prefersReducedMotion()) return
     gsap.timeline({ defaults: { ease: EASE } })
@@ -38,38 +53,47 @@ const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, stre
   }, { scope: ref })
 
   return (
-    <section ref={ref} className="hero-devotional relative overflow-hidden rounded-3xl text-white shadow-premium-xl">
-      <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:p-10">
-        <div className="min-w-0">
-          <p data-hero-in className="text-[13px] font-semibold uppercase tracking-[0.14em] text-marigold-light/90">{greeting}</p>
-          <h1 data-hero-in className="mt-2 font-display text-[30px] font-semibold leading-[1.12] sm:text-[40px] lg:text-[44px]">
+    <section ref={ref} className="panel-soft relative overflow-hidden rounded-3xl border border-line text-ink shadow-card">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-5 p-4 sm:p-8 lg:gap-x-12 lg:p-10">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <p data-hero-in className="text-[12px] font-semibold uppercase tracking-[0.14em] text-saffron-dark sm:text-[13px]">{greeting}</p>
+          <h1 data-hero-in className="mt-1 font-display text-[24px] font-semibold leading-[1.15] sm:mt-2 sm:text-[36px] lg:text-[44px]">
             Hare Krishna, <span className="user-text">{name}</span>
           </h1>
-          <Badge data-hero-in dot className="mt-4 h-8 border border-marigold/50 bg-white/10 px-3.5 text-marigold-light">{stageName} member</Badge>
-
-          <figure data-hero-in className="mt-6 max-w-xl border-l-2 border-marigold/60 pl-4">
-            <blockquote className="user-text font-display text-[17px] italic leading-relaxed text-white/90 sm:text-[18px]">“{verse.text}”</blockquote>
-            <figcaption className="mt-2 inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-label text-marigold-light/90">
-              <BookOpenText size={14} aria-hidden="true" /> {verse.ref}
-            </figcaption>
-          </figure>
-
-          <div data-hero-in className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" onClick={onLog} className="shadow-premium-xl">{hasLog ? 'Update today’s rounds' : 'Log today’s rounds'}</Button>
-            <Button size="lg" variant="ghost" onClick={onQR} className={GHOST_LIGHT}><QrCode size={18} aria-hidden="true" /> My check-in QR</Button>
+          <div data-hero-in className="mt-3 flex flex-wrap items-center gap-2">
+            <Badge dot className="h-8 border border-saffron/25 bg-saffron-50 px-3 text-saffron-dark">{stageName} member</Badge>
+            {!done && streak > 0 && (
+              <Badge className="h-8 bg-coral-50 px-3 text-coral-dark"><Flame size={14} aria-hidden="true" /> {streak} day streak</Badge>
+            )}
+            {done && <Badge className="h-8 bg-leaf-50 px-3 text-leaf-dark"><Check size={14} aria-hidden="true" /> Target reached</Badge>}
           </div>
         </div>
 
-        <div data-hero-ring className="flex flex-col items-center gap-3 justify-self-center lg:justify-self-end">
-          <JapaRing rounds={rounds} target={target} done={done} loading={loading} />
-          <p className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-white/85">
-            {done
-              ? <><Check size={16} className="text-marigold" aria-hidden="true" /> Target reached, Jaya!</>
-              : <><Flame size={16} className="text-saffron-light" aria-hidden="true" /> {streak} day streak{streak > 0 ? ', keep it alive' : ''}</>}
-          </p>
+        <button
+          type="button"
+          onClick={onLog}
+          data-hero-ring
+          aria-label={hasLog ? 'Update today’s rounds' : 'Log today’s rounds'}
+          className="col-start-2 row-start-1 justify-self-end rounded-full transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy lg:row-span-3 lg:self-center lg:hover:scale-[1.03]"
+        >
+          <JapaRing rounds={rounds} target={target} done={done} loading={loading} size={ringSize} />
+        </button>
+
+        <div data-hero-in className="col-span-2 flex gap-3 lg:col-span-1 lg:col-start-1">
+          <Button size="lg" onClick={onLog} className="min-w-0 flex-1 shadow-premium-xl sm:flex-none">{hasLog ? 'Update today’s rounds' : 'Log today’s rounds'}</Button>
+          <Button size="lg" variant="secondary" onClick={onQR} aria-label="My check-in QR" className={`${GHOST_LIGHT} shrink-0 px-4 sm:px-7`}>
+            <QrCode size={20} aria-hidden="true" /> <span className="hidden sm:inline">My check-in QR</span>
+          </Button>
         </div>
+
+        <figure data-hero-in className="col-span-2 max-w-xl border-l-2 border-saffron/50 pl-4 lg:col-span-1 lg:col-start-1">
+          <blockquote className="user-text line-clamp-2 font-display text-[15px] italic leading-relaxed text-ink-soft sm:line-clamp-none sm:text-[18px]">“{verse.text}”</blockquote>
+          <figcaption className="mt-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-label text-saffron-dark sm:mt-2 sm:text-[12px]">
+            <BookOpenText size={14} aria-hidden="true" /> {verse.ref}
+          </figcaption>
+        </figure>
       </div>
-      <Lotus className="absolute bottom-4 right-6 hidden text-marigold/40 sm:block" />
+      <Lotus className="absolute bottom-4 right-6 hidden text-saffron/30 sm:block" />
     </section>
   )
 }

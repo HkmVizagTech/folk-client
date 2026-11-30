@@ -21,7 +21,7 @@ const PaymentMethodPicker = ({ value, onChange, payNow }) => {
                 active ? 'border-saffron bg-saffron-50 shadow-md' : 'border-line bg-white hover:border-marigold/60')}
             >
               <span className="flex items-center gap-2.5">
-                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', active ? 'bg-saffron text-white' : 'bg-paper text-saffron-dark')}><Icon size={18} /></span>
+                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', active ? 'bg-saffron text-ink' : 'bg-paper text-saffron-dark')}><Icon size={18} /></span>
                 <span className="user-text min-w-0 text-[14px] font-semibold leading-tight text-ink">{title}</span>
                 {active && <Check size={16} className="ml-auto shrink-0 text-saffron" />}
               </span>

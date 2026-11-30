@@ -22,7 +22,7 @@ const recent = async (name, user, field, n = 5) => {
 export const fetchSadhana = async (user, today) => {
   const uData = (await getDoc(doc(db, 'users', user.uid))).data() || {}
   const profile = {
-    name: uData.name || uData.fullName || user.displayName || 'Devotee',
+    name: uData.name || uData.fullName || user.displayName || 'FOLK member',
     streak: streakState(uData, today, yesterdayIST()).streak,
     score: uData.score || 0,
     longestStreak: uData.longestStreak || 0,

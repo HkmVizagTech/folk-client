@@ -17,7 +17,7 @@ const AmountPicker = ({ presets, amount, onChange }) => (
             onClick={() => onChange(String(p))}
             className={cn(
               'min-h-[44px] rounded-xl border text-[15px] font-semibold tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2',
-              active ? 'border-saffron bg-saffron text-white shadow-md' : 'border-line bg-paper text-ink-soft hover:border-marigold hover:bg-saffron-50',
+              active ? 'border-saffron bg-saffron text-ink shadow-md' : 'border-line bg-paper text-ink-soft hover:border-marigold hover:bg-saffron-50',
             )}
           >
             {formatINR(p)}

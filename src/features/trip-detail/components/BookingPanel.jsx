@@ -15,13 +15,13 @@ const BookingPanel = ({ className, ...p }) => (
 const Price = ({ pricing, modes }) => {
   const { price, hasOffer, originalPrice, advance } = pricing
   return (
-    <div className="border-b border-line/80 bg-gradient-to-br from-paper to-white px-5 py-5 sm:px-7 sm:py-6">
+    <div className="border-b border-line bg-sand px-5 py-6 sm:px-7 sm:py-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {price > 0 ? (
             <>
               <p className="flex flex-wrap items-baseline gap-2">
-                <span className="font-display text-[34px] font-semibold leading-none text-ink">{inr(price)}</span>
+                <span className="text-[38px] font-semibold leading-none tracking-tight text-ink">{inr(price)}</span>
                 {hasOffer && <span className="text-[16px] text-ink-muted line-through">{inr(originalPrice)}</span>}
               </p>
               <p className="mt-1.5 text-[13px] text-ink-muted">per person</p>
@@ -54,7 +54,7 @@ const Body = ({ className, ...p }) => <div className={cn('space-y-5 p-5 sm:p-7',
 
 const Fact = ({ icon: Icon, label, children, tone }) => (
   <div className="user-text-box flex items-start gap-3">
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-paper text-saffron-dark"><Icon size={18} /></span>
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-navy"><Icon size={18} /></span>
     <div className="min-w-0">
       <dt className="text-[12px] font-semibold uppercase tracking-label text-ink-muted">{label}</dt>
       <dd className={cn('user-text text-[15px] font-semibold text-ink', tone)}>{children}</dd>

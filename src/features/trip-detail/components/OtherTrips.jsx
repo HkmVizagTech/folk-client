@@ -15,11 +15,11 @@ const OtherTrips = ({ trips, onOpen }) => {
           return (
             <button
               key={t.id} type="button" onClick={() => onOpen?.(t.slug)} aria-label={`${t.title || 'Trip'} - view details`}
-              className="group min-w-0 overflow-hidden rounded-2xl border border-line/80 bg-white text-left shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-marigold/50 hover:shadow-premium-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+              className="group min-w-0 overflow-hidden rounded-3xl border border-line bg-white text-left transition-colors duration-300 hover:border-ink/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
             >
               <Photo src={t.coverImage} tone={surfaceFor(t.slug || t.id)} icon={<Compass size={24} strokeWidth={1.5} />} className="aspect-[16/9] w-full" imgClassName="group-hover:scale-105" />
               <div className="min-w-0 p-4">
-                <p className="user-text font-display text-[16px] font-semibold leading-snug text-ink line-clamp-2">{t.title}</p>
+                <p className="user-text text-[16px] font-semibold leading-snug tracking-tight text-ink line-clamp-2">{t.title}</p>
                 <p className="mt-2 flex min-w-0 items-center gap-1.5 text-[13px] text-ink-muted">
                   <Calendar size={13} className="shrink-0 text-saffron" /><span className="min-w-0 truncate">{formatDateRange(t.startDate, t.endDate)}</span>
                 </p>

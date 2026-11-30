@@ -5,31 +5,34 @@ import Avatar from '../ui/Avatar';
 import { cn } from '../../lib/utils';
 import { visibleGroups, roleLabel } from './navConfig';
 
-/** Desktop (lg+) navigation: fixed maroon rail, grouped by purpose. */
+/** Desktop (lg+) navigation: dark rail, grouped by purpose, with the signed-in role's workspace on top. */
 const Sidebar = ({ activeTab, setActiveTab }) => {
   const { user, logout } = useAuth();
-  const groups = visibleGroups(user?.role);
+  const groups = visibleGroups(user);
   const name = user?.name || user?.displayName || 'Member';
 
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col bg-gradient-to-b from-navy-800 via-navy-700 to-navy-900 text-white z-40">
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col bg-white text-ink z-40 border-r border-line">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-saffron/[0.10] to-transparent" aria-hidden="true" />
+
       <button
         type="button"
         onClick={() => setActiveTab('dashboard')}
-        className="h-[72px] px-5 flex items-center gap-3 border-b border-white/10 shrink-0 text-left"
+        className="relative h-[72px] px-5 flex items-center gap-3 shrink-0 text-left"
         aria-label="FOLK Vizag home"
       >
-        <img src="/folk_logo_white.png" alt="" className="h-10 w-auto" />
+        <img src="/folk_logo_blue.png" alt="" className="h-10 w-auto" />
         <span className="leading-tight">
           <span className="block font-display text-[16px] font-semibold">FOLK Vizag</span>
-          <span className="block text-[12px] text-white/60">Youth Empowerment Club</span>
+          <span className="block text-[12px] text-ink-muted">Youth Empowerment Club</span>
         </span>
       </button>
 
-      <nav className="flex-1 overflow-y-auto scrollbar-hide py-5 px-3 space-y-6" aria-label="App">
+
+      <nav className="relative flex-1 overflow-y-auto scrollbar-hide py-4 px-3 space-y-6" aria-label="App">
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-marigold-light/70">{g.title}</p>
+            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/40">{g.title}</p>
             <ul className="space-y-0.5">
               {g.items.map(({ id, label, icon: Icon }) => {
                 const active = activeTab === id || (id === 'trips' && activeTab === 'trip-detail');
@@ -40,12 +43,14 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
                       onClick={() => setActiveTab(id)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'group relative w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[15px] transition-colors',
-                        active ? 'bg-white/12 text-white font-semibold' : 'text-white/75 hover:bg-white/8 hover:text-white',
+                        'group relative w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] transition-all duration-200',
+                        active
+                          ? 'bg-gradient-to-r from-saffron/15 via-saffron/5 to-transparent text-saffron-dark font-semibold'
+                          : 'text-ink-muted hover:bg-paper hover:text-ink hover:translate-x-0.5',
                       )}
                     >
-                      {active && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-marigold" aria-hidden="true" />}
-                      <Icon size={18} aria-hidden="true" className={active ? 'text-marigold-light' : 'text-white/60 group-hover:text-white'} />
+                      {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-marigold shadow-[0_0_12px_2px] shadow-marigold/50" aria-hidden="true" />}
+                      <Icon size={18} aria-hidden="true" className={cn('transition-colors', active ? 'text-saffron' : 'text-ink/40 group-hover:text-ink/70')} />
                       {label}
                     </button>
                   </li>
@@ -56,22 +61,22 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
         ))}
       </nav>
 
-      <div className="border-t border-white/10 p-3 flex items-center gap-2">
+      <div className="relative border-t border-line p-3 flex items-center gap-2">
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-xl hover:bg-white/8 text-left"
+          className="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-xl hover:bg-paper text-left transition-colors"
         >
-          <Avatar name={name} src={user?.photo} size="md" className="ring-white/30" />
+          <Avatar name={name} src={user?.photo} size="md" className="ring-marigold/40" />
           <span className="min-w-0">
             <span className="block text-[14px] font-semibold truncate">{name}</span>
-            <span className="block text-[12px] text-white/60">{roleLabel(user?.role)}</span>
+            <span className="block text-[12px] text-ink-muted">{roleLabel(user?.role)}</span>
           </span>
         </button>
         <button
           type="button"
           onClick={logout}
-          className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/10"
+          className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper transition-colors"
           aria-label="Sign out"
           title="Sign out"
         >

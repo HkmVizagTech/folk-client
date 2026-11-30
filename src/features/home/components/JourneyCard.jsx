@@ -5,7 +5,7 @@ import Panel from './Panel'
 
 const dotClass = (current, reached) => cn(
   'relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 text-[12px] font-bold',
-  current ? 'border-saffron bg-saffron text-white shadow-premium' : reached ? 'border-saffron bg-saffron-50 text-saffron-dark' : 'border-line bg-white text-ink-muted',
+  current ? 'border-saffron bg-saffron text-ink shadow-premium' : reached ? 'border-saffron bg-saffron-50 text-saffron-dark' : 'border-line bg-white text-ink-muted',
 )
 
 const JourneyCard = ({ stages, stageIdx }) => (
@@ -18,7 +18,7 @@ const JourneyCard = ({ stages, stageIdx }) => (
           <li key={s.id} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
             {i > 0 && <span className={cn('absolute top-[15px] left-[-50%] h-0.5 w-full', reached ? 'bg-saffron' : 'bg-line')} aria-hidden="true" />}
             <span className={dotClass(current, reached)} aria-hidden="true">{reached && !current ? <Check size={14} /> : i + 1}</span>
-            <span className={cn('mt-2 break-words text-[11px] font-semibold leading-tight sm:text-[12px]', current ? 'text-navy' : reached ? 'text-ink' : 'text-ink-muted')}>{s.label}</span>
+            <span className={cn('mt-2 text-[11px] font-semibold leading-tight sm:block sm:text-[12px]', current ? 'block whitespace-nowrap text-navy' : 'hidden', reached ? 'sm:text-ink' : 'sm:text-ink-muted')}>{s.label}</span>
           </li>
         )
       })}

@@ -5,7 +5,6 @@ import {
   CheckCircle2, 
   XCircle, 
   Info,
-  QrCode,
   ShieldCheck,
   Zap,
   Coffee,
@@ -15,7 +14,6 @@ import QRScanner from './QRScanner';
 import { db } from '../../lib/firebase';
 import { collection, query, where, getDocs, serverTimestamp, doc, runTransaction } from '../../lib/pgstore';
 import { useFirestore } from '../../hooks/useFirestore';
-import { useAuth } from '../../hooks/useAuth';
 
 /**
  * A profile's display name, in the order the data actually uses: `name` is
@@ -23,7 +21,7 @@ import { useAuth } from '../../hooks/useAuth';
  * displayName are only ever fallbacks.
  */
 const devoteeName = (profile) =>
-  (profile?.name || profile?.fullName || profile?.displayName || '').trim() || 'Devotee';
+  (profile?.name || profile?.fullName || profile?.displayName || '').trim() || 'FOLK member';
 
 /**
  * Which event a scan belongs to.
@@ -60,7 +58,6 @@ const pickActiveEvent = (events) => {
 };
 
 const ScanningOverlay = ({ isOpen, onClose, initialMode = 'attendance' }) => {
-  const { user } = useAuth();
   const [scanMode, setScanMode] = useState(initialMode);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState(null);
@@ -81,7 +78,7 @@ const ScanningOverlay = ({ isOpen, onClose, initialMode = 'attendance' }) => {
       const userQ = query(collection(db, 'users'), where('qrToken', '==', qrToken));
       const userSnap = await getDocs(userQ);
       
-      if (userSnap.empty) throw new Error('Invalid QR Code / Devotee not found');
+      if (userSnap.empty) throw new Error('Invalid QR Code / member not found');
       
       const profile = userSnap.docs[0].data();
       const devotee = { id: userSnap.docs[0].id, ...profile, name: devoteeName(profile) };

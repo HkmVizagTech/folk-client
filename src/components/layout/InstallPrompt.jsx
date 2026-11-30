@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Smartphone } from 'lucide-react';
+import { X } from 'lucide-react';
 
 const InstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -62,7 +62,7 @@ const InstallPrompt = () => {
              </div>
              <button
                onClick={handleInstallClick}
-               className="shrink-0 px-4 sm:px-5 min-h-[44px] bg-gradient-to-r from-saffron to-gold text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-full shadow-lg shadow-saffron/20 hover:scale-105 active:scale-95 transition-all"
+               className="shrink-0 px-4 sm:px-5 min-h-[44px] bg-gradient-to-r from-saffron to-gold text-ink text-[10px] font-black uppercase tracking-[0.2em] rounded-full shadow-lg shadow-saffron/20 hover:scale-105 active:scale-95 transition-all"
              >
                 Open
              </button>

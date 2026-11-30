@@ -21,7 +21,7 @@ const CameraOption = ({ camera, index, selected, onSelect }) => (
       selected ? 'border-saffron bg-saffron-50' : 'border-line bg-white hover:border-marigold/60',
     )}
   >
-    <span className={cn('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', selected ? 'bg-saffron text-white' : 'bg-paper text-ink-muted')}>
+    <span className={cn('inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', selected ? 'bg-saffron text-ink' : 'bg-paper text-ink-muted')}>
       <Camera size={20} aria-hidden="true" />
     </span>
     <span className="min-w-0 flex-1">

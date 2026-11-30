@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { useState, useEffect, useRef, createContext } from 'react';
 import { auth, db } from '../lib/firebase';
 import { 
   onAuthStateChanged, 
@@ -50,14 +50,14 @@ const getProfileWithRetry = async (uid, attempts = 3) => {
 
 // Development-only UI preview: http://localhost:3001/?devUser=devotee
 // (or folks_head / admin) renders the app as that role with a fake local
-// user, so screens can be designed without signing in. `import.meta.env.DEV`
+// user, so screens can be designed without signing in. `(process.env.NODE_ENV !== "production")`
 // is false in production builds, so Vite drops this entirely there.
-const DEV_PREVIEW_ROLE = (() => {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
+const readDevPreviewRole = () => {
+  if (!(process.env.NODE_ENV !== "production") || typeof window === 'undefined') return null;
   if (!/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) return null;
   const role = new URLSearchParams(window.location.search).get('devUser');
   return ['devotee', 'folks_head', 'admin'].includes(role) ? role : null;
-})();
+};
 
 const devPreviewUser = (role) => ({
   uid: `dev-${role}`,
@@ -67,11 +67,13 @@ const devPreviewUser = (role) => ({
 });
 
 export const AuthProvider = ({ children }) => {
-  if (DEV_PREVIEW_ROLE) {
+  const [devRole, setDevRole] = useState(null);
+  useEffect(() => { setDevRole(readDevPreviewRole()); }, []);
+  if (devRole) {
     const noop = async () => {};
     return (
       <AuthContext.Provider value={{
-        user: devPreviewUser(DEV_PREVIEW_ROLE), loading: false, loginGoogle: noop, loginEmail: noop,
+        user: devPreviewUser(devRole), loading: false, loginGoogle: noop, loginEmail: noop,
         registerEmail: noop, resetPassword: noop, sendOTP: noop, verifyOTP: noop,
         logout: () => { window.location.search = ''; }, completeProfile: noop,
       }}>
@@ -83,17 +85,20 @@ export const AuthProvider = ({ children }) => {
 };
 
 const RealAuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem('fast_load_cache');
-      return cached ? JSON.parse(cached) : null;
-    } catch (e) {
-      console.error("Cache parsing error:", e);
-      return null;
+  // Server render and first client render must match, so the cached session is
+  // read after mount (below) instead of in a state initialiser.
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+
+  useEffect(() => {
+    const cached = readCachedUser();
+    if (cached) {
+      setUser(cached);
+      setLoading(false);
+      setProfileLoaded(true);
     }
-  });
-  const [loading, setLoading] = useState(() => !localStorage.getItem('fast_load_cache'));
-  const [profileLoaded, setProfileLoaded] = useState(() => !!localStorage.getItem('fast_load_cache'));
+  }, []);
 
   const loginGoogle = async () => {
     const provider = new GoogleAuthProvider();
@@ -166,7 +171,7 @@ const RealAuthProvider = ({ children }) => {
 
     const userRef = doc(db, 'users', auth.currentUser.uid);
     try {
-      const finalName = providedName || auth.currentUser.displayName || 'Devotee';
+      const finalName = providedName || auth.currentUser.displayName || 'FOLK member';
       const qrToken = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
       
       const profileData = {

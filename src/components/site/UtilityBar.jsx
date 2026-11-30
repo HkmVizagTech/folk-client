@@ -11,7 +11,7 @@ import { SITE } from '../../content/site';
  */
 
 // Hare Krishna Movement Visakhapatnam, from harekrishnavizag.org.
-const DARSHAN = [
+export const DARSHAN = [
   { from: '04:30', to: '13:00' },
   { from: '16:30', to: '20:30' },
 ];
@@ -23,7 +23,7 @@ const istNow = () => {
   return `${parts.hour}:${parts.minute}`;
 };
 
-const darshanState = () => {
+export const darshanState = () => {
   const now = istNow();
   const open = DARSHAN.find((w) => now >= w.from && now < w.to);
   if (open) return { open: true, text: `Darshan open · till ${open.to}` };

@@ -1,93 +1,100 @@
 import { ArrowRight, ChevronRight, Flame, Sparkles } from 'lucide-react';
 import { Button } from '../../../components/ui';
-import { useHeroTimeline } from '../hooks/useLandingMotion';
-import { HERO_CHIPS } from '../lib/content';
-import HeroStats from './HeroStats';
+import Photo from '../../../components/ui/Photo';
+import { useHeroMotion } from '../hooks/useHeroMotion';
+import { HERO_STATS } from '../lib/content';
 import Mandala from './Mandala';
 import SiteLink from '../../../components/site/SiteLink';
 
-const FloatingCard = ({ className, Icon, label, value }) => (
-  <div data-hero="float" className={`absolute flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-premium-2xl ${className}`}>
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-saffron-50 text-saffron-dark">
-      <Icon size={20} aria-hidden="true" />
-    </span>
+const Chip = ({ className, Icon, label, value, tint = 'bg-sand text-navy' }) => (
+  <div data-hero="float" className={`absolute flex items-center gap-3 rounded-2xl border border-white bg-white/95 p-3 pr-4 shadow-premium-xl ${className}`}>
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tint}`}><Icon size={18} aria-hidden="true" /></span>
     <span className="leading-tight">
-      <span className="block text-[11px] font-bold uppercase tracking-label text-ink-muted">{label}</span>
-      <span className="block text-[14px] font-bold text-ink">{value}</span>
+      <span className="block text-[11px] font-semibold uppercase tracking-label text-ink-muted">{label}</span>
+      <span className="block text-[14px] font-semibold text-ink">{value}</span>
     </span>
   </div>
 );
 
-const Hero = ({ onLoginClick }) => {
-  const ref = useHeroTimeline();
-  return (
-    <section ref={ref} className="hero-devotional relative isolate overflow-hidden text-white">
-      <Mandala data-hero="mandala" className="pointer-events-none absolute -right-48 -top-40 -z-10 w-[720px] max-w-none text-marigold/25" />
-      <div className="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-96 w-96 rounded-full bg-saffron/20 blur-3xl" aria-hidden="true" />
+const AVATARS = [
+  ['AR', 'bg-blush text-navy'],
+  ['BK', 'bg-sage text-ink-soft'],
+  ['CS', 'bg-sand text-saffron-dark'],
+  ['DV', 'bg-navy-100 text-navy'],
+  ['GP', 'bg-marigold-light/50 text-ink-soft'],
+];
 
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-16 lg:pt-20">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7">
-            <p data-hero="kicker" className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[12px] font-bold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-marigold shadow-[0_0_12px_3px] shadow-marigold/60" aria-hidden="true" />
-              HKMV Folk · Visakhapatnam
+/** Opening: headline and call to action on the left, a cluster of arched photographs on the right. */
+const Hero = ({ onLoginClick }) => {
+  const ref = useHeroMotion();
+  return (
+    <section ref={ref} className="hero-light relative isolate overflow-hidden text-ink">
+      <Mandala data-hero="mandala" className="pointer-events-none absolute -right-64 -top-56 -z-10 w-[860px] max-w-none text-saffron/[0.10]" />
+
+      <div data-hero="content" className="mx-auto max-w-7xl px-4 pb-16 pt-32 sm:px-6 sm:pt-36 lg:px-8 lg:pb-20">
+        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6">
+            <p data-hero="kicker" className="inline-flex items-center gap-2 rounded-full border border-saffron/25 bg-white px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-saffron-dark">
+              <span className="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true" />
+              HKM Vizag · Youth Empowerment Club
             </p>
 
-            <h1 className="mt-6 font-display text-[clamp(2.75rem,8vw,5.75rem)] font-bold leading-[1.02] tracking-tight">
-              <span className="block overflow-hidden pb-1">
-                <span data-hero="line" className="block text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.9)] md:[-webkit-text-stroke:2px_rgba(255,255,255,0.9)]">Connect.</span>
-              </span>
-              <span className="block overflow-hidden pb-1"><span data-hero="line" className="block">Participate.</span></span>
-              <span className="block overflow-hidden pb-2"><span data-hero="line" className="block text-marigold">Serve.</span></span>
+            <h1 className="mt-6 font-display text-[clamp(2.5rem,5.2vw,4.3rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
+              <span className="block overflow-hidden pb-2"><span data-hero="line" className="block text-ink">Find your circle,</span></span>
+              <span className="block overflow-hidden pb-2"><span data-hero="line" className="block text-navy">grow in practice.</span></span>
             </h1>
 
-            <p data-hero="copy" className="mt-6 max-w-xl text-[16px] leading-relaxed text-white/75 sm:text-[18px]">
+            <p data-hero="copy" className="mt-6 max-w-lg text-[17px] leading-[1.75] text-ink-muted">
               The youth club of the Hare Krishna Movement, Visakhapatnam. Spiritual sessions,
-              workshops, seva, yatras and a circle of people your own age who actually show up,
-              all in one place.
+              workshops, seva and yatras, with people your own age who actually show up.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button data-hero="cta" size="lg" onClick={onLoginClick} className="w-full sm:w-auto">
-                Join HKMV Folk <ArrowRight size={18} aria-hidden="true" />
+                Join the club <ArrowRight size={18} aria-hidden="true" />
               </Button>
-              <Button
-                data-hero="cta"
-                asChild
-                size="lg"
-                variant="ghost"
-                className="w-full border border-white/30 text-white hover:bg-white hover:text-ink sm:w-auto"
-              >
-                <SiteLink href="/events">See what is on <ChevronRight size={18} aria-hidden="true" /></SiteLink>
+              <Button data-hero="cta" asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+                <SiteLink href="/events">Explore events <ChevronRight size={18} aria-hidden="true" /></SiteLink>
               </Button>
             </div>
-          </div>
 
-          <div className="lg:col-span-5">
-            <div data-hero="art" className="relative mx-auto w-[min(78vw,340px)] lg:w-full lg:max-w-[400px]">
-              <div className="absolute -inset-3 rounded-t-[999px] rounded-b-[2rem] border border-marigold/40" aria-hidden="true" />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-3xl bg-navy-800 shadow-premium-2xl ring-2 ring-marigold/60">
-                <img src="/krishna_toy.png" alt="Baby Krishna among lamps and lotuses" width="640" height="640" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-900/50 via-transparent to-transparent" aria-hidden="true" />
+            <div data-hero="cta" className="mt-10 flex items-center gap-4">
+              <div className="flex -space-x-2.5" aria-hidden="true">
+                {AVATARS.map(([text, tone]) => (
+                  <span key={text} className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-[12px] font-semibold ${tone}`}>{text}</span>
+                ))}
               </div>
-              <FloatingCard className="-left-3 bottom-10 sm:-left-8" Icon={Flame} label="Daily sadhana" value="15,000+ streaks" />
-              <FloatingCard className="-right-2 top-12 sm:-right-6" Icon={Sparkles} label="Since 2016" value="One temple, one city" />
+              <p className="text-[14px] leading-snug text-ink-muted">
+                <span className="block font-semibold text-ink">{HERO_STATS[0].value.toLocaleString('en-IN')}+ members</span>
+                growing together across Vizag
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div data-hero="art" className="relative mx-auto h-[420px] w-full max-w-[520px] sm:h-[520px] lg:ml-auto lg:h-[560px]">
+              <div className="absolute right-0 top-0 h-[84%] w-[66%] overflow-hidden rounded-[2rem] shadow-premium-2xl ring-4 ring-white">
+                <div data-hero="art-inner" className="h-full w-full">
+                  <Photo name="hero-main" fallback="/krishna_toy.png" alt="Baby Krishna among lamps and lotuses" className="h-full w-full" priority />
+                </div>
+              </div>
+              <Photo name="hero-seva" position="18% 60%" alt="Youth serving prasadam together" className="absolute bottom-[4%] left-0 h-[34%] w-[40%] rounded-[2rem] shadow-premium-xl ring-4 ring-white" />
+              <Photo name="hero-kirtan" position="center 22%" alt="Friends singing kirtan" className="absolute left-[6%] top-[8%] h-[26%] w-[30%] rounded-[1.75rem] shadow-premium-xl ring-4 ring-white" />
+              <Chip className="bottom-[10%] right-0 sm:-right-4" Icon={Flame} tint="bg-coral-50 text-coral-dark" label="Daily sadhana" value="15,000+ streaks" />
+              <Chip className="left-[26%] top-0 hidden sm:flex" Icon={Sparkles} tint="bg-leaf-50 text-leaf-dark" label="Since 2016" value="One temple, one city" />
             </div>
           </div>
         </div>
 
-        <div className="mt-14 lg:mt-16">
-          <HeroStats />
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            {HERO_CHIPS.map(({ label, Icon }) => (
-              <li key={label} className="flex items-center gap-2 text-[13px] font-semibold text-white/75">
-                <Icon size={15} className="text-marigold" aria-hidden="true" /> {label}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <dl data-hero="cta" className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-4">
+          {HERO_STATS.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse bg-white/90 px-5 py-5 sm:px-7">
+              <dt className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-muted">{s.label}</dt>
+              <dd className="text-[clamp(1.6rem,3vw,2.2rem)] font-semibold leading-none tabular-nums tracking-tight text-ink">{s.value.toLocaleString('en-IN')}<span className="text-saffron">{s.suffix}</span></dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <div className="h-px bg-gradient-to-r from-transparent via-marigold to-transparent" aria-hidden="true" />
     </section>
   );
 };

@@ -1,4 +1,6 @@
+'use client'
 import React, { Suspense, startTransition, useState, useEffect, useCallback, useRef } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import MainLayout from './components/layout/MainLayout'
 import { lazyPage, preloadPages } from './lib/lazyPage'
 const AdminDashboard = lazyPage(() => import('./features/admin-dashboard'))
@@ -10,6 +12,7 @@ const SadhanaTracker = lazyPage(() => import('./features/sadhana'))
 const MemberHome = lazyPage(() => import('./features/home'))
 const MyMembers = lazyPage(() => import('./features/my-members'))
 const Courses = lazyPage(() => import('./features/courses'))
+const AccessControl = lazyPage(() => import('./features/access-control'))
 const Reports = lazyPage(() => import('./features/reports'))
 const Accommodation = lazyPage(() => import('./features/accommodation'))
 const Hostels = lazyPage(() => import('./features/hostels'))
@@ -24,12 +27,14 @@ const Trips = lazyPage(() => import('./features/trips'))
 const TripDetail = lazyPage(() => import('./features/trip-detail'))
 const TripsAdmin = lazyPage(() => import('./features/trips-admin'))
 const Gallery = lazyPage(() => import('./features/gallery'))
-const Calendar = lazyPage(() => import('./features/calendar'))
 const Contact = lazyPage(() => import('./features/contact'))
 const Donate = lazyPage(() => import('./features/donate'))
+const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
 import { PUBLIC_PAGES, PublicLayout } from './features/site'
 import { useAuth } from './hooks/useAuth'
 import UserRoleGuard from './components/auth/UserRoleGuard'
+import ModuleLocked from './components/auth/ModuleLocked'
+import { canAccess, isSelfGuarded } from './lib/access/modules'
 import ScanningOverlay from './components/qr/ScanningOverlay'
 
 // Map every app "tab" to a real URL path. This is what makes links like
@@ -37,6 +42,7 @@ import ScanningOverlay from './components/qr/ScanningOverlay'
 // the home screen.
 const TAB_TO_PATH = {
   admin: '/admin',
+  access: '/access',
   'admin-setup': '/createadmin',
   devotees: '/devotees',
   'my-members': '/my-members',
@@ -55,6 +61,7 @@ const TAB_TO_PATH = {
   'trips-admin': '/trips/manage',
   gallery: '/gallery',
   calendar: '/calendar',
+  schedule: '/schedule',
   contact: '/contact',
   donate: '/donate',
   programs: '/programs',
@@ -68,7 +75,6 @@ const PATH_TO_TAB = Object.fromEntries(
     .map(([tab, path]) => [path, tab])
 );
 
-const getPathname = () => window.location.pathname || '/';
 
 // Every other route is an exact match, but each trip gets its own landing page
 // at /trip/<slug> (e.g. /trip/vrindavan2026), so that one prefix is matched
@@ -97,68 +103,40 @@ const Fallback = () => (
 
 function App() {
   const { user, loading } = useAuth()
-  const [activeTab, setActiveTabState] = useState(() => pathToTab(getPathname()))
-  const [showLanding, setShowLanding] = useState(() => {
-    try {
-      return !localStorage.getItem('fast_load_cache');
-    } catch (e) {
-      return true;
-    }
-  });
+  const router = useRouter()
+  // The URL is the single source of truth for which screen is open.
+  const pathname = usePathname() || '/'
+  const activeTab = pathToTab(pathname)
+  const tripSlug = tripSlugFromPath(pathname)
+  // Cached-session hint, read after mount so server and client markup agree.
+  const [showLanding, setShowLanding] = useState(true)
+  useEffect(() => {
+    try { setShowLanding(!localStorage.getItem('fast_load_cache')) } catch { /* private mode */ }
+  }, [])
   const [globalScanner, setGlobalScanner] = useState({ isOpen: false, mode: 'attendance' });
-  // Which trip's landing page is open, when activeTab === 'trip-detail'.
-  const [tripSlug, setTripSlug] = useState(() => tripSlugFromPath(getPathname()));
   // Set when a public page (trips list / trip detail) asks for sign-in. While
   // true, the Login view replaces the public page; after a successful login
   // the user lands straight back on the same trip, now able to register.
   const [forceLogin, setForceLogin] = useState(false);
 
-  // Navigation: set tab + keep the URL in sync (pushState so Back works).
-  // The state change is a transition: if the next screen's code is still
-  // loading, React keeps the current screen up instead of flashing a spinner.
   const setActiveTab = useCallback((tab) => {
-    startTransition(() => {
-      setActiveTabState(tab);
-      if (tab !== 'trip-detail') setTripSlug(null);
-    });
-    const path = tabToPath(tab);
-    if (getPathname() !== path) {
-      window.history.pushState(null, '', path);
-    }
-  }, []);
+    setForceLogin(false)
+    const path = tabToPath(tab)
+    startTransition(() => { router.push(path) })
+  }, [router]);
 
   // Open one trip's landing page at /trip/<slug>.
   const openTrip = useCallback((slug) => {
     if (!slug) return;
-    startTransition(() => {
-      setTripSlug(slug);
-      setActiveTabState('trip-detail');
-    });
-    const path = `${TRIP_DETAIL_PREFIX}${encodeURIComponent(slug)}`;
-    if (getPathname() !== path) {
-      window.history.pushState(null, '', path);
-    }
-  }, []);
+    setForceLogin(false)
+    startTransition(() => { router.push(`${TRIP_DETAIL_PREFIX}${encodeURIComponent(slug)}`) })
+  }, [router]);
 
   // The sign-in request has been served once someone is signed in; clear it
   // so signing out later on a trip page shows the trip again, not the login.
   useEffect(() => {
     if (user) setForceLogin(false);
   }, [user]);
-
-  // Handle browser Back/Forward and manual URL edits.
-  useEffect(() => {
-    const onPopState = () => {
-      const path = getPathname();
-      setForceLogin(false);
-      startTransition(() => {
-        setTripSlug(tripSlugFromPath(path));
-        setActiveTabState(pathToTab(path));
-      });
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
 
   // Only intervene on the root path: land staff on the Command Center. Any
   // deep link (/admin, /createadmin, /hostels, ...) always wins so it never
@@ -176,12 +154,12 @@ function App() {
     const key = `${user.uid}:${user.role || ''}`;
     if (landedForUid.current === key) return;
     landedForUid.current = key;
-    const fromUrl = pathToTab(getPathname());
+    const fromUrl = pathToTab(pathname);
     const isStaff = user.role === 'folks_head' || user.role === 'admin';
     if (fromUrl === 'dashboard') {
       setActiveTab(isStaff ? 'admin' : 'dashboard')
     }
-  }, [user, setActiveTab]);
+  }, [user, setActiveTab, pathname]);
 
   useEffect(() => { if (user) preloadPages() }, [user])
 
@@ -196,11 +174,11 @@ function App() {
   if (!user) {
     // The admin portal has its own dedicated sign-in screen. Administrators
     // always enter through /admin — never through the member login below.
-    if (getPathname() === '/admin') {
+    if (pathname === '/admin') {
       return <AdminLogin />
     }
-    const tabFromUrl = pathToTab(getPathname());
-    const publicPath = getPathname().replace(/\/+$/, '') || '/'
+    const tabFromUrl = pathToTab(pathname);
+    const publicPath = pathname.replace(/\/+$/, '') || '/'
     const PublicPageView = PUBLIC_PAGES[publicPath]
     // Public website: home at the root (only without a cached session) plus
     // one page per topic. All of them share the site header and footer.
@@ -243,12 +221,15 @@ function App() {
 
   if (user.requiresRole) {
     // Keep the admin portal self-contained even mid-profile-setup.
-    return getPathname() === '/admin' ? <AdminLogin /> : <Login />
+    return pathname === '/admin' ? <AdminLogin /> : <Login />
   }
 
   const renderContent = () => {
     const isStaff = user && (user.role === 'folks_head' || user.role === 'admin');
+    if (!isSelfGuarded(activeTab) && !canAccess(user, activeTab)) return <ModuleLocked tab={activeTab} setActiveTab={setActiveTab} />
     switch(activeTab) {
+      case 'access':
+        return <UserRoleGuard allowedRoles={['admin']}><AccessControl /></UserRoleGuard>
       case 'admin-setup':
         return <AdminSetup setActiveTab={setActiveTab} />
       case 'my-members':
@@ -260,7 +241,7 @@ function App() {
       case 'devotees': 
         return <UserRoleGuard allowedRoles={['admin', 'folks_head']}><Devotees /></UserRoleGuard>
       case 'events': 
-        return <Events />
+        return <Events initialView="list" />
       case 'dashboard': 
         return <MemberHome setActiveTab={setActiveTab} />
       case 'sadhana':
@@ -279,6 +260,8 @@ function App() {
         )
       case 'seva':
         return <SevaDashboard />
+      case 'schedule':
+        return <WeeklySchedule />
       case 'profile':
         return <Profile />
       case 'about':
@@ -296,7 +279,7 @@ function App() {
       case 'gallery':
         return <Gallery />
       case 'calendar':
-        return <Calendar />
+        return <Events initialView="calendar" />
       case 'contact':
         return <Contact />
       case 'donate':
@@ -331,7 +314,7 @@ function App() {
   }
 
   return (
-    <MainLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+    <MainLayout activeTab={activeTab === 'calendar' ? 'events' : activeTab} setActiveTab={setActiveTab}>
       {renderContent()}
       <ScanningOverlay 
         isOpen={globalScanner.isOpen}

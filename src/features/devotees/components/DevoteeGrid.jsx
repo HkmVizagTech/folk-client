@@ -8,7 +8,7 @@ const DevoteeGrid = ({ devotees, loading, canDelete, onQr, onEdit, onDelete }) =
   if (loading) {
     return <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-48 rounded-2xl" />)}</div>
   }
-  if (!devotees.length) return <EmptyState icon={Users} title="No devotees found" description="Try adjusting your search or filters." />
+  if (!devotees.length) return <EmptyState icon={Users} title="No members found" description="Try adjusting your search or filters." />
   return (
     <ul data-reveal className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {devotees.map((d) => (

@@ -44,8 +44,8 @@ const AttendancePage = ({ onOpenScanner }) => {
     <Page width="max-w-7xl" className="pb-10" revealKey={loading}>
       <PageHeader
         kicker="Programs"
-        title="Live attendance"
-        description="Real-time devotee check-ins and session tracking."
+        title="Check-in"
+        description="Scan a member QR code to mark them present."
         actions={<>
           <Select aria-label="Select event" value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)} className="min-w-[13rem] sm:w-56">
             <option value="">All events</option>

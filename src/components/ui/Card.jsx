@@ -9,14 +9,13 @@ export { cn }
  * `padded={false}` lets Header/Body own their padding; plain <Card> keeps the
  * legacy padded surface so existing call sites look right unchanged.
  */
-// eslint-disable-next-line no-unused-vars
 const Card = React.forwardRef(({ className, hover, interactive, padded = true, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      'bg-white border border-line/80 rounded-2xl shadow-card',
+      'bg-white border border-line rounded-2xl shadow-[0_1px_2px_rgba(43,31,23,0.04)]',
       padded && 'p-5 sm:p-6',
-      (interactive || hover) && 'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-premium-xl hover:border-marigold/50',
+      (interactive || hover) && 'transition-all duration-200 hover:border-ink/20 hover:shadow-card',
       className,
     )}
     {...props}

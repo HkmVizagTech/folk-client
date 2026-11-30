@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useGSAP, enter, prefersReducedMotion } from '../lib/motion'
+import { gsap, useGSAP, enter, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
 
 /**
  * Reveals the children matching `selector`, staggered. Attach the returned ref
@@ -16,8 +16,19 @@ export const useReveal = ({ selector = '[data-reveal]', y = 18, stagger = 0.06, 
     const targets = Array.from(scope.current.querySelectorAll(selector)).filter((el) => !el.hasAttribute('data-revealed'))
     if (!targets.length) return
     targets.forEach((el) => el.setAttribute('data-revealed', ''))
-    enter(targets, { first: first.current, y, stagger, delay })
+    // On screen now: enter immediately. Further down: reveal as it scrolls into view.
+    const inView = (el) => el.getBoundingClientRect().top < window.innerHeight * 0.92
+    const now = targets.filter(inView)
+    const later = targets.filter((el) => !now.includes(el))
+    enter(now, { first: first.current, y, stagger, delay })
     first.current = false
+    if (later.length) {
+      gsap.set(later, { autoAlpha: 0, y: y + 10 })
+      ScrollTrigger.batch(later, {
+        start: 'top 92%', once: true,
+        onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, overwrite: true, clearProps: 'transform,opacity,visibility' }),
+      })
+    }
   }, { scope, dependencies: deps })
   return scope
 }

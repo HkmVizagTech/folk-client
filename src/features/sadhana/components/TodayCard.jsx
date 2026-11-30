@@ -1,5 +1,5 @@
 import React from 'react'
-import { ShieldCheck, Star, Sun, Target } from 'lucide-react'
+import { Hand, ShieldCheck, Star, Sun, Target } from 'lucide-react'
 import { Badge, Button, Card } from '../../../components/ui'
 import ProgressRing from '../../../components/ui/ProgressRing'
 import { useCountUp } from '../../../hooks/useCountUp'
@@ -17,7 +17,7 @@ const Ring = ({ rounds, target }) => {
 }
 
 /** Today's japa: ring, +/- logger and the day's score. */
-const TodayCard = ({ log, draft, onDraft, onSubmit, onSetTarget, submitting }) => {
+const TodayCard = ({ log, draft, onDraft, onSubmit, onSetTarget, onOpenCounter, submitting }) => {
   const rounds = Number(log?.roundsCompleted) || 0
   const target = Number(log?.target) || 0
   return (
@@ -39,6 +39,9 @@ const TodayCard = ({ log, draft, onDraft, onSubmit, onSetTarget, submitting }) =
               onIncrease={() => onDraft(Math.min(MAX_ROUNDS, draft + 1))}
             />
           </div>
+          <Button size="lg" variant="outline" onClick={onOpenCounter} className="w-full">
+            <Hand size={20} aria-hidden="true" /> Open japa counter
+          </Button>
           <Button size="lg" onClick={onSubmit} loading={submitting} className="w-full">
             <ShieldCheck size={20} aria-hidden="true" /> {rounds > 0 ? 'Update record' : 'Submit entry'}
           </Button>

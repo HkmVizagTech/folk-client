@@ -8,6 +8,7 @@ import { useAdminProvisioning } from './hooks/useAdminProvisioning'
 import { exportGrowthAudit } from './lib/growthAudit'
 import { topPerformers, tripRow } from './lib/summary'
 import BackendStatus from './components/BackendStatus'
+import WelcomeBanner from './components/WelcomeBanner'
 import StatGrid from './components/StatGrid'
 import QuickActions from './components/QuickActions'
 import EventsPanel from './components/EventsPanel'
@@ -46,8 +47,8 @@ const AdminDashboardPage = ({ setActiveTab, onOpenScanner }) => {
 
   const header = (
     <PageHeader
-      kicker="Administration"
-      title="Command Center"
+      kicker="Overview"
+      title="Dashboard"
       description={`Signed in as ${user?.name || user?.displayName || user?.email || 'Administrator'}`}
       actions={<BackendStatus status={backendStatus} />}
     />
@@ -59,7 +60,13 @@ const AdminDashboardPage = ({ setActiveTab, onOpenScanner }) => {
 
   return (
     <Page width="max-w-7xl" className="pb-10" revealKey="ready">
-      {header}
+      <WelcomeBanner
+        name={user?.name || user?.displayName || 'Administrator'}
+        status={backendStatus}
+        pending={(data.requests || []).length}
+        onReview={() => setActiveTab('accommodation')}
+        onCreate={createEvent}
+      />
       <StatGrid data={data} onNavigate={setActiveTab} />
       <QuickActions onNavigate={setActiveTab} onOpenScanner={onOpenScanner} />
 

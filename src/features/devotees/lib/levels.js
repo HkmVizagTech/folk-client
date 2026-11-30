@@ -11,13 +11,13 @@ export const levelLabel = (level) => {
 
 export const ROLE_FILTERS = [
   { value: 'All', label: 'All roles' },
-  { value: 'devotee', label: 'Devotee' },
+  { value: 'devotee', label: 'FOLK member' },
   { value: 'folks_head', label: 'Folks Head' },
   { value: 'admin', label: 'Admin' },
   { value: 'volunteer', label: 'Volunteer' },
 ]
 
-export const roleLabel = (role) => (role === 'folks_head' ? 'Folks Head' : role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Devotee')
+export const roleLabel = (role) => (role === 'folks_head' ? 'Folks Head' : role ? role.charAt(0).toUpperCase() + role.slice(1) : 'FOLK member')
 
 export const ROLE_TONE = { admin: 'maroon', folks_head: 'gold' }
 

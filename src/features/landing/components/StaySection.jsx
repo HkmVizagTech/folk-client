@@ -1,24 +1,27 @@
-import { ArrowRight, ChevronRight, Home } from 'lucide-react';
-import { Button, Card } from '../../../components/ui';
+import { ArrowRight, ChevronRight } from 'lucide-react';
+import { Button } from '../../../components/ui';
+import Photo from '../../../components/ui/Photo';
 import { STAY_INFO } from '../lib/content';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
-const InfoCard = ({ title, description, Icon }) => (
-  <Card data-reveal hover className="group p-6">
+const TONES = ['bg-blush', 'bg-sage', 'bg-sand', 'bg-blush'];
+
+const InfoCard = ({ title, description, Icon, tone }) => (
+  <article data-reveal className={`group rounded-[1.75rem] p-6 transition-transform duration-300 hover:-translate-y-1 ${tone}`}>
     <div className="flex items-start justify-between gap-3">
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-saffron-50 text-saffron-dark transition-colors duration-300 group-hover:bg-saffron group-hover:text-white">
-        <Icon size={21} aria-hidden="true" />
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy">
+        <Icon size={19} aria-hidden="true" />
       </span>
-      <ChevronRight size={18} className="text-ink-muted/40 transition-colors group-hover:text-saffron" aria-hidden="true" />
+      <ChevronRight size={18} className="text-ink/25 transition-colors group-hover:text-navy" aria-hidden="true" />
     </div>
-    <Card.Title className="mt-5 text-[18px]">{title}</Card.Title>
-    <p className="mt-2 text-[15px] leading-[1.65] text-ink-muted">{description}</p>
-  </Card>
+    <h3 className="mt-5 text-[18px] font-semibold tracking-tight text-ink">{title}</h3>
+    <p className="mt-2 text-[14.5px] leading-[1.7] text-ink-muted">{description}</p>
+  </article>
 );
 
 const StaySection = ({ onLoginClick }) => (
-  <LandingSection id="residency" tone="white">
+  <LandingSection id="residency" tone="paper">
     <SectionHeading
       eyebrow="Accommodation"
       title="Stay close to"
@@ -26,29 +29,25 @@ const StaySection = ({ onLoginClick }) => (
       body="Visiting for a festival, a camp or a weekend of seva? Members can request a temple stay in a couple of taps and track the approval in the app."
     />
 
-    <div className="mt-12 grid gap-5 sm:gap-6 lg:grid-cols-5">
-      <div data-reveal className="relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-3xl shadow-premium-2xl lg:col-span-2">
-        <img src="/hero.png" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[72%_60%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/70 to-navy-900/20" aria-hidden="true" />
-        <div className="relative p-7 sm:p-9">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-marigold backdrop-blur-sm">
-            <Home size={26} aria-hidden="true" />
-          </span>
-          <p className="mt-6 text-[12px] font-bold uppercase tracking-[0.16em] text-marigold-light">Temple stay</p>
-          <h3 className="mt-2 font-display text-[28px] font-semibold leading-[1.15] text-white sm:text-[34px]">
-            A simple room, <span className="text-marigold">a full morning program.</span>
+    <div className="mt-12 grid gap-6 lg:grid-cols-5">
+      <div data-reveal className="flex flex-col overflow-hidden rounded-[2rem] border border-line bg-white lg:col-span-2">
+        <Photo name="stay-main" alt="Temple guest rooms and courtyard" position="72% 60%" className="aspect-[4/3] w-full" />
+        <div className="flex flex-1 flex-col p-7 sm:p-8">
+          <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">Temple stay</p>
+          <h3 className="mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)] font-semibold leading-[1.2] tracking-tight text-ink">
+            A simple room, <span className="text-navy">a full morning program.</span>
           </h3>
-          <p className="mt-4 max-w-md text-[15px] leading-7 text-white/75">
+          <p className="mt-3 text-[15px] leading-7 text-ink-muted">
             Check rooms, facilities and availability, then send your request. Approvals come straight back to your phone.
           </p>
-          <Button size="lg" onClick={onLoginClick} className="mt-7 w-full sm:w-fit">
+          <Button size="lg" onClick={onLoginClick} className="mt-6 w-full sm:w-fit">
             Request accommodation <ArrowRight size={17} aria-hidden="true" />
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:col-span-3">
-        {STAY_INFO.map((item) => <InfoCard key={item.title} {...item} />)}
+        {STAY_INFO.map((item, i) => <InfoCard key={item.title} {...item} tone={TONES[i % TONES.length]} />)}
       </div>
     </div>
   </LandingSection>

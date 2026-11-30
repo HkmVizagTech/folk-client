@@ -59,7 +59,7 @@ export const useSevas = (user) => {
       tx.set(regRef, {
         userId: user.uid, sevaId: seva.id, sevaTitle: s.title || '',
         // The roster reads userName; without it every volunteer showed as "Devotee <uid prefix>".
-        userName: user.name || user.displayName || 'Devotee', userPhone: user.phone || '',
+        userName: user.name || user.displayName || 'FOLK member', userPhone: user.phone || '',
         status: 'registered', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
       })
     })

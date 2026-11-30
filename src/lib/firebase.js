@@ -7,9 +7,9 @@ import { getStorage } from "firebase/storage";
 // Development only: http://localhost:3001/?emulator=1 signs in against the
 // local Firebase Auth emulator (:9099, fake "demo-folk" project) instead of
 // production; pair it with a local server (VITE_BACKEND_URL). Remembered for the browser tab. Vite
-// compiles this away in production builds (import.meta.env.DEV is false).
+// compiles this away in production builds ((process.env.NODE_ENV !== "production") is false).
 const USE_EMULATOR = (() => {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+  if (!(process.env.NODE_ENV !== "production") || typeof window === 'undefined') return false;
   if (!/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) return false;
   try {
     const flag = new URLSearchParams(window.location.search).get('emulator');
@@ -23,13 +23,13 @@ const USE_EMULATOR = (() => {
 
 // Firebase configuration (override via VITE_FIREBASE_* env vars, e.g. in Vercel)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyB8UsgVIkTss7yZ_fKyDVIoykGELgrMrqA",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "folkvizag-b6830.firebaseapp.com",
-  projectId: USE_EMULATOR ? 'demo-folk' : (import.meta.env.VITE_FIREBASE_PROJECT_ID || "folkvizag-b6830"),
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "folkvizag-b6830.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "95883020949",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:95883020949:web:343a5294bcad79dd51e99c",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-ENQE6EDS0T"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyB8UsgVIkTss7yZ_fKyDVIoykGELgrMrqA",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "folkvizag-b6830.firebaseapp.com",
+  projectId: USE_EMULATOR ? 'demo-folk' : (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "folkvizag-b6830"),
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "folkvizag-b6830.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "95883020949",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:95883020949:web:343a5294bcad79dd51e99c",
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-ENQE6EDS0T"
 };
 
 // Singleton initialization

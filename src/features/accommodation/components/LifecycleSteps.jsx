@@ -20,7 +20,7 @@ const LifecycleSteps = () => {
           <li key={label} data-step className="relative flex items-center gap-4 md:flex-col md:gap-3">
             <span className={cn(
               'inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2',
-              done ? 'border-saffron bg-saffron text-white shadow-md' : 'border-line bg-white text-ink-muted/60',
+              done ? 'border-saffron bg-saffron text-ink shadow-md' : 'border-line bg-white text-ink-muted/60',
             )}>
               <Icon size={24} aria-hidden="true" />
             </span>

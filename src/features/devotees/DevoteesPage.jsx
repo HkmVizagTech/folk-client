@@ -29,7 +29,7 @@ const DevoteesPage = () => {
   const summary = useMemo(() => summarize(devotees), [devotees])
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this devotee?')) await actions.remove(id)
+    if (window.confirm('Are you sure you want to delete this member?')) await actions.remove(id)
   }
 
   const handleQr = async (devotee) => {
@@ -41,11 +41,11 @@ const DevoteesPage = () => {
     <Page width="max-w-7xl" className="pb-10" revealKey={loading}>
       <PageHeader
         kicker="Staff"
-        title="Devotee management"
-        description="Manage all registered devotees and their permissions."
+        title="All members"
+        description="Everyone registered with FOLK. Search, add or edit."
         actions={<>
           <Button variant="secondary" onClick={() => exportDevotees(filtered)} disabled={filtered.length === 0}><Download size={18} aria-hidden="true" /> Export</Button>
-          <Button onClick={() => setForm({ devotee: null })}><Plus size={18} aria-hidden="true" /> Add devotee</Button>
+          <Button onClick={() => setForm({ devotee: null })}><Plus size={18} aria-hidden="true" /> Add member</Button>
         </>}
       />
 

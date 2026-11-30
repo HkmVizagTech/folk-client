@@ -9,7 +9,7 @@ const RequestCard = ({ request, role, acting, onAction }) => {
     <Card data-card padded={false} className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-ink">{request.userName || 'Devotee'}</p>
+          <p className="truncate text-[13px] font-semibold text-ink">{request.userName || 'FOLK member'}</p>
           <p className="font-mono text-[11px] uppercase tracking-wide text-ink-muted">REQ_{request.id.slice(0, 6).toUpperCase()}</p>
         </div>
         <Badge size="sm" tone={STATUS_TONE[normalize(request.status)] || 'saffron'} dot className="capitalize">{request.status}</Badge>

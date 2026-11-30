@@ -11,6 +11,8 @@ import GuideCard from './components/GuideCard'
 import JourneyCard from './components/JourneyCard'
 import CheckInCard from './components/CheckInCard'
 import YatrasCard from './components/YatrasCard'
+import WeeklyCard from './components/WeeklyCard'
+import GettingStarted from './components/GettingStarted'
 
 const MemberHomePage = ({ setActiveTab }) => {
   const d = useHomeData()
@@ -32,6 +34,14 @@ const MemberHomePage = ({ setActiveTab }) => {
         onLog={go('sadhana')}
         onQR={go('profile')}
       />
+      <GettingStarted
+        uid={d.user?.uid}
+        steps={[
+          { id: 'japa', title: 'Set your daily japa goal', hint: 'Pick how many rounds you will chant each day.', done: !!d.log || !!d.user?.longestStreak || !!d.user?.sadhanaTarget, onGo: go('sadhana') },
+          { id: 'event', title: 'Tell us you are coming to the next event', hint: 'One tap on the Events page.', done: d.going, show: !!d.next, onGo: go('events') },
+          { id: 'profile', title: 'Add a few details about yourself', hint: 'So your guide can get to know you.', done: !!(d.user?.city || d.user?.occupation || d.user?.qualification), onGo: go('profile') },
+        ]}
+      />
       <StatStrip
         streak={d.streak}
         longest={d.user?.longestStreak || 0}
@@ -43,6 +53,7 @@ const MemberHomePage = ({ setActiveTab }) => {
       />
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
         <NextProgramCard event={d.next} going={d.going} loading={d.eventsLoading} onAll={go('events')} onRsvp={go('events')} />
+        <WeeklyCard onAll={go('schedule')} />
         <GuideCard name={d.user?.guideName} phone={d.user?.guidePhone} />
         <JourneyCard stages={STAGES} stageIdx={d.stageIdx} />
         <CheckInCard onOpen={go('profile')} />

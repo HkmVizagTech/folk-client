@@ -38,7 +38,7 @@ export const useRequestForm = (user) => {
         ...form,
         guestCount,
         userId: user.uid,
-        userName: user.name || user.displayName || 'Devotee',
+        userName: user.name || user.displayName || 'FOLK member',
         status: 'pending',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

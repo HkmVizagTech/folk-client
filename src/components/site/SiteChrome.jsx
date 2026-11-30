@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Menu, X, Phone, MessageCircle, MapPin, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X, Phone, MessageCircle, MapPin, ArrowUpRight, ArrowRight, Instagram, Youtube, Facebook } from 'lucide-react';
 import { SITE, whatsappLink } from '../../content/site';
-import { Button } from '../ui';
+import { gsap, prefersReducedMotion } from '../../lib/motion';
 import { cn } from '../../lib/utils';
-import UtilityBar from './UtilityBar';
-import { Lotus } from './Ornament';
 import SiteLink from './SiteLink';
 
 export const NAV_LINKS = [
@@ -20,54 +18,97 @@ export const NAV_LINKS = [
 const telHref = (phone) => `tel:${phone.replace(/\s/g, '')}`;
 
 /**
- * Public site header: utility strip that scrolls away, then a sticky bar with
- * the logo, plain links and one saffron action.
+ * Floating glass navigation. It sits clear of the page edge, tucks away while
+ * you read down and returns the moment you scroll back up; a pill slides to
+ * whichever link the pointer is on (or the current page).
  */
 export const SiteHeader = ({ onLoginClick, active }) => {
   const [open, setOpen] = useState(false);
-  const [raised, setRaised] = useState(false);
+  const bar = useRef(null);
+  const rail = useRef(null);
+  const pill = useRef(null);
+  const hidden = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => setRaised(window.scrollY > 8);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const down = y > last && y > 160;
+      if (down !== hidden.current && !open) {
+        hidden.current = down;
+        gsap.to(bar.current, { yPercent: down ? -160 : 0, duration: 0.5, ease: 'power3.out', overwrite: true });
+      }
+      last = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [open]);
+
+  // Sliding pill under the hovered / current link.
+  useEffect(() => {
+    const move = (el, instant) => {
+      if (!el || !pill.current || !rail.current) {
+        if (pill.current) gsap.to(pill.current, { autoAlpha: 0, duration: 0.2 });
+        return;
+      }
+      const r = rail.current.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const to = { x: b.left - r.left, width: b.width, autoAlpha: 1 };
+      if (instant || prefersReducedMotion()) gsap.set(pill.current, to);
+      else gsap.to(pill.current, { ...to, duration: 0.35, ease: 'power3.out' });
+    };
+    const current = () => rail.current?.querySelector('[aria-current="page"]');
+    move(current(), true);
+    const links = Array.from(rail.current?.querySelectorAll('a') || []);
+    const enter = (e) => move(e.currentTarget);
+    const leave = () => move(current());
+    links.forEach((l) => { l.addEventListener('mouseenter', enter); l.addEventListener('focus', enter); });
+    rail.current?.addEventListener('mouseleave', leave);
+    const rl = rail.current;
+    return () => {
+      links.forEach((l) => { l.removeEventListener('mouseenter', enter); l.removeEventListener('focus', enter); });
+      rl?.removeEventListener('mouseleave', leave);
+    };
+  }, [active]);
 
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open]);
 
   return (
     <>
-      <UtilityBar />
-      <header
-        className={cn(
-          'sticky top-0 z-50 border-b border-line/80 bg-white/90 backdrop-blur-md transition-shadow duration-300',
-          raised && 'shadow-premium-xl',
-        )}
-      >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:h-[72px] sm:px-6 lg:px-8">
-          <SiteLink href="/" className="flex shrink-0 items-center gap-3 rounded-lg" aria-label={`${SITE.name} home`}>
-            <img src="/folk_logo_blue.png" alt="" className="h-10 w-auto sm:h-12" />
-            <span className="hidden leading-tight text-ink sm:block">
-              <span className="block font-display text-[16px] font-semibold">{SITE.tagline}</span>
-              <span className="block text-[12.5px] text-ink-muted">Hare Krishna Movement, Visakhapatnam</span>
-            </span>
+      <header ref={bar} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          className={cn(
+            'mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border pl-4 pr-2 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-500 sm:h-16 sm:pl-6',
+            'border-black/[0.06] bg-white/80 shadow-[0_8px_32px_-12px_rgba(27,16,19,0.25)]',
+          )}
+        >
+          <SiteLink href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full" aria-label={`${SITE.name} home`}>
+            <img src={'/folk_logo_blue.png'} alt="" className="h-8 w-auto sm:h-9" />
+            <span className={cn('hidden font-display text-[17px] font-semibold tracking-tight sm:block', 'text-ink')}>{SITE.name}</span>
           </SiteLink>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav ref={rail} className="relative hidden items-center lg:flex" aria-label="Main">
+            <span
+              ref={pill}
+              className={cn('pointer-events-none absolute inset-y-0 left-0 rounded-full opacity-0', 'bg-ink/[0.06]')}
+              style={{ visibility: 'hidden' }}
+              aria-hidden="true"
+            />
             {NAV_LINKS.map((l) => (
               <SiteLink
                 key={l.href}
                 href={l.href}
                 aria-current={active === l.href ? 'page' : undefined}
                 className={cn(
-                  'relative rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors',
-                  active === l.href ? 'bg-saffron-50 text-saffron-dark' : 'text-ink hover:bg-paper hover:text-saffron-dark',
+                  'relative z-10 rounded-full px-4 py-2 text-[14px] font-semibold transition-colors',
+                  'text-ink/75 hover:text-ink aria-[current=page]:text-ink',
                 )}
               >
                 {l.label}
@@ -75,115 +116,139 @@ export const SiteHeader = ({ onLoginClick, active }) => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button onClick={onLoginClick} size="md" className="px-6">Login</Button>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-paper lg:hidden"
+              onClick={onLoginClick}
+              className="group inline-flex h-11 items-center gap-2 rounded-full bg-navy pl-5 pr-4 text-[14px] font-semibold text-white hover:bg-navy-800 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:h-11"
             >
-              {open ? <X size={22} /> : <Menu size={22} />}
+              Login <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              className={cn('inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors lg:hidden', 'text-ink hover:bg-ink/5')}
+            >
+              <Menu size={21} />
             </button>
           </div>
         </div>
-
-        {open && (
-          <nav className="animate-fade-in border-t border-line bg-white lg:hidden" aria-label="Main">
-            <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
-              {NAV_LINKS.map((l) => (
-                <SiteLink
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-[48px] items-center justify-between border-b border-line text-[16px] font-semibold text-ink last:border-0 hover:text-saffron-dark"
-                >
-                  {l.label}
-                </SiteLink>
-              ))}
-            </div>
-          </nav>
-        )}
       </header>
+
+      {open && (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-paper text-ink lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+                    <div className="relative flex h-20 items-center justify-between px-5">
+            <img src="/folk_logo_blue.png" alt={SITE.name} className="h-9 w-auto" />
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink/5 hover:bg-ink/10"><X size={22} /></button>
+          </div>
+          <nav className="relative flex flex-1 flex-col justify-center gap-1 px-6" aria-label="Main">
+            {NAV_LINKS.map((l, i) => (
+              <SiteLink
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                style={{ animationDelay: `${i * 45}ms` }}
+                className={cn('animate-sheet-up flex items-center justify-between border-b border-ink/10 py-4 font-display text-[clamp(1.7rem,7vw,2.4rem)] font-semibold tracking-tight', active === l.href ? 'text-marigold' : 'text-ink')}
+              >
+                {l.label} <ArrowUpRight size={22} className="opacity-50" aria-hidden="true" />
+              </SiteLink>
+            ))}
+          </nav>
+          <div className="relative flex items-center justify-between gap-4 px-6 pb-8 pt-6">
+            <a href={telHref(SITE.contact.phone)} className="inline-flex items-center gap-2 text-[14px] text-ink-muted"><Phone size={16} /> {SITE.contact.phone}</a>
+            <button type="button" onClick={() => { setOpen(false); onLoginClick?.(); }} className="inline-flex h-12 items-center gap-2 rounded-full bg-saffron px-7 font-semibold">Login</button>
+          </div>
+        </div>
+      )}
     </>
   );
 };
 
+const SOCIALS = [
+  { href: SITE.social.instagram, label: 'Instagram', Icon: Instagram },
+  { href: SITE.social.youtube, label: 'YouTube', Icon: Youtube },
+  { href: SITE.social.facebook, label: 'Facebook', Icon: Facebook },
+].filter((s) => s.href);
+
 const FooterHeading = ({ children }) => (
-  <h2 className="font-sans text-[13px] font-bold uppercase tracking-label text-marigold">{children}</h2>
+  <h2 className="font-sans text-[12px] font-bold uppercase tracking-[0.16em] text-ink/40">{children}</h2>
 );
 
 export const SiteFooter = () => {
   const wa = whatsappLink();
   const year = new Date().getFullYear();
-  const linkClass = 'transition-colors hover:text-marigold-light';
+  const linkClass = 'transition-colors hover:text-ink';
   return (
-    <footer className="relative overflow-hidden bg-navy-900 text-white/70">
-      <div className="h-1 bg-gradient-to-r from-saffron via-marigold to-saffron" aria-hidden="true" />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
-        <div className="max-w-md sm:col-span-2 lg:col-span-5">
-          <img src="/folk_logo_white.png" alt={SITE.name} className="h-16 w-auto" />
-          <p className="mt-5 text-[15px] leading-relaxed">
-            {SITE.fullName} ({SITE.name}) is the youth wing of the {SITE.parent}, for students and
-            young working professionals.
-          </p>
-          {SITE.parentUrl && (
-            <a
-              href={SITE.parentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn('mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-marigold', linkClass)}
-            >
-              Visit the temple website <ArrowUpRight size={15} aria-hidden="true" />
+    <footer className="relative overflow-hidden border-t border-line bg-white text-ink-muted">
+      <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="flex flex-col gap-8 border-b border-line pb-14 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="max-w-3xl font-display text-[clamp(2.4rem,6vw,4.75rem)] font-semibold leading-[1] tracking-tight text-ink">
+            Come as you are.<br /><span className="text-navy">Grow together.</span>
+          </h2>
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="group inline-flex h-14 w-fit items-center gap-3 rounded-full bg-ink pl-7 pr-3 font-semibold text-white transition-transform hover:scale-[1.03]">
+              Say hello on WhatsApp
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink transition-transform group-hover:rotate-45"><ArrowUpRight size={18} aria-hidden="true" /></span>
             </a>
           )}
         </div>
 
-        <div className="lg:col-span-3">
-          <FooterHeading>Explore</FooterHeading>
-          <ul className="mt-4 space-y-1 text-[15px]">
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <SiteLink href={l.href} className={cn('inline-flex min-h-[36px] items-center', linkClass)}>{l.label}</SiteLink>
-              </li>
-            ))}
-          </ul>
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+          <div className="max-w-sm sm:col-span-2 lg:col-span-5">
+            <img src="/folk_logo_blue.png" alt={SITE.name} className="h-14 w-auto" />
+            <p className="mt-5 text-[15px] leading-relaxed">
+              {SITE.fullName} ({SITE.name}) is the youth wing of the {SITE.parent}, for students and young working professionals.
+            </p>
+            <div className="mt-6 flex items-center gap-2">
+              {SOCIALS.map(({ href, label, Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-ink/30 hover:bg-ink/5 hover:text-ink">
+                  <Icon size={17} />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-3">
+            <FooterHeading>Explore</FooterHeading>
+            <ul className="mt-4 space-y-1 text-[15px]">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}><SiteLink href={l.href} className={cn('inline-flex min-h-[34px] items-center', linkClass)}>{l.label}</SiteLink></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <FooterHeading>Reach us</FooterHeading>
+            <ul className="mt-4 space-y-3.5 text-[15px]">
+              {SITE.contact.address && (
+                <li className="flex gap-3">
+                  <MapPin size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
+                  {SITE.contact.mapsUrl
+                    ? <a href={SITE.contact.mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>{SITE.contact.address}</a>
+                    : <span>{SITE.contact.address}</span>}
+                </li>
+              )}
+              {SITE.contact.phone && (
+                <li className="flex gap-3">
+                  <Phone size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
+                  <a href={telHref(SITE.contact.phone)} className={linkClass}>{SITE.contact.phone}</a>
+                </li>
+              )}
+              {SITE.contact.email && (
+                <li className="flex gap-3">
+                  <MessageCircle size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
+                  <a href={`mailto:${SITE.contact.email}`} className={linkClass}>{SITE.contact.email}</a>
+                </li>
+              )}
+            </ul>
+          </div>
         </div>
 
-        <div className="lg:col-span-4">
-          <FooterHeading>Reach us</FooterHeading>
-          <ul className="mt-4 space-y-3.5 text-[15px]">
-            {SITE.contact.address && (
-              <li className="flex gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
-                {SITE.contact.mapsUrl
-                  ? <a href={SITE.contact.mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>{SITE.contact.address}</a>
-                  : <span>{SITE.contact.address}</span>}
-              </li>
-            )}
-            {SITE.contact.phone && (
-              <li className="flex gap-3">
-                <Phone size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
-                <a href={telHref(SITE.contact.phone)} className={linkClass}>{SITE.contact.phone}</a>
-              </li>
-            )}
-            {wa && (
-              <li className="flex gap-3">
-                <MessageCircle size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
-                <a href={wa} target="_blank" rel="noopener noreferrer" className={linkClass}>WhatsApp</a>
-              </li>
-            )}
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 py-6 text-[13px] text-white/55 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+        <div className="flex flex-col items-center gap-3 border-t border-line py-6 text-[13px] text-ink/40 sm:flex-row sm:justify-between">
           <span>© {year} {SITE.name} · {SITE.parent}</span>
-          <span className="inline-flex items-center gap-2 text-marigold/80">
-            <Lotus className="h-4 w-auto" /> Chant Hare Krishna and be happy
-          </span>
+          <span>Hare Krishna Hare Krishna Krishna Krishna Hare Hare</span>
         </div>
       </div>
     </footer>

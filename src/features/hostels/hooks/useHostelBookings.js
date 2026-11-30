@@ -55,7 +55,7 @@ export const useHostelBookings = (user, isStaff) => {
       return false
     }
     try {
-      const memberName = user.name || user.fullName || auth.currentUser?.displayName || 'Devotee'
+      const memberName = user.name || user.fullName || auth.currentUser?.displayName || 'FOLK member'
       await addDoc(collection(db, 'hostel_bookings'), {
         listingId: listing.id,
         listingName: listing.name,

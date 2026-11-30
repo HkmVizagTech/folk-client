@@ -1,0 +1,53 @@
+/**
+ * Who can open which section of the app.
+ *
+ *   core       everyone signed in (home, profile, public info)
+ *   default    members get these unless an admin turns them off
+ *   grantable  members only get these when an admin switches them on
+ *   staff      FOLK guides and admins
+ *   admin      admins only
+ *
+ * `user.modules` (set by an admin in Access control, enforced by the server's
+ * users policy) lists the default + grantable sections a member may open.
+ * When it is missing the member simply gets the defaults.
+ */
+export const TIERS = {
+  dashboard: 'core', schedule: 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
+  sadhana: 'default', events: 'default', seva: 'default',
+  courses: 'grantable', trips: 'grantable', hostels: 'grantable', accommodation: 'grantable', donate: 'grantable',
+  admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
+  access: 'admin',
+};
+
+// Tabs that guard themselves (bootstrap / denial screens) or are pseudo-tabs of another module.
+const ALIAS = { 'trip-detail': 'trips', programs: 'about', residency: 'hostels', calendar: 'events' };
+const SELF_GUARDED = ['admin', 'admin-setup'];
+
+/** Screens that explain access themselves (first-admin bootstrap, denial notice): no generic lock screen. */
+export const isSelfGuarded = (tab) => SELF_GUARDED.includes(tab);
+
+export const MEMBER_ROLES = ['devotee', 'volunteer'];
+
+export const defaultModules = () => Object.keys(TIERS).filter((id) => TIERS[id] === 'default');
+export const grantableIds = () => Object.keys(TIERS).filter((id) => ['default', 'grantable'].includes(TIERS[id]));
+
+/** The sections a member currently has (before core), honouring an admin's explicit list. */
+export const grantedModules = (user) => {
+  const list = Array.isArray(user?.modules) ? user.modules : defaultModules();
+  return list.filter((id) => grantableIds().includes(id));
+};
+
+export const canAccess = (user, tab) => {
+  if (!user) return false;
+  if (tab === 'admin-setup') return true;
+  const id = ALIAS[tab] || tab;
+  const tier = TIERS[id];
+  if (!tier || tier === 'core') return true;
+  if (user.role === 'admin') return true;
+  if (user.role === 'folks_head') return tier !== 'admin';
+  if (tier === 'staff' || tier === 'admin') return false;
+  return grantedModules(user).includes(id);
+};
+
+export const roleLabel = (role) =>
+  role === 'admin' ? 'Admin' : role === 'folks_head' ? 'FOLK guide' : role === 'volunteer' ? 'Volunteer' : 'FOLK member';

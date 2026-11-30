@@ -6,6 +6,7 @@ import { ATTENDING, dateParts } from '../lib/events'
 import DateBadge from './DateBadge'
 import RsvpControl from './RsvpControl'
 import TicketChip from './TicketChip'
+import EventActions from './EventActions'
 
 /** Grid card: banner with date tile, details, then the RSVP footer. */
 const EventCard = ({ event, registration, attendingCount, busy, onRsvp }) => {
@@ -38,6 +39,7 @@ const EventCard = ({ event, registration, attendingCount, busy, onRsvp }) => {
         <div className="mt-auto flex flex-col gap-4 border-t border-line/80 pt-4">
           {registration?.status === ATTENDING && registration.token && <TicketChip token={registration.token} />}
           <RsvpControl status={registration?.status} busy={busy} onChoose={onRsvp} />
+          <EventActions event={event} compact />
         </div>
       </div>
     </Card>

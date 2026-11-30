@@ -24,7 +24,7 @@ export const useTokenVerification = ({ events, selectedEventId, mode }) => {
       const title = target.title || 'Current Event'
 
       const found = await resolveAttendee(rawToken)
-      if (!found) throw new Error('No registration or devotee found with this code.')
+      if (!found) throw new Error('No registration or member found with this code.')
       const { devotee, registeredFor } = found
       const notice = registeredFor && registeredFor.eventId !== eventId
         ? `Note: Registered for "${registeredFor.title || 'another event'}"`

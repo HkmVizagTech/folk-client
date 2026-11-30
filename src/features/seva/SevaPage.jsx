@@ -24,8 +24,8 @@ const SevaPage = () => {
     <Page width="max-w-5xl" className="pb-10" revealKey={seva.loading}>
       <PageHeader
         kicker="Service"
-        title="Seva portal"
-        description="“Service is the highest form of worship.” Choose a seva, serve with devotion."
+        title="Volunteer (seva)"
+        description="Pick a way to help. Sign up in one tap."
         actions={isStaff && addButton}
       />
 

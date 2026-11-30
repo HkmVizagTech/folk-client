@@ -10,6 +10,7 @@ import { useSadhanaData } from './hooks/useSadhanaData'
 import { useSadhanaActions } from './hooks/useSadhanaActions'
 import StatsRow from './components/StatsRow'
 import TodayCard from './components/TodayCard'
+import JapaCounter from './components/JapaCounter'
 import WeekCard from './components/WeekCard'
 import PassCard from './components/PassCard'
 import RulesCard from './components/RulesCard'
@@ -29,6 +30,7 @@ const SadhanaPage = () => {
   const [targetInput, setTargetInput] = useState(DEFAULT_TARGET)
   const [skipped, setSkipped] = useState(false)
   const [draft, setDraft] = useState(null)
+  const [counterOpen, setCounterOpen] = useState(false)
 
   const todayLog = data.logs.find((l) => l.date === today) || null
   const roundsDraft = draft ?? (Number(todayLog?.roundsCompleted) || 0)
@@ -41,9 +43,9 @@ const SadhanaPage = () => {
   return (
     <Page className="space-y-5 pb-10 sm:space-y-6" revealKey={loading}>
       <PageHeader
-        kicker="Sadhana"
-        title="Sadhana tracker"
-        description={data.profile.name ? `Welcome home, ${data.profile.name}. Keep your vow, keep your streak.` : 'Keep your vow, keep your streak.'}
+        kicker="Daily japa"
+        title="Daily japa"
+        description={data.profile.name ? `Hare Krishna, ${data.profile.name}. Log the rounds you chant each day and keep your streak going.` : 'Log the rounds you chant each day and keep your streak going.'}
       />
 
       {error && (
@@ -69,10 +71,11 @@ const SadhanaPage = () => {
               onDraft={setDraft}
               onSubmit={() => actions.logRounds(roundsDraft)}
               onSetTarget={() => setSkipped(false)}
+              onOpenCounter={() => setCounterOpen(true)}
               submitting={actions.pending}
             />
             <WeekCard days={week} daysKept={week.filter((d) => d.done).length} indexBuilding={indexBuilding} />
-            <PassCard token={user?.qrToken} name={user?.name || user?.fullName || user?.displayName || 'Devotee'} />
+            <PassCard token={user?.qrToken} name={user?.name || user?.fullName || user?.displayName || 'FOLK member'} />
             <RulesCard />
           </div>
           <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
@@ -90,6 +93,17 @@ const SadhanaPage = () => {
         onSkip={() => setSkipped(true)}
         submitting={actions.pending}
         dateLabel={dateLabel}
+      />
+      <JapaCounter
+        open={counterOpen && !!todayLog}
+        onClose={() => setCounterOpen(false)}
+        uid={user?.uid}
+        today={today}
+        rounds={roundsDraft}
+        target={Number(todayLog?.target) || 0}
+        onRounds={setDraft}
+        onSave={async () => { await actions.logRounds(roundsDraft); setCounterOpen(false) }}
+        saving={actions.pending}
       />
       <MilestoneModal open={actions.milestone} streak={data.profile.streak} onClose={actions.closeMilestone} />
       <StatusToast show={actions.saved}>Progress recorded</StatusToast>

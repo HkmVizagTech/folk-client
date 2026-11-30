@@ -1,13 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Download, QrCode } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const QRView = ({ value, name = 'Devotee', size = 200 }) => {
+const QRView = ({ value, name = 'FOLK member', size = 200 }) => {
   const qrRef = useRef();
   const [error, setError] = useState('');
 
-  const safeName = (name || 'Devotee').trim() || 'Devotee';
+  const safeName = (name || 'FOLK member').trim() || 'FOLK member';
   const fileBase = `QR_${safeName.replace(/[^\w-]+/g, '_')}`;
 
   // Last resort when the canvas route fails: hand over the SVG itself, which
@@ -52,7 +52,7 @@ const QRView = ({ value, name = 'Devotee', size = 200 }) => {
 
         ctx.fillStyle = '#6b7280';
         ctx.font = '12px Inter, system-ui, sans-serif';
-        ctx.fillText('FOLK Vizag Devotee ID', canvas.width / 2, size + 80);
+        ctx.fillText('FOLK Vizag ID', canvas.width / 2, size + 80);
 
         // The QR embeds the temple logo by URL. In some browsers that external
         // reference taints the canvas and toDataURL throws a SecurityError -

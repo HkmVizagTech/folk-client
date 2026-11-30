@@ -40,7 +40,7 @@ const RegistrationCard = ({ reg, pay, busy, expanded, actions, cash }) => {
         <span className={cn('w-1.5 self-stretch shrink-0 rounded-full', payMeta(pay.state).dot)} aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-3">
           <div>
-            <p className="font-display text-[17px] font-semibold text-ink user-text">{reg.userName || 'Devotee'}</p>
+            <p className="font-display text-[17px] font-semibold text-ink user-text">{reg.userName || 'FOLK member'}</p>
             <p className="text-[14px] text-ink-muted user-text">{reg.tripTitle || '—'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">

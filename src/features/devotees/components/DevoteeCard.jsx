@@ -35,8 +35,8 @@ const DevoteeCard = ({ devotee, canDelete, onQr, onEdit, onDelete }) => {
         </div>
         <div className="flex shrink-0 gap-1">
           <Button variant="ghost" size="icon" onClick={onQr} title="View Vaikuntha ID" aria-label={`View Vaikuntha ID for ${name}`}><QrCode size={18} /></Button>
-          <Button variant="ghost" size="icon" onClick={onEdit} title="Edit devotee" aria-label={`Edit ${name}`}><Edit2 size={18} /></Button>
-          {canDelete && <Button variant="ghost" size="icon" onClick={onDelete} title="Delete devotee" aria-label={`Delete ${name}`} className="text-red-600 hover:bg-red-50 hover:text-red-700"><Trash2 size={18} /></Button>}
+          <Button variant="ghost" size="icon" onClick={onEdit} title="Edit member" aria-label={`Edit ${name}`}><Edit2 size={18} /></Button>
+          {canDelete && <Button variant="ghost" size="icon" onClick={onDelete} title="Delete member" aria-label={`Delete ${name}`} className="text-red-600 hover:bg-red-50 hover:text-red-700"><Trash2 size={18} /></Button>}
         </div>
       </div>
     </Card>

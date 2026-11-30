@@ -1,6 +1,7 @@
 import React, { useRef } from 'react'
 import { ShieldCheck, Sparkles, HeartHandshake, CalendarHeart } from 'lucide-react'
 import { cn } from '../../../lib/utils'
+import Photo from '../../../components/ui/Photo'
 import { gsap, useGSAP, EASE, prefersReducedMotion } from '../../../lib/motion'
 
 const MEMBER_POINTS = [
@@ -18,28 +19,20 @@ const BrandPanel = ({ admin }) => {
   return (
     <aside
       data-auth-panel
-      className={cn(
-        'relative hidden lg:flex flex-col justify-between overflow-hidden p-12 xl:p-16 text-white',
-        admin ? 'bg-navy-900' : 'bg-navy',
-      )}
+      className={cn('relative hidden lg:flex flex-col justify-between gap-10 overflow-hidden p-12 xl:p-16 text-ink', admin ? 'bg-blush' : 'bg-sand')}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/30" aria-hidden="true" />
-      <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-marigold/20 blur-3xl" aria-hidden="true" />
-      <div className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-saffron/20 blur-3xl" aria-hidden="true" />
+      <img src="/folk_logo_blue.png" alt="FOLK Vizag" className="h-12 w-auto self-start" />
 
-      <img src="/folk_logo_white.png" alt="FOLK Vizag" className="relative h-12 w-auto self-start" />
-
-      <div className="relative max-w-md">
-        <p className="kicker !text-marigold-light mb-4">{admin ? 'Control Portal' : 'The divine journey begins'}</p>
-        <h2 className="font-display text-[36px] xl:text-[42px] font-semibold leading-tight">
+      <div className="max-w-md">
+        <p className="kicker mb-4">{admin ? 'Control Portal' : 'The divine journey begins'}</p>
+        <h2 className="font-display text-[34px] xl:text-[40px] font-semibold leading-[1.15] tracking-tight">
           {admin ? 'Run the community with clarity.' : 'Grow in devotion, together.'}
         </h2>
-        <div className="my-6 h-px w-20 bg-gradient-to-r from-marigold to-transparent" aria-hidden="true" />
-        <ul className="space-y-4">
+        <ul className="mt-7 space-y-4">
           {points.map(({ icon: Icon, text }) => (
-            <li key={text} data-auth-point className="flex items-start gap-3 text-[16px] text-white/85">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                <Icon size={18} className="text-marigold-light" aria-hidden="true" />
+            <li key={text} data-auth-point className="flex items-start gap-3 text-[15.5px] text-ink-soft">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy">
+                <Icon size={17} aria-hidden="true" />
               </span>
               <span className="pt-1.5">{text}</span>
             </li>
@@ -47,7 +40,8 @@ const BrandPanel = ({ admin }) => {
         </ul>
       </div>
 
-      <p className="relative text-[13px] text-white/60">&copy; FOLK Vizag. Hare Krishna.</p>
+      <Photo name="auth-main" position="72% 60%" alt="" className="aspect-[16/9] w-full rounded-3xl shadow-card ring-4 ring-white" />
+      <p className="text-[13px] text-ink-muted">&copy; FOLK Vizag. Hare Krishna.</p>
     </aside>
   )
 }

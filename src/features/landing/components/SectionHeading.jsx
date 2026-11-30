@@ -1,9 +1,10 @@
 import { cn } from '../../../lib/utils';
-import { Lotus } from '../../../components/site/Ornament';
+import { useSplitReveal } from '../../../hooks/useSplitReveal';
 
-/** One heading style for every band: kicker, display title, lotus rule, lead copy, optional action. */
+/** One heading style for every band: pill label, big display title, lead copy, optional action. */
 const SectionHeading = ({ eyebrow, title, accent, body, action, align = 'left', dark = false, className }) => {
   const centered = align === 'center';
+  const titleRef = useSplitReveal();
   return (
     <div
       data-reveal
@@ -14,13 +15,17 @@ const SectionHeading = ({ eyebrow, title, accent, body, action, align = 'left', 
       )}
     >
       <div className={cn('max-w-2xl', centered && 'mx-auto')}>
-        <p className={cn('kicker', dark && 'text-marigold')}>{eyebrow}</p>
-        <h2 className={cn('display-lg mt-3', dark && 'text-white')}>
+        <p className={cn(
+          'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.16em]',
+          dark ? 'border-white/15 bg-white/5 text-marigold' : 'border-saffron/20 bg-saffron-50 text-saffron-dark',
+        )}>
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{eyebrow}
+        </p>
+        <h2 ref={titleRef} className={cn('mt-5 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-[1.15] tracking-tight', dark ? 'text-white' : 'text-ink')}>
           {title}
-          {accent && <span className={dark ? 'text-marigold' : 'text-saffron'}> {accent}</span>}
+          {accent && <span className="text-navy"> {accent}</span>}
         </h2>
-        <Lotus className={cn('mt-4 h-[18px] w-auto', dark ? 'text-marigold' : 'text-marigold-dark', centered && 'mx-auto')} />
-        {body && <p className={cn('mt-4 text-[16px] leading-relaxed sm:text-[17px]', dark ? 'text-white/70' : 'text-ink-muted')}>{body}</p>}
+        {body && <p className={cn('mt-5 text-[16.5px] leading-relaxed', dark ? 'text-white/65' : 'text-ink-muted')}>{body}</p>}
       </div>
       {action}
     </div>

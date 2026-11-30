@@ -20,7 +20,7 @@ const ManageBookings = ({ bookings, loading, onStatus }) => {
               <StatusBadge status={b.status} />
             </div>
             <p className="mt-1 text-[13px] text-ink-muted">
-              {b.userName || 'Devotee'} &middot; {b.checkIn} &rarr; {b.checkOut} &middot; {guestLabel(b.guestCount)}
+              {b.userName || 'FOLK member'} &middot; {b.checkIn} &rarr; {b.checkOut} &middot; {guestLabel(b.guestCount)}
             </p>
             {b.notes && <p className="mt-1 text-[13px] italic text-ink-soft">&quot;{b.notes}&quot;</p>}
           </div>

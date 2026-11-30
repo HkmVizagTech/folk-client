@@ -21,8 +21,8 @@ const AccommodationPage = () => {
     <Page revealKey={loading}>
       <PageHeader
         kicker="Stay with us"
-        title="Accommodation"
-        description="Book your stay for upcoming festivals and holy visits."
+        title="Temple stay"
+        description="Ask for a place to stay during festivals and temple visits."
       />
 
       <div className="mb-8 grid gap-6 lg:grid-cols-3 lg:gap-8">

@@ -1,6 +1,6 @@
 /** A profile's display name, in the order the data actually uses. */
 export const devoteeName = (profile) =>
-  (profile?.name || profile?.fullName || profile?.displayName || '').trim() || 'Devotee'
+  (profile?.name || profile?.fullName || profile?.displayName || '').trim() || 'FOLK member'
 
 /**
  * Which event an "auto-detect" scan belongs to.

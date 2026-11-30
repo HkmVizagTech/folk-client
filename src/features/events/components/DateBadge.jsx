@@ -10,7 +10,7 @@ const DateBadge = ({ parts, className }) => (
   >
     {parts ? (
       <>
-        <span className="bg-saffron py-0.5 text-[11px] font-bold uppercase tracking-label text-white">{parts.month}</span>
+        <span className="bg-saffron py-0.5 text-[11px] font-bold uppercase tracking-label text-ink">{parts.month}</span>
         <span className="py-1.5 font-display text-[22px] font-semibold leading-none text-ink">{parts.day}</span>
       </>
     ) : (

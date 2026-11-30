@@ -14,7 +14,7 @@ const MilestoneModal = ({ open, streak, onClose }) => {
   return (
     <Modal open={open} onClose={onClose} title="Streak secured" size="sm" footer={<Button onClick={onClose} className="w-full sm:w-auto">Keep going</Button>}>
       <div className="flex flex-col items-center gap-3 text-center">
-        <span ref={flame} className="inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-saffron to-marigold text-white shadow-premium-xl">
+        <span ref={flame} className="inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-saffron to-marigold text-ink shadow-premium-xl">
           <Flame size={52} fill="currentColor" aria-hidden="true" />
         </span>
         <p className="font-display text-[34px] font-semibold text-ink">Day {streak}</p>

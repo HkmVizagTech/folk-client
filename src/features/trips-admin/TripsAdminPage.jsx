@@ -63,9 +63,9 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
   return (
     <Page revealKey={`${view}-${regsLoading}`} width="max-w-6xl" className="pb-10">
       <PageHeader
-        kicker="Command center"
-        title="Trips & Yatras"
-        description="Create pilgrimages, publish them, and manage every registration and payment."
+        kicker="Yatras"
+        title="Manage yatras"
+        description="Create yatras, publish them and track every booking and payment."
         actions={(
           <>
             {isAdmin && <Badge tone="saffron" size="md"><ShieldCheck size={13} /> Admin</Badge>}

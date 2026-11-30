@@ -7,7 +7,7 @@ import { PanelCard, DataTable } from '../../staff-common/components'
 const RequestsPanel = ({ requests, onNavigate }) => {
   const go = () => onNavigate('accommodation')
   const columns = [
-    { key: 'devotee', header: 'Devotee', mobile: 'title', cell: (r) => <span className="font-semibold text-ink">{r.userName || 'Unknown'}</span> },
+    { key: 'devotee', header: 'FOLK member', mobile: 'title', cell: (r) => <span className="font-semibold text-ink">{r.userName || 'Unknown'}</span> },
     { key: 'type', header: 'Type', cell: (r) => <span className="text-ink-soft">{r.type || '—'}</span> },
     { key: 'dates', header: 'Dates', cell: (r) => <span className="whitespace-nowrap text-ink-muted">{r.arrivalDate} → {r.departureDate}</span> },
     { key: 'status', header: 'Status', cell: (r) => <Badge tone="warning" size="sm" className="capitalize">{r.status}</Badge> },

@@ -4,7 +4,7 @@ import { Button } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 
 const ROLES = [
-  { id: 'devotee', title: 'Devotee', desc: 'Log sadhana, track attendance, and join events.', icon: Users },
+  { id: 'devotee', title: 'FOLK member', desc: 'Log sadhana, track attendance, and join events.', icon: Users },
 ]
 
 /** Post-sign-in step: confirm the role before entering the app. */

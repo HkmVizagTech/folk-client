@@ -60,7 +60,7 @@ const QRScanner = ({ onScan }) => {
       Promise.resolve(scanner.clear()).catch(() => {});
     }
 
-    function onScanFailure(error) {
+    function onScanFailure() {
       // Per-frame "no QR code in view" noise - deliberately ignored.
     }
 

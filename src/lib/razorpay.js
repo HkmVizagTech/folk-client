@@ -1,6 +1,16 @@
 import { callApi } from './api';
 import { CONFIG } from '../config';
 
+/** The current theme's primary colour as #rrggbb, for the payment window. */
+const brandHex = () => {
+  try {
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--c-navy-700').trim().split(/\s+/).map(Number);
+    if (rgb.length === 3 && rgb.every(Number.isFinite)) return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  } catch { /* fall through */ }
+  return '#24408E';
+};
+
+
 // Loads Razorpay's checkout.js once (every caller shares the same promise).
 let scriptPromise = null;
 export const initializeRazorpay = () => {
@@ -68,7 +78,7 @@ export const openCheckout = async ({ order, description, prefill = {}, onVerifyi
       order_id: order.id,
       image: '/folk_icon_512.png',
       prefill,
-      theme: { color: '#E8731C' },
+      theme: { color: brandHex() },
       handler: async (response) => {
         try {
           onVerifying?.();

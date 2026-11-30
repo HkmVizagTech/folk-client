@@ -26,7 +26,7 @@ const QrPassModal = ({ devotee, onClose, onGenerate }) => {
           )}
           <p className="mt-6 text-[12px] font-semibold uppercase tracking-label text-ink-muted">
             Scan for attendance &amp; prasadam
-            <span className="mt-1 block text-marigold-dark">FOLK Vizag Devotee Management</span>
+            <span className="mt-1 block text-marigold-dark">FOLK Vizag Member Pass</span>
           </p>
         </div>
       )}

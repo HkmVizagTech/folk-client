@@ -9,7 +9,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-saffron text-white shadow-sm hover:bg-saffron-dark hover:shadow-md',
+        primary: 'bg-navy text-white shadow-sm hover:bg-navy-800',
         dark: 'bg-navy text-white shadow-sm hover:bg-navy-800',
         secondary: 'bg-white text-ink border border-line hover:bg-paper hover:border-marigold/60',
         outline: 'border-2 border-navy text-navy hover:bg-navy hover:text-white',
@@ -19,7 +19,7 @@ export const buttonVariants = cva(
         link: 'text-saffron-dark underline-offset-4 hover:underline rounded-md px-0 min-h-0',
       },
       size: {
-        sm: 'min-h-[36px] px-4 text-[13px]',
+        sm: 'min-h-[40px] px-4 text-[13px]',
         md: 'min-h-[44px] px-5 text-[15px]',
         lg: 'min-h-[52px] px-7 text-[16px]',
         icon: 'h-10 w-10 p-0',

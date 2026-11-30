@@ -28,7 +28,7 @@ const VerifyResult = ({ result, onDismiss }) => {
           <div className="flex items-center gap-4">
             <Avatar name={result.devotee.name} size="lg" />
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold uppercase tracking-label text-ink-muted">Devotee</p>
+              <p className="text-[12px] font-semibold uppercase tracking-label text-ink-muted">FOLK member</p>
               <p className="truncate font-display text-[20px] font-semibold text-ink">{result.devotee.name}</p>
               <p className="truncate font-mono text-[12px] text-saffron-dark">ID: {result.devotee.id?.slice(0, 12)}…</p>
             </div>

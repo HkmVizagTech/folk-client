@@ -10,7 +10,7 @@ const ResidencyPanel = ({ bookings, listings, onNavigate }) => {
   const go = () => onNavigate('hostels')
   const noListings = listings.length === 0
   const columns = [
-    { key: 'devotee', header: 'Devotee', mobile: 'title', cell: (b) => <span className="font-semibold text-ink">{b.userName || 'Unknown'}</span> },
+    { key: 'devotee', header: 'FOLK member', mobile: 'title', cell: (b) => <span className="font-semibold text-ink">{b.userName || 'Unknown'}</span> },
     { key: 'room', header: 'Room / bed', cell: (b) => <span className="text-ink-soft">{b.listingName || '—'}</span> },
     { key: 'dates', header: 'Stay dates', cell: (b) => <span className="whitespace-nowrap text-ink-muted">{b.checkIn} → {b.checkOut}</span> },
     { key: 'guests', header: 'Guests', cell: (b) => b.guestCount || 1 },

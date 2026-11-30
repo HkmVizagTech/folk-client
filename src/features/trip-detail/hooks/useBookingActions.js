@@ -29,7 +29,7 @@ export const useBookingActions = ({
     tripSlug: trip.slug || slug || '',
     tripTitle: trip.title || '',
     userId: user.uid,
-    userName: (form.name || '').trim() || user.fullName || user.name || auth.currentUser?.displayName || 'Devotee',
+    userName: (form.name || '').trim() || user.fullName || user.name || auth.currentUser?.displayName || 'FOLK member',
     userPhone: (form.phone || '').trim(),
     userEmail: (form.email || '').trim(),
     seats,

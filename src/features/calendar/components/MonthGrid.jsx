@@ -34,6 +34,19 @@ const Day = ({ dayKey, events, selected, today, onSelect }) => {
 const MonthGrid = ({ cursor, cells, byDay, selected, todayKey, onSelect, onMove, onToday }) => {
   const ref = useRef(null)
   const mounted = useRef(false)
+  // Swipe left or right on a phone to change month. Mostly-horizontal drags only,
+  // so scrolling the page up and down never flips the month by accident.
+  const touch = useRef(null)
+  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY } }
+  const onTouchEnd = (e) => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) onMove(dx < 0 ? 1 : -1)
+  }
   // Month change: a short dip-and-settle of the whole grid. The page reveal
   // already animates the first paint, and the grid never goes fully blank.
   useGSAP(() => {
@@ -43,12 +56,12 @@ const MonthGrid = ({ cursor, cells, byDay, selected, todayKey, onSelect, onMove,
   }, { scope: ref, dependencies: [cursor.y, cursor.m] })
 
   return (
-    <Card data-reveal className="lg:col-span-2">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-[22px] font-semibold text-ink">{monthLabel(cursor)}</h2>
+    <Card data-reveal className="touch-pan-y lg:col-span-2" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="font-display text-[20px] font-semibold text-ink sm:text-[22px]">{monthLabel(cursor)}</h2>
         <div className="flex items-center gap-1.5">
           <Button variant="secondary" size="icon" onClick={() => onMove(-1)} aria-label="Previous month" className="h-11 w-11"><ChevronLeft size={18} /></Button>
-          <Button variant="secondary" onClick={onToday} className="min-h-[44px] px-4 text-[14px]">Today</Button>
+          <Button variant="secondary" onClick={onToday} className="min-h-[44px] px-3.5 text-[14px] sm:px-4">Today</Button>
           <Button variant="secondary" size="icon" onClick={() => onMove(1)} aria-label="Next month" className="h-11 w-11"><ChevronRight size={18} /></Button>
         </div>
       </div>
@@ -60,6 +73,7 @@ const MonthGrid = ({ cursor, cells, byDay, selected, todayKey, onSelect, onMove,
           ? <Day key={k} dayKey={k} events={byDay.get(k) || []} selected={k === selected} today={k === todayKey} onSelect={onSelect} />
           : <div key={`pad-${i}`} />)}
       </div>
+      <p className="mt-4 text-center text-[12px] text-ink-muted lg:hidden">Swipe left or right to change month</p>
     </Card>
   )
 }

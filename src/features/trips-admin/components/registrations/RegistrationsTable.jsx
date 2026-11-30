@@ -9,7 +9,7 @@ import { PayChip, RegStatusBadge } from '../StatusBadges'
 import RegistrationActions from './RegistrationActions'
 import RegistrationDetails from './RegistrationDetails'
 
-const COLUMNS = ['Devotee', 'Trip', 'Seats', 'Amount', 'Payment', 'Status', 'Registered', 'Actions']
+const COLUMNS = ['FOLK member', 'Trip', 'Seats', 'Amount', 'Payment', 'Status', 'Registered', 'Actions']
 
 const PaymentNote = ({ pay }) => {
   if (pay.state === 'cash_collected') return <p className="mt-1 text-[13px] font-semibold text-teal-700 user-text">{formatINR(pay.cashAmount)} · {formatStamp(pay.cashAt)}</p>
@@ -45,7 +45,7 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                     <div className="flex min-w-[150px] max-w-[260px] items-start gap-2.5 user-text-box">
                       <span className={cn('mt-0.5 w-1 self-stretch shrink-0 rounded-full', payMeta(pay.state).dot)} aria-hidden="true" />
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-[15px] font-semibold text-ink user-text">{reg.userName || 'Devotee'}</p>
+                        <p className="text-[15px] font-semibold text-ink user-text">{reg.userName || 'FOLK member'}</p>
                         {reg.userPhone && <p className="flex items-center gap-1.5 text-[13px] text-ink-muted"><Phone size={12} className="shrink-0" /> <span className="user-text">{reg.userPhone}</span></p>}
                         {reg.userEmail && <p className="flex items-center gap-1.5 text-[13px] text-ink-muted"><Mail size={12} className="shrink-0" /> <span className="user-text">{reg.userEmail}</span></p>}
                       </div>

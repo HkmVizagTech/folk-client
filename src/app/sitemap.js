@@ -1,0 +1,13 @@
+import { SITE_URL, fetchTrips } from '../lib/seo/site';
+
+export const revalidate = 3600;
+
+const STATIC = ['/', '/about', '/programs', '/events', '/trips', '/residency', '/gallery', '/contact'];
+
+export default async function sitemap() {
+  const trips = await fetchTrips();
+  return [
+    ...STATIC.map((p) => ({ url: `${SITE_URL}${p === '/' ? '' : p}`, changeFrequency: p === '/' ? 'weekly' : 'monthly', priority: p === '/' ? 1 : 0.7 })),
+    ...trips.filter((t) => t.slug).map((t) => ({ url: `${SITE_URL}/trip/${t.slug}`, changeFrequency: 'weekly', priority: 0.8 })),
+  ];
+}

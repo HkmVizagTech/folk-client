@@ -1,7 +1,9 @@
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -10,7 +12,7 @@ export const prefersReducedMotion = () =>
 export const EASE = 'power3.out'
 export const DURATION = { fast: 0.25, base: 0.5, slow: 0.8 }
 
-export { gsap, useGSAP }
+export { gsap, useGSAP, ScrollTrigger, SplitText }
 
 /**
  * Entrance for a batch of elements. The first batch on a screen gets the full

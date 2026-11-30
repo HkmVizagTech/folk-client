@@ -61,7 +61,7 @@ export const useRsvp = ({ user, registrations }) => {
       eventTitle: event.title,
       userId: user.uid,
       // The profile field is `name`; `fullName` never existed.
-      userName: user.name || user.fullName || auth.currentUser?.displayName || 'Devotee',
+      userName: user.name || user.fullName || auth.currentUser?.displayName || 'FOLK member',
       // Cleared on anything but "attending" so a withdrawn member's old token
       // can no longer be scanned through at the gate.
       token,

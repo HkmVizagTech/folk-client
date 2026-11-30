@@ -4,12 +4,11 @@ import { QUICK_ACCESS } from '../lib/content';
 /** Static mock of the member app, shown inside a phone frame. */
 const PhonePreview = () => (
   <div className="relative mx-auto w-full max-w-[320px]">
-    <div className="absolute inset-6 rounded-full bg-saffron/30 blur-[80px]" aria-hidden="true" />
     <div className="relative rounded-[3rem] bg-ink p-3 shadow-premium-2xl ring-1 ring-white/15">
       <div className="min-h-[540px] rounded-[2.3rem] bg-paper p-5">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-marigold text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-marigold text-ink">
               <User size={20} aria-hidden="true" />
             </span>
             <span className="leading-tight">
@@ -47,7 +46,7 @@ const PhonePreview = () => (
         </ul>
 
         <div className="mt-7 flex h-14 items-center justify-around rounded-full bg-white shadow-soft">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-saffron text-white"><Heart size={16} aria-hidden="true" /></span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-saffron text-ink"><Heart size={16} aria-hidden="true" /></span>
           <Calendar size={18} className="text-ink-muted/50" aria-hidden="true" />
           <Home size={18} className="text-ink-muted/50" aria-hidden="true" />
           <User size={18} className="text-ink-muted/50" aria-hidden="true" />

@@ -20,7 +20,7 @@ const CauseCard = ({ cause, selected, onSelect }) => (
       <h3 className="font-display text-[18px] font-semibold text-ink">{cause.title}</h3>
       <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">{cause.desc}</p>
       <span
-        className={cn('absolute right-4 top-4 inline-flex h-6 w-6 items-center justify-center rounded-full bg-saffron text-white transition-all', selected ? 'scale-100 opacity-100' : 'scale-75 opacity-0')}
+        className={cn('absolute right-4 top-4 inline-flex h-6 w-6 items-center justify-center rounded-full bg-saffron text-ink transition-all', selected ? 'scale-100 opacity-100' : 'scale-75 opacity-0')}
         aria-hidden="true"
       >
         <Check size={14} />

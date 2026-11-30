@@ -13,7 +13,7 @@ const ProfileHeader = ({ name, image, qrToken, role, isEditing, saving, uploadin
 
   return (
     <section data-reveal className="relative overflow-hidden rounded-3xl border border-line/80 bg-white shadow-card">
-      <div className="hero-devotional h-28 sm:h-36" aria-hidden="true" />
+      <div className="hero-light h-28 sm:h-36" aria-hidden="true" />
       <div className="absolute right-4 top-4 flex gap-2 sm:right-6 sm:top-6">
         {isEditing ? (
           <>
@@ -45,7 +45,7 @@ const ProfileHeader = ({ name, image, qrToken, role, isEditing, saving, uploadin
           <h1 className="user-text font-display text-[26px] font-semibold leading-tight text-navy sm:text-[32px]">{name || 'Your name'}</h1>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <Badge>ID {qrToken?.substring(0, 8).toUpperCase() || 'NEW-USER'}</Badge>
-            <Badge tone={role === 'admin' ? 'danger' : 'saffron'} className="capitalize">{role || 'Devotee'}</Badge>
+            <Badge tone={role === 'admin' ? 'danger' : 'saffron'} className="capitalize">{role || 'FOLK member'}</Badge>
           </div>
         </div>
       </div>

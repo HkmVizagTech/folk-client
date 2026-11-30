@@ -1,9 +1,10 @@
 import {
   Home, Flame, CalendarDays, HandHeart, Compass, Building2, BedDouble, Gift, UserRound,
-  ShieldCheck, Users, QrCode, Map, Info, Images, CalendarRange, Phone, HeartHandshake, GraduationCap, BarChart3,
+  ShieldCheck, KeyRound, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock,
 } from 'lucide-react';
 
-export const ALL = ['admin', 'folks_head', 'devotee'];
+import { canAccess, roleLabel as accessRoleLabel } from '../../lib/access/modules';
+
 export const STAFF = ['admin', 'folks_head'];
 
 // One source of truth for app navigation: the desktop sidebar, the mobile
@@ -12,36 +13,37 @@ export const NAV_GROUPS = [
   {
     title: 'My FOLK',
     items: [
-      { id: 'dashboard', label: 'Home', icon: Home, roles: ALL },
-      { id: 'sadhana', label: 'Sadhana', icon: Flame, roles: ALL },
-      { id: 'events', label: 'Events', icon: CalendarDays, roles: ALL },
-      { id: 'calendar', label: 'Calendar', icon: CalendarRange, roles: ALL },
-      { id: 'seva', label: 'Seva', icon: HandHeart, roles: ALL },
-      { id: 'courses', label: 'Courses', icon: GraduationCap, roles: ALL },
-      { id: 'trips', label: 'Yatras', icon: Compass, roles: ALL },
-      { id: 'hostels', label: 'Residency', icon: Building2, roles: ALL },
-      { id: 'accommodation', label: 'Stay requests', icon: BedDouble, roles: ALL },
-      { id: 'donate', label: 'Donate', icon: Gift, roles: ALL },
-      { id: 'profile', label: 'My profile', icon: UserRound, roles: ALL },
+      { id: 'dashboard', label: 'Home', icon: Home },
+      { id: 'sadhana', label: 'Daily japa', icon: Flame },
+      { id: 'events', label: 'Events', icon: CalendarDays },
+      { id: 'schedule', label: 'Weekly schedule', icon: CalendarClock },
+      { id: 'seva', label: 'Volunteer', icon: HandHeart },
+      { id: 'courses', label: 'Courses', icon: GraduationCap },
+      { id: 'trips', label: 'Yatras', icon: Compass },
+      { id: 'hostels', label: 'Hostel', icon: Building2 },
+      { id: 'accommodation', label: 'Temple stay', icon: BedDouble },
+      { id: 'donate', label: 'Donate', icon: Gift },
+      { id: 'profile', label: 'My profile', icon: UserRound },
     ],
   },
   {
     title: 'Team',
     items: [
-      { id: 'my-members', label: 'My members', icon: HeartHandshake, roles: STAFF },
-      { id: 'admin', label: 'Command center', icon: ShieldCheck, roles: STAFF },
-      { id: 'devotees', label: 'Members', icon: Users, roles: STAFF },
-      { id: 'attendance', label: 'Check-in', icon: QrCode, roles: STAFF },
-      { id: 'reports', label: 'Reports & broadcasts', icon: BarChart3, roles: STAFF },
-      { id: 'trips-admin', label: 'Manage yatras', icon: Map, roles: STAFF },
+      { id: 'my-members', label: 'My members', icon: HeartHandshake },
+      { id: 'admin', label: 'Dashboard', icon: ShieldCheck },
+      { id: 'devotees', label: 'All members', icon: Users },
+      { id: 'attendance', label: 'Check-in', icon: QrCode },
+      { id: 'reports', label: 'Reports & messages', icon: BarChart3 },
+      { id: 'trips-admin', label: 'Manage yatras', icon: Map },
+      { id: 'access', label: 'Member access', icon: KeyRound },
     ],
   },
   {
     title: 'About',
     items: [
-      { id: 'about', label: 'About FOLK', icon: Info, roles: ALL },
-      { id: 'gallery', label: 'Gallery', icon: Images, roles: ALL },
-      { id: 'contact', label: 'Contact', icon: Phone, roles: ALL },
+      { id: 'about', label: 'About FOLK', icon: Info },
+      { id: 'gallery', label: 'Gallery', icon: Images },
+      { id: 'contact', label: 'Contact', icon: Phone },
     ],
   },
 ];
@@ -52,9 +54,10 @@ export const MOBILE_PRIMARY = {
   staff: ['dashboard', 'my-members', 'attendance', 'events'],
 };
 
-export const visibleGroups = (role) =>
+/** Navigation the signed-in user may use: role defaults plus whatever an admin granted. */
+export const visibleGroups = (user) =>
   NAV_GROUPS
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(role || 'devotee')) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(user, i.id)) }))
     .filter((g) => g.items.length > 0);
 
 export const findNavItem = (id) => {
@@ -65,5 +68,4 @@ export const findNavItem = (id) => {
   return null;
 };
 
-export const roleLabel = (role) =>
-  role === 'admin' ? 'Admin' : role === 'folks_head' ? 'FOLK guide' : 'Member';
+export const roleLabel = accessRoleLabel;

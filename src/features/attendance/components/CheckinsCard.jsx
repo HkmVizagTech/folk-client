@@ -6,7 +6,7 @@ import { DataTable, Toolbar } from '../../staff-common/components'
 
 const columns = [
   {
-    key: 'name', header: 'Devotee', mobile: 'title',
+    key: 'name', header: 'FOLK member', mobile: 'title',
     cell: (r) => <span className="flex min-w-0 items-center gap-3"><Avatar name={r.name} size="sm" /><span className="truncate font-semibold text-ink">{r.name}</span></span>,
   },
   { key: 'session', header: 'Session', cell: (r) => <span className="text-ink-soft">{r.session}</span> },

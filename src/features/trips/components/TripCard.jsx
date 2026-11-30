@@ -88,7 +88,7 @@ const TripCard = ({ trip, seatsLeft, onOpen }) => {
             <Price trip={trip} />
             <SeatsBadge seatsLeft={seatsLeft} />
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-saffron">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-saffron group-hover:text-ink">
             <ArrowRight size={18} />
           </span>
         </div>

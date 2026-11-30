@@ -15,7 +15,7 @@ const TravellerDetails = ({ registration, tripTitle }) => {
   return (
     <section className={cn('rounded-2xl border p-5 sm:p-6', t.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-saffron/30 bg-saffron-50/50')}>
       <div className="flex items-start gap-3">
-        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', t.done ? 'bg-emerald-100 text-emerald-700' : 'bg-saffron text-white')}>
+        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', t.done ? 'bg-emerald-100 text-emerald-700' : 'bg-saffron text-ink')}>
           {t.done ? <Check size={20} /> : <IdCard size={20} />}
         </span>
         <div className="min-w-0">

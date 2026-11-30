@@ -9,7 +9,7 @@ const ProgramCard = ({ title, meta, description, Icon }) => (
   <Card data-reveal hover className="group relative overflow-hidden p-7 sm:p-8">
     <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-saffron to-marigold opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
     <div className="flex items-start justify-between gap-4">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-saffron-50 text-saffron-dark transition-colors duration-300 group-hover:bg-saffron group-hover:text-white">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-saffron-50 text-saffron-dark transition-colors duration-300 group-hover:bg-saffron group-hover:text-ink">
         <Icon size={24} aria-hidden="true" />
       </span>
       <Badge tone="gold" className="uppercase tracking-label">{meta}</Badge>

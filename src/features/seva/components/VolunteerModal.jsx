@@ -9,7 +9,7 @@ const roundBtn = 'inline-flex h-11 w-11 items-center justify-center rounded-xl b
 const Row = ({ reg, onMark }) => (
   <li className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3.5">
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar name={reg.userName || 'Devotee'} />
+      <Avatar name={reg.userName || 'FOLK member'} />
       <div className="min-w-0">
         <p className="user-text truncate font-semibold">{reg.userName || `Devotee ${reg.userId?.substring(0, 5) || '...'}`}</p>
         <Badge tone={statusTone(reg.status)} size="sm" className="mt-1 capitalize">{reg.status}</Badge>

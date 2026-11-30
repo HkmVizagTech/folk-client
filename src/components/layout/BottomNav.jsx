@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LayoutGrid, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { MOBILE_PRIMARY, STAFF, findNavItem, visibleGroups } from './navConfig';
+import { canAccess } from '../../lib/access/modules';
 
 /**
  * Phones and tablets: four fixed tabs plus "More", which opens a sheet with
@@ -11,7 +12,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
   const { user } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const isStaff = STAFF.includes(user?.role);
-  const primary = (isStaff ? MOBILE_PRIMARY.staff : MOBILE_PRIMARY.devotee).map(findNavItem).filter(Boolean);
+  const primary = (isStaff ? MOBILE_PRIMARY.staff : MOBILE_PRIMARY.devotee).map(findNavItem).filter((i) => i && canAccess(user, i.id));
   const inPrimary = primary.some((i) => i.id === activeTab || (i.id === 'trips' && activeTab === 'trip-detail'));
 
   useEffect(() => {
@@ -24,7 +25,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
 
   const go = (id) => { setMoreOpen(false); setActiveTab(id); };
 
-  const Tab = ({ id, label, icon: Icon, active, onClick }) => (
+  const Tab = ({ label, icon: Icon, active, onClick }) => (
     <button
       type="button"
       onClick={onClick}
@@ -72,7 +73,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
               </button>
             </div>
             <div className="p-4 space-y-5">
-              {visibleGroups(user?.role).map((g) => (
+              {visibleGroups(user).map((g) => (
                 <section key={g.title}>
                   <h3 className="px-1 mb-2 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{g.title}</h3>
                   <div className="grid grid-cols-3 gap-2">
