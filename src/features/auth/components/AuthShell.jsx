@@ -19,11 +19,11 @@ const BrandPanel = ({ admin }) => {
   return (
     <aside
       data-auth-panel
-      className={cn('relative hidden lg:flex flex-col justify-between gap-10 overflow-hidden p-12 xl:p-16 text-ink', admin ? 'bg-blush' : 'bg-sand')}
+      className={cn('relative hidden lg:sticky lg:top-0 lg:flex lg:h-screen flex-col gap-6 overflow-hidden p-10 xl:p-14 text-ink', admin ? 'bg-blush' : 'bg-sand')}
     >
       <img src="/folk_logo_blue.png" alt="FOLK Vizag" className="h-12 w-auto self-start" />
 
-      <div className="max-w-md">
+      <div className="max-w-md flex-none">
         <p className="kicker mb-4">{admin ? 'Control Portal' : 'The divine journey begins'}</p>
         <h2 className="font-display text-[34px] xl:text-[40px] font-semibold leading-[1.15] tracking-tight">
           {admin ? 'Run the community with clarity.' : 'Grow in devotion, together.'}
@@ -40,7 +40,8 @@ const BrandPanel = ({ admin }) => {
         </ul>
       </div>
 
-      <Photo name="auth-main" position="72% 60%" alt="" className="aspect-[16/9] w-full rounded-3xl shadow-card ring-4 ring-white" />
+      {/* The photo takes whatever height is left, so the panel always fits the screen without scrolling. */}
+      <Photo name="auth-main" position="72% 60%" alt="" className="min-h-0 w-full flex-1 rounded-3xl shadow-card ring-4 ring-white" />
       <p className="text-[13px] text-ink-muted">&copy; FOLK Vizag. Hare Krishna.</p>
     </aside>
   )
@@ -66,7 +67,7 @@ const AuthShell = ({ variant = 'member', title, description, badge, children, fo
   return (
     <div ref={scope} className="min-h-screen bg-paper lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <BrandPanel admin={admin} />
-      <main className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
+      <main className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8 lg:py-6">
         <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-marigold/10 to-transparent lg:hidden" aria-hidden="true" />
         <div data-auth-card className={cn('relative w-full', width)}>
           <div className="mb-8 text-center lg:text-left">
