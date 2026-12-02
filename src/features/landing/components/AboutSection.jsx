@@ -1,5 +1,5 @@
-import { ArrowRight, ChevronRight, Flame, Check } from 'lucide-react';
 import Photo from '../../../components/ui/Photo';
+import { ArrowRight, ChevronRight, Check } from 'lucide-react';
 import { Button } from '../../../components/ui';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
@@ -35,18 +35,11 @@ const AboutSection = ({ onLoginClick }) => (
       </div>
 
       <div data-reveal className="lg:col-span-5">
-        <div className="relative mx-auto max-w-md pb-10 lg:max-w-none">
-          <div className="relative overflow-hidden rounded-[2rem] shadow-premium-2xl ring-4 ring-white">
-            <Photo name="about-main" fallback="/hero.png" alt="Young members together at the temple" className="aspect-[4/5] w-full" position="75% 60%" />
-          </div>
-          <div className="absolute -bottom-0 left-4 right-4 flex items-center gap-4 rounded-2xl border border-white bg-white p-4 shadow-premium-xl sm:left-0 sm:right-auto sm:pr-8">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand text-navy">
-              <Flame size={21} aria-hidden="true" />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[11px] font-semibold uppercase tracking-label text-ink-muted">Since 2016</span>
-              <span className="block text-[15px] font-semibold text-ink">One temple, a few thousand friendships</span>
-            </span>
+        <div className="relative mx-auto max-w-md lg:max-w-none">
+          <Photo name="about-main" fallback="/hero.png" alt="Young members together at the temple" className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="75% 60%" imgClassName="origin-bottom-right scale-[1.35]" />
+          <div className="absolute -bottom-4 left-4 right-4 rounded-2xl border border-line bg-white p-4 shadow-premium-xl sm:right-auto sm:pr-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Since 2016</p>
+            <p className="mt-0.5 text-[15px] font-semibold text-ink">One temple, a few thousand friendships</p>
           </div>
         </div>
       </div>

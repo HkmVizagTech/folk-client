@@ -7,6 +7,7 @@ const TONES = {
   blush: 'bg-blush/70',
   sage: 'bg-sage/70',
   dark: 'bg-night text-white',
+  navy: 'bg-navy-900 text-white border-t border-white/10',
 };
 
 /** Page band: anchor id, vertical rhythm, tone and centred container. */

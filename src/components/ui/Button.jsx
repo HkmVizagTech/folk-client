@@ -19,9 +19,9 @@ export const buttonVariants = cva(
         link: 'text-saffron-dark underline-offset-4 hover:underline rounded-md px-0 min-h-0',
       },
       size: {
-        sm: 'min-h-[40px] px-4 text-[13px]',
-        md: 'min-h-[44px] px-5 text-[15px]',
-        lg: 'min-h-[52px] px-7 text-[16px]',
+        sm: 'min-h-[40px] px-3.5 text-[13px] sm:px-4',
+        md: 'min-h-[44px] px-4 text-[14px] min-[360px]:px-5 sm:text-[15px]',
+        lg: 'min-h-[46px] px-5 text-[15px] min-[360px]:min-h-[48px] sm:min-h-[52px] sm:px-7 sm:text-[16px]',
         icon: 'h-10 w-10 p-0',
       },
     },

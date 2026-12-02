@@ -98,7 +98,7 @@ const ScannerPanel = ({ scanner }) => (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <h2 className="flex items-center gap-3 font-display text-[20px] font-semibold text-ink">
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-saffron-50 text-saffron-dark"><Zap size={20} aria-hidden="true" /></span>
-        Quick check-in scanner
+        Quick <span className="whitespace-nowrap">check-in</span> scanner
       </h2>
       <Button variant={scanner.isOpen ? 'secondary' : 'primary'} onClick={scanner.toggle} className="w-full sm:w-auto">
         {scanner.isOpen ? <X size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}

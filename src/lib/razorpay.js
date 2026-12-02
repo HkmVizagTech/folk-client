@@ -7,7 +7,7 @@ const brandHex = () => {
     const rgb = getComputedStyle(document.documentElement).getPropertyValue('--c-navy-700').trim().split(/\s+/).map(Number);
     if (rgb.length === 3 && rgb.every(Number.isFinite)) return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   } catch { /* fall through */ }
-  return '#24408E';
+  return '#27368F';
 };
 
 

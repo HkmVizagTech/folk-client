@@ -21,9 +21,9 @@ const SectionHeading = ({ eyebrow, title, accent, body, action, align = 'left', 
         )}>
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{eyebrow}
         </p>
-        <h2 ref={titleRef} className={cn('mt-5 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-[1.15] tracking-tight', dark ? 'text-white' : 'text-ink')}>
+        <h2 ref={titleRef} className={cn('mt-5 font-display text-[clamp(1.6rem,3.6vw,2.8rem)] font-semibold leading-[1.15] tracking-tight', dark ? 'text-white' : 'text-ink')}>
           {title}
-          {accent && <span className="text-navy"> {accent}</span>}
+          {accent && <span className={dark ? 'hero-gold italic' : 'text-navy'}> {accent}</span>}
         </h2>
         {body && <p className={cn('mt-5 text-[16.5px] leading-relaxed', dark ? 'text-white/65' : 'text-ink-muted')}>{body}</p>}
       </div>

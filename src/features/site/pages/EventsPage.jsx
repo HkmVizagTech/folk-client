@@ -7,8 +7,8 @@ import PublicPage from '../components/PublicPage';
 const banner = {
   slug: 'events',
   kicker: 'Events',
-  title: 'What is coming up',
-  description: 'Kirtan nights, festivals, workshops and yatras. Members book straight from the app.',
+  title: 'Join us in person',
+  description: 'Find a date, book your place and bring a friend.',
 };
 
 const EventsPage = ({ onLoginClick }) => {

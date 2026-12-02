@@ -7,7 +7,7 @@ const banner = {
   slug: 'residency',
   kicker: 'Accommodation',
   title: 'Residency',
-  description: 'Visiting for a festival, a camp or a weekend of seva? Request a temple stay in a couple of taps.',
+  description: 'A place to stay near the temple, when you need one.',
 };
 
 const ResidencyPage = ({ onLoginClick }) => (

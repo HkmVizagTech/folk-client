@@ -6,8 +6,9 @@ const STATIC = ['/', '/about', '/programs', '/events', '/trips', '/residency', '
 
 export default async function sitemap() {
   const trips = await fetchTrips();
+  const lastModified = new Date();
   return [
-    ...STATIC.map((p) => ({ url: `${SITE_URL}${p === '/' ? '' : p}`, changeFrequency: p === '/' ? 'weekly' : 'monthly', priority: p === '/' ? 1 : 0.7 })),
-    ...trips.filter((t) => t.slug).map((t) => ({ url: `${SITE_URL}/trip/${t.slug}`, changeFrequency: 'weekly', priority: 0.8 })),
+    ...STATIC.map((p) => ({ lastModified, url: `${SITE_URL}${p === '/' ? '' : p}`, changeFrequency: p === '/' ? 'weekly' : 'monthly', priority: p === '/' ? 1 : 0.7 })),
+    ...trips.filter((t) => t.slug).map((t) => ({ lastModified, url: `${SITE_URL}/trip/${t.slug}`, changeFrequency: 'weekly', priority: 0.8 })),
   ];
 }

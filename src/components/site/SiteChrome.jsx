@@ -233,13 +233,13 @@ export const SiteFooter = () => {
               {SITE.contact.phone && (
                 <li className="flex gap-3">
                   <Phone size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
-                  <a href={telHref(SITE.contact.phone)} className={linkClass}>{SITE.contact.phone}</a>
+                  <a href={telHref(SITE.contact.phone)} className={`${linkClass} inline-flex min-h-[44px] items-center -my-2`}>{SITE.contact.phone}</a>
                 </li>
               )}
               {SITE.contact.email && (
                 <li className="flex gap-3">
                   <MessageCircle size={18} className="mt-0.5 shrink-0 text-marigold" aria-hidden="true" />
-                  <a href={`mailto:${SITE.contact.email}`} className={linkClass}>{SITE.contact.email}</a>
+                  <a href={`mailto:${SITE.contact.email}`} className={`${linkClass} inline-flex min-h-[44px] items-center -my-2 break-all`}>{SITE.contact.email}</a>
                 </li>
               )}
             </ul>

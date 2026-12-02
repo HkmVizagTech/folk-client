@@ -1,0 +1,18 @@
+# FOLK Vizag
+
+> FOLK Vizag (Friends of Lord Krishna) is the youth club of the Hare Krishna Movement, Visakhapatnam, India. It runs weekly sessions, daily sadhana (japa), seva, festivals, residency and pilgrimage yatras for students and young professionals.
+
+## Pages
+- [Home](https://folkvizag.org/): overview of the club
+- [About](https://folkvizag.org/about): who we are and the member journey
+- [Programs](https://folkvizag.org/programs): weekly programs, workshops, seva
+- [Events](https://folkvizag.org/events): upcoming events and festivals
+- [Yatras](https://folkvizag.org/trips): pilgrimage trips with the FOLK crew
+- [Residency](https://folkvizag.org/residency): temple stays
+- [Gallery](https://folkvizag.org/gallery): photos
+- [Contact](https://folkvizag.org/contact): phone, WhatsApp, email, address
+
+## Contact
+- Phone/WhatsApp: +91 89777 61187
+- Email: social@hkmvizag.org
+- Address: Chaitanya Bhavan, Hare Krishna Vaikuntham Cultural Centre, IIM Rd, opp. Akshaya Patra Foundation, Gambhiram, Visakhapatnam, Andhra Pradesh 531163

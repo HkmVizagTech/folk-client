@@ -6,7 +6,7 @@ const banner = {
   slug: 'contact',
   kicker: 'Get in touch',
   title: 'Contact us',
-  description: 'Talk to a coordinator, ask about your first session or find us on the map.',
+  description: 'Call, message or drop by.',
 };
 
 const ContactPage = ({ onLoginClick }) => (

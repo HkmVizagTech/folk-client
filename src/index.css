@@ -61,6 +61,10 @@
     html { font-size: 15px; }
     body { font-size: 15px; }
   }
+  @media (max-width: 339px) {
+    html { font-size: 14px; }
+    body { font-size: 14px; }
+  }
 
   :focus-visible {
     outline: 2px solid var(--saffron);
@@ -140,13 +144,13 @@
 
   .display-xl {
     @apply font-display font-semibold leading-[1.12] text-navy;
-    font-size: clamp(2.3rem, 5.2vw, 4rem);
+    font-size: clamp(1.9rem, 5.2vw, 4rem);
     letter-spacing: -0.01em;
   }
 
   .display-lg {
     @apply font-display font-semibold leading-[1.15] text-navy;
-    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+    font-size: clamp(1.5rem, 3.4vw, 2.6rem);
     letter-spacing: -0.005em;
   }
 
@@ -225,8 +229,10 @@
   /* Anything a human typed - trip descriptions, names, notes. Stops a long
      unbroken token from pushing out of its card. */
   .user-text {
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    /* break-word, not anywhere: a word only splits when it cannot fit a whole line,
+       and flex/grid boxes are not allowed to shrink narrower than their longest word. */
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   /* Flex/grid children that hold user text must be allowed to shrink. */
@@ -316,3 +322,22 @@
 
 /* SplitText line masks clip at the line box; give descenders (g, p, y) room. */
 .split-mask { padding-bottom: 0.18em; margin-bottom: -0.18em; }
+
+/* ---- Night-sky hero details ---- */
+@layer components {
+  .hero-gold {
+    background: linear-gradient(95deg, rgb(var(--c-saffron-light)) 0%, rgb(var(--c-saffron)) 45%, rgb(var(--c-marigold-light)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.08em;
+  }
+  .hero-outline { color: transparent; -webkit-text-stroke: 1px rgb(var(--c-marigold) / 0.85); }
+  @keyframes hero-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .hero-spin { animation: hero-spin 140s linear infinite; }
+  @keyframes hero-marquee { to { transform: translateX(-50%); } }
+  .hero-marquee { animation: hero-marquee 60s linear infinite; }
+  @keyframes hero-dust { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-140px); opacity: 0; } }
+  .hero-dust { animation: hero-dust 7s ease-in infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-spin, .hero-marquee, .hero-dust { animation: none; } }

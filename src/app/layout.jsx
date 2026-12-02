@@ -15,11 +15,21 @@ export const metadata = {
   applicationName: SITE.name,
   manifest: '/manifest.json',
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
+  keywords: ['FOLK Vizag', 'Hare Krishna youth club Visakhapatnam', 'ISKCON Vizag youth', 'HKM Vizag', 'Bhagavad Gita classes Visakhapatnam', 'kirtan Visakhapatnam', 'spiritual youth community Vizag', 'Krishna yatra from Visakhapatnam'],
+  authors: [{ name: SITE.name, url: SITE_URL }],
+  creator: SITE.name,
+  publisher: SITE.parent,
+  category: 'religion',
+  formatDetection: { telephone: true, email: true, address: true },
+  alternates: { languages: { 'en-IN': '/' } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },
+  other: { 'geo.region': 'IN-AP', 'geo.placename': 'Visakhapatnam' },
   openGraph: { type: 'website', siteName: SITE.name, locale: 'en_IN' },
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: SITE.name },
 };
 
-export const viewport = { themeColor: '#FAF8F3', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#FFF9F0', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (

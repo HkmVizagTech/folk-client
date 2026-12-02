@@ -1,7 +1,6 @@
 import { useContext, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import SiteLink from '../../../components/site/SiteLink';
-import Mandala from '../../landing/components/Mandala';
 import { PhotoFallbackContext } from '../../../components/ui/Photo';
 
 /**
@@ -42,30 +41,30 @@ const BannerImage = ({ slug }) => {
           height={mh}
           fetchPriority="high"
           decoding="async"
-          onError={() => setStage(1)}
+          onError={() => setStage(2)}
           className="h-full w-full object-cover object-[70%_center]"
         />
       </picture>
       {/* Keeps the headline readable on any picture: fades in from the text side. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white/95 via-white/55 to-transparent md:bg-gradient-to-r md:from-white/95 md:via-white/60 md:to-transparent" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-sand/95 via-sand/70 to-sand/30 md:bg-gradient-to-r md:from-sand/95 md:via-sand/70 md:to-transparent" aria-hidden="true" />
     </>
   );
 };
 
-/** Banner that opens every inner public page: 4:5 on phones, 1920:700 from tablet up. */
+/** Banner that opens every inner public page: a breadcrumb, then the page name set very large. */
 const PageBanner = ({ kicker, title, description, slug }) => (
-  <section className="hero-light relative isolate flex aspect-[1080/1350] items-end overflow-hidden text-ink md:aspect-[1920/700] md:min-h-[440px] md:items-center">
-    <Mandala className="pointer-events-none absolute -right-40 -top-48 -z-30 w-[620px] max-w-none text-saffron/15" />
+  <section className="relative isolate overflow-hidden bg-saffron-50/70 text-ink">
     <BannerImage slug={slug} />
-    <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6 md:pb-0 md:pt-24 lg:px-8">
+    <div className="mx-auto w-full max-w-[1400px] px-4 pb-10 pt-28 sm:px-6 sm:pb-12 sm:pt-32 lg:px-8">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted">
         <SiteLink href="/" className="hover:text-ink">Home</SiteLink>
         <ChevronRight size={14} aria-hidden="true" />
-        <span className="text-saffron-dark">{title}</span>
+        <span className="text-saffron-dark">{kicker}</span>
       </nav>
-      <p className="kicker mt-5">{kicker}</p>
-      <h1 className="mt-3 max-w-2xl font-display text-[clamp(2.2rem,5vw,3.9rem)] font-semibold leading-[1.05] tracking-tight">{title}</h1>
-      {description && <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink-muted sm:text-[17px]">{description}</p>}
+      <h1 className="mt-5 font-display text-[clamp(1.75rem,4.6vw,3.3rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">{title}</h1>
+      <div className="mt-4">
+        {description && <p className="max-w-xl text-[16px] leading-relaxed text-ink-muted sm:text-[17px]">{description}</p>}
+      </div>
     </div>
   </section>
 );

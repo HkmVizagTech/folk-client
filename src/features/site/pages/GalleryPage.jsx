@@ -5,7 +5,7 @@ const banner = {
   slug: 'gallery',
   kicker: 'Gallery',
   title: 'Moments together',
-  description: 'Festivals, youth sessions, seva shifts and the long road trips in between.',
+  description: 'Photos from around the club.',
 };
 
 const GalleryPage = () => (

@@ -1,4 +1,4 @@
-// FOLK colours: Krishna blue and gold. One place defines every brand colour;
+// FOLK colours: saffron and indigo. One place defines every brand colour;
 // Tailwind reads the CSS variables built from it (see tailwind.config.js), so
 // changing a value here recolours the whole site: public pages, member app and
 // admin screens. More themes can be added to THEMES and switched with
@@ -31,11 +31,11 @@ export const scale = (primary) => ({
 
 export const THEMES = {
   royal: {
-    label: 'Krishna blue & gold',
-    primary: '#24408E',
-    saffron: { light: '#E3C77E', DEFAULT: '#C9A24B', dark: '#765A17', 50: '#FAF5E6', 100: '#F1E5BE' },
-    marigold: { light: '#EAD392', DEFAULT: '#D4AE55', dark: '#8F7220' },
-    sand: '#EEF0F6', blush: '#F6ECEA', sage: '#E8EFEA', paper: '#FAF8F3', paperDark: '#EFEDE7', line: '#E6E4DE',
+    label: 'Saffron & indigo',
+    primary: '#27368F',
+    saffron: { light: '#F6A55B', DEFAULT: '#E8731A', dark: '#A4500D', 50: '#FEF1E1', 100: '#FCDDB8' },
+    marigold: { light: '#F9CF72', DEFAULT: '#F5B83D', dark: '#9A6C0A' },
+    sand: '#FDF1E0', blush: '#FBEBE4', sage: '#E8F0E6', paper: '#FFF9F0', paperDark: '#F6EBDB', line: '#EFE3D2',
   },
 }
 

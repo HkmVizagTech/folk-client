@@ -14,11 +14,11 @@ const LINES = [
 const BeadString = () => (
   <div className="mx-auto flex max-w-md items-center justify-center gap-[7px] sm:gap-2.5" aria-hidden="true">
     {Array.from({ length: 13 }, (_, i) => (
-      <span key={i} data-bead className="h-1.5 w-1.5 rounded-full bg-saffron/45" />
+      <span key={i} data-bead className="h-1.5 w-1.5 rounded-full bg-saffron/50" />
     ))}
     <span data-bead className="mx-1 h-3 w-3 rounded-full bg-saffron" />
     {Array.from({ length: 13 }, (_, i) => (
-      <span key={i} data-bead className="h-1.5 w-1.5 rounded-full bg-saffron/45" />
+      <span key={i} data-bead className="h-1.5 w-1.5 rounded-full bg-saffron/50" />
     ))}
   </div>
 );
@@ -38,16 +38,16 @@ const MahaMantraBand = () => {
   }, { scope: ref });
 
   return (
-    <section ref={ref} id="mantra" className="border-y border-line bg-sand px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-4xl text-center">
+    <section ref={ref} id="mantra" className="relative overflow-hidden border-y border-ink/10 bg-sand px-4 py-14 text-ink sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-5xl text-center">
         <Lotus className="mx-auto h-5 w-auto text-saffron" />
         <p className="mt-4 text-[12px] font-bold uppercase tracking-[0.2em] text-saffron-dark">The maha-mantra</p>
 
         <div className="mt-8 space-y-1.5 sm:mt-10 sm:space-y-2.5">
           {LINES.map((words, v) => (
-            <p key={v} className={`text-[clamp(1.5rem,4.2vw,3rem)] font-medium leading-[1.25] tracking-tight ${v === 1 ? 'mb-5 sm:mb-7' : ''}`}>
+            <p key={v} className={`text-[clamp(1.35rem,3.6vw,2.5rem)] font-medium leading-[1.25] tracking-tight ${v === 1 ? 'mb-5 sm:mb-7' : ''}`}>
               {words.map((w, i) => (
-                <span key={i} data-word className={`inline-block px-[0.16em] ${w === 'Hare' ? 'text-ink/50' : 'font-semibold text-navy'}`}>{w}</span>
+                <span key={i} data-word className={`inline-block px-[0.16em] ${w === 'Hare' ? 'text-ink/35' : 'font-semibold text-navy'}`}>{w}</span>
               ))}
             </p>
           ))}

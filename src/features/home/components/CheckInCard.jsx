@@ -8,7 +8,7 @@ const CheckInCard = ({ onOpen }) => (
       <QrCode className="h-8 w-8 shrink-0 text-saffron-dark sm:h-10 sm:w-10" aria-hidden="true" />
       <span className="min-w-0">
         <span className="block font-display text-[16px] sm:text-[17px] font-semibold">Show my QR</span>
-        <span className="block text-[13px] leading-snug text-ink-muted sm:text-[14px]">Staff scan it at programs for check-in &amp; prasadam</span>
+        <span className="block text-[13px] leading-snug text-ink-muted sm:text-[14px]">Staff scan it at programs for <span className="whitespace-nowrap">check-in</span> &amp; prasadam</span>
       </span>
     </button>
   </Panel>

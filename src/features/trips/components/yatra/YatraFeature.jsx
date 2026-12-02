@@ -31,14 +31,14 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
   }
 
   return (
-    <article data-reveal className="group grid overflow-hidden rounded-[2rem] border border-line bg-white transition-shadow duration-300 hover:shadow-premium-xl md:grid-cols-[57%_43%]">
-      <a href={href} onClick={open} tabIndex={-1} aria-hidden="true" className={cn('block', flip && 'md:order-2')}>
+    <article data-reveal className="group grid overflow-hidden rounded-[2rem] border border-line bg-white transition-shadow duration-300 hover:shadow-premium-xl lg:grid-cols-[55%_45%]">
+      <a href={href} onClick={open} tabIndex={-1} aria-hidden="true" className={cn('block', flip && 'lg:order-2')}>
         <Photo
           src={trip.coverImage}
           alt=""
           tone={surfaceFor(trip.slug || trip.id)}
           icon={<Compass size={46} strokeWidth={1.4} />}
-          className="aspect-[3/2] w-full md:h-full"
+          className="aspect-[3/2] w-full lg:h-full"
           imgClassName="group-hover:scale-[1.03]"
         />
       </a>
@@ -52,7 +52,7 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
         </h3>
         {trip.subtitle && <p className="user-text mt-3 text-[16px] leading-relaxed text-ink-muted">{trip.subtitle}</p>}
 
-        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <Fact icon={Calendar}>{formatDateRange(trip.startDate, trip.endDate)}</Fact>
           {trip.durationLabel && <Fact icon={Clock}>{trip.durationLabel}</Fact>}
           {trip.location && <Fact icon={MapPin}>{trip.location}</Fact>}

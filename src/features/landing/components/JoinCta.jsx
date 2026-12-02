@@ -12,7 +12,7 @@ const JoinCta = ({ onLoginClick }) => (
           <p className="inline-flex items-center gap-2 rounded-full border border-saffron/20 bg-white px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-saffron-dark">
             <span className="h-1.5 w-1.5 rounded-full bg-saffron" aria-hidden="true" /> Be part of the community
           </p>
-          <h2 className="mt-6 font-display text-[clamp(2.4rem,5.4vw,4.4rem)] font-semibold leading-[1] tracking-tight">
+          <h2 className="mt-6 font-display text-[clamp(1.9rem,5.4vw,4.4rem)] font-semibold leading-[1] tracking-tight">
             Your circle in Vizag is <span className="text-navy">waiting.</span>
           </h2>
           <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-ink-muted">

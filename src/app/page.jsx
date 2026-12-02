@@ -1,12 +1,13 @@
 import PublicRoute from '../app-shell/PublicRoute';
-import { buildMetadata, jsonLd, organizationLd } from '../lib/seo/site';
+import JsonLd from '../components/seo/JsonLd';
+import { buildMetadata, organizationLd, websiteLd } from '../lib/seo/site';
 
-export const metadata = buildMetadata({ title: { absolute: 'FOLK Vizag — Friends of Lord Krishna' }, path: '/' });
+export const metadata = buildMetadata({ title: { absolute: 'FOLK Vizag — Hare Krishna Youth Club in Visakhapatnam' }, description: 'FOLK Vizag is the youth club of the Hare Krishna Movement, Visakhapatnam. Weekly sessions, daily sadhana, seva, festivals and pilgrimage yatras for students and young professionals.', path: '/' });
 
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationLd())} />
+      <JsonLd data={[organizationLd(), websiteLd()]} />
       <PublicRoute path="/" />
     </>
   );

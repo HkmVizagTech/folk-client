@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import AppRoute from '../../../app-shell/AppRoute';
 import { SITE } from '../../../content/site';
+import JsonLd from '../../../components/seo/JsonLd';
 import { SITE_URL, buildMetadata, fetchTrips, jsonLd } from '../../../lib/seo/site';
 
 export const revalidate = 300;
@@ -39,6 +40,7 @@ export default async function TripRoute({ params }) {
   return (
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />}
+      {trip && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL }, { '@type': 'ListItem', position: 2, name: 'Yatras', item: `${SITE_URL}/trips` }, { '@type': 'ListItem', position: 3, name: trip.title, item: `${SITE_URL}/trip/${slug}` }] }} />}
       <AppRoute />
     </>
   );
