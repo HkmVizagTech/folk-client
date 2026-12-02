@@ -27,8 +27,22 @@ const JapaCounter = ({ open, onClose, uid, today, rounds, target, onRounds, onSa
   const key = keyFor(uid, today)
   const [beads, setBeads] = useState(0)
   const closeRef = useRef(null)
+  const [compact, setCompact] = useState(false) // short phones: smaller ring so the buttons stay in view
+  useEffect(() => { if (open) setCompact(window.innerHeight < 720) }, [open])
+  const [manual, setManual] = useState('')
+  const [manualErr, setManualErr] = useState('')
 
-  useEffect(() => { if (open) setBeads(readBeads(key)) }, [open, key])
+  useEffect(() => { if (open) { setBeads(readBeads(key)); setManual(String(rounds)); setManualErr('') } }, [open, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setManual(String(rounds)) }, [rounds])
+
+  const applyManual = (e) => {
+    e.preventDefault()
+    const n = Number(manual)
+    if (manual.trim() === '' || !Number.isInteger(n) || n < 0) { setManualErr('Enter a whole number of malas, like 4.'); return }
+    if (n > MAX_ROUNDS) { setManualErr(`The most you can log in a day is ${MAX_ROUNDS} malas.`); return }
+    setManualErr('')
+    onRounds(n)
+  }
 
   useEffect(() => {
     if (!open) return undefined
@@ -72,18 +86,18 @@ const JapaCounter = ({ open, onClose, uid, today, rounds, target, onRounds, onSa
   const done = target > 0 && rounds >= target
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Japa counter" className="fixed inset-0 z-[80] flex flex-col bg-paper">
+    <div role="dialog" aria-modal="true" aria-label="Japa counter" className="fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-paper">
       <div className="flex items-center justify-between px-4 py-3 sm:px-6">
         <div>
           <p className="kicker">Japa counter</p>
-          <p className="text-[14px] font-semibold text-ink">{rounds} of {target || '--'} rounds{done ? ' · vow kept' : ''}</p>
+          <p className="text-[14px] font-semibold text-ink">{rounds} of {target || '--'} malas{done ? ' · vow kept' : ''}</p>
         </div>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close japa counter" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink-soft hover:text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy">
           <X size={20} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 pb-3 sm:gap-6 sm:pb-4">
         <p className="text-center text-[12.5px] leading-relaxed text-ink-muted sm:text-[14px] whitespace-nowrap">
           Hare Krishna Hare Krishna Krishna Krishna Hare Hare<br />Hare Rama Hare Rama Rama Rama Hare Hare
         </p>
@@ -95,8 +109,8 @@ const JapaCounter = ({ open, onClose, uid, today, rounds, target, onRounds, onSa
           aria-label={`Count one mantra. ${beads} of ${BEADS_PER_ROUND} in this round.`}
           className="touch-manipulation select-none rounded-full outline-none transition-transform active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-navy/25 disabled:opacity-60"
         >
-          <ProgressRing value={beads} max={BEADS_PER_ROUND} size={280} stroke={16} barClass="text-saffron" label={`${beads} of ${BEADS_PER_ROUND} mantras this round`}>
-            <span className="font-display text-[76px] font-semibold leading-none text-ink">{beads}</span>
+          <ProgressRing value={beads} max={BEADS_PER_ROUND} size={compact ? 188 : 280} stroke={compact ? 12 : 16} barClass="text-saffron" label={`${beads} of ${BEADS_PER_ROUND} mantras this round`}>
+            <span className={`font-display font-semibold leading-none text-ink ${compact ? 'text-[56px]' : 'text-[76px]'}`}>{beads}</span>
             <span className="mt-2 text-[12px] font-bold uppercase tracking-label text-ink-muted">of {BEADS_PER_ROUND} · tap to count</span>
           </ProgressRing>
         </button>
@@ -107,8 +121,29 @@ const JapaCounter = ({ open, onClose, uid, today, rounds, target, onRounds, onSa
       </div>
 
       <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-6">
+        <form onSubmit={applyManual} noValidate className="rounded-2xl border border-line bg-white p-3" aria-label="Enter malas manually">
+          <label htmlFor="japa-manual" className="block text-[13px] font-semibold text-ink">Already chanted? Enter your malas</label>
+          <p className="mt-0.5 text-[12px] text-ink-muted">1 mala = {BEADS_PER_ROUND} mantras (1 round). This is today&apos;s total.</p>
+          <div className="mt-2 flex gap-2">
+            <input
+              id="japa-manual"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max={MAX_ROUNDS}
+              step="1"
+              value={manual}
+              onChange={(e) => { setManual(e.target.value); setManualErr('') }}
+              aria-invalid={manualErr ? 'true' : undefined}
+              aria-describedby={manualErr ? 'japa-manual-err' : undefined}
+              className="h-11 min-w-0 flex-1 rounded-full border border-line bg-paper px-4 text-[16px] font-semibold text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/20"
+            />
+            <Button type="submit" variant="secondary" className="shrink-0">Set malas</Button>
+          </div>
+          {manualErr && <p id="japa-manual-err" role="alert" className="mt-2 text-[12.5px] font-semibold text-red-700">{manualErr}</p>}
+        </form>
         <Button size="lg" onClick={onSave} loading={saving} className="w-full">
-          <ShieldCheck size={20} aria-hidden="true" /> Save {rounds} {rounds === 1 ? 'round' : 'rounds'} to my record
+          <ShieldCheck size={20} aria-hidden="true" /> Save {rounds} {rounds === 1 ? 'mala' : 'malas'} to my record
         </Button>
         <Button variant="ghost" onClick={undo} disabled={beads === 0 && rounds === 0} className="w-full">
           <Minus size={16} aria-hidden="true" /> Undo last mantra
