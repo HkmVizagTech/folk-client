@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowRight, Calendar, Clock, Compass, MapPin, Users } from 'lucide-react'
+import { ArrowRight, Calendar, Clock, Compass, MapPin } from 'lucide-react'
 import { Badge } from '../../../components/ui'
 import Photo from './Photo'
 import StatusPill from './StatusPill'
@@ -75,11 +75,10 @@ const TripCard = ({ trip, seatsLeft, onOpen }) => {
 
         <LocationStrip locations={locations} />
 
-        {(trip.location || trip.durationLabel || trip.eligibility) && (
+        {(trip.location || trip.durationLabel) && (
           <div className="flex flex-wrap gap-2">
             {trip.location && <Chip icon={MapPin} tone="saffron">{trip.location}</Chip>}
             {trip.durationLabel && <Chip icon={Clock}>{trip.durationLabel}</Chip>}
-            {trip.eligibility && <Chip icon={Users} tone="maroon">{trip.eligibility}</Chip>}
           </div>
         )}
 

@@ -28,7 +28,7 @@ const ListingModal = ({ dialog, submitting }) => {
       </>}
     >
       <form id="listing-form" onSubmit={submit} className="grid gap-5">
-        <Field label="Name"><Input required value={form.name} onChange={set('name')} placeholder="e.g. Boys Dormitory - Block A" /></Field>
+        <Field label="Name"><Input required value={form.name} onChange={set('name')} placeholder="e.g. Dormitory - Block A" /></Field>
         <Field label="Description"><Textarea rows={3} value={form.description} onChange={set('description')} placeholder="Brief details about the room..." /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Capacity (beds)"><Input required type="number" min={1} value={form.capacity} onChange={set('capacity')} /></Field>

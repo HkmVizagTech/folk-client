@@ -14,7 +14,6 @@ export const buildFaq = (trip, { pricing, modes }) => {
     items.push({ q: 'How do I pay?', a: 'Send a request for your seat. The yatra team confirms it and arranges payment with you directly.' })
   }
 
-  if (trip.eligibility) items.push({ q: 'Who can join?', a: trip.eligibility })
   items.push({
     q: 'Where do we meet?',
     a: trip.meetingPoint || 'The meeting point is shared with confirmed travellers.',

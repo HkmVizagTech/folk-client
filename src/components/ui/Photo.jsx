@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import { Lotus } from '../site/Ornament';
 import { cn } from '../../lib/utils';
+import { photoUrl } from '../../lib/media';
 
 /**
  * Images already on the site (event photos...) lent to photo slots that have no file yet.
@@ -9,7 +10,7 @@ import { cn } from '../../lib/utils';
 export const PhotoFallbackContext = createContext({ pool: [], claim: () => undefined });
 
 /**
- * Photo slot. Looks for /photos/<name>.jpg; until that file exists it shows
+ * Photo slot. Looks for the photo <name> in the media bucket (see lib/media.js); until that file exists it shows
  * `fallback` (or an image the site already has), and finally a soft lotus
  * placeholder, so layouts built around photography never look broken.
  *   <Photo name="about-main" fallback="/hero.png" alt="..." className="aspect-[4/5]" />
@@ -18,7 +19,7 @@ const Photo = ({ name = 'photo', fallback, alt = '', className, imgClassName, po
   const { claim } = useContext(PhotoFallbackContext);
   const [stage, setStage] = useState(0); // 0 = /photos file, 1 = stand-in, 2 = placeholder
   const standIn = fallback || (stage >= 1 ? claim(name) : undefined);
-  const src = stage === 0 ? `/photos/${name}.jpg` : standIn;
+  const src = stage === 0 ? photoUrl(name) : standIn;
 
   if (stage >= 2 || (stage === 1 && !standIn)) {
     return (

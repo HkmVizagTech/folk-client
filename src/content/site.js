@@ -56,7 +56,7 @@ export const PROGRAMS = [
   {
     key: 'residency',
     title: 'Residency',
-    body: 'Live with like-minded young men near the temple, with a simple daily spiritual routine.',
+    body: 'Stay close to the temple with like-minded friends and a simple daily spiritual routine.',
     href: '#residency',
   },
   {

@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import Photo from '../../../components/ui/Photo';
+import { photoUrl } from '../../../lib/media';
 import { cn } from '../../../lib/utils';
 import { GALLERY_TILES } from '../lib/content';
 import LandingSection from './LandingSection';
@@ -7,13 +8,14 @@ import SectionHeading from './SectionHeading';
 import SectionLink from './SectionLink';
 import SiteLink from '../../../components/site/SiteLink';
 
+// [photo file, picture to use until that file exists]. Dedicated gallery photos win when added.
 const SLOTS = {
-  Festivals: ['gallery-festivals'],
-  'Youth Programs': ['gallery-youth'],
-  Seva: ['gallery-seva'],
-  Workshops: ['gallery-workshops'],
+  Festivals: ['gallery-festivals', photoUrl('program-festivals')],
+  'Youth Programs': ['gallery-youth', photoUrl('program-youth')],
+  Seva: ['gallery-seva', photoUrl('program-seva')],
+  Workshops: ['gallery-workshops', photoUrl('program-workshops')],
   'Kirtan Nights': ['gallery-kirtan'],
-  Yatras: ['gallery-yatras'],
+  Yatras: ['gallery-yatras', photoUrl('program-yatras')],
 };
 
 const Tile = ({ title, caption, span }) => {

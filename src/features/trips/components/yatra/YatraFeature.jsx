@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowRight, Calendar, Clock, Compass, MapPin, Users } from 'lucide-react'
+import { ArrowRight, Calendar, Clock, Compass, MapPin } from 'lucide-react'
 import { Button } from '../../../../components/ui'
 import { cn } from '../../../../lib/utils'
 import Photo from '../Photo'
@@ -56,7 +56,6 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
           <Fact icon={Calendar}>{formatDateRange(trip.startDate, trip.endDate)}</Fact>
           {trip.durationLabel && <Fact icon={Clock}>{trip.durationLabel}</Fact>}
           {trip.location && <Fact icon={MapPin}>{trip.location}</Fact>}
-          {trip.eligibility && <Fact icon={Users}>{trip.eligibility}</Fact>}
         </ul>
 
         {places.length > 0 && (

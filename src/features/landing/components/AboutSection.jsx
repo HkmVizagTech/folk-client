@@ -36,7 +36,7 @@ const AboutSection = ({ onLoginClick }) => (
 
       <div data-reveal className="lg:col-span-5">
         <div className="relative mx-auto max-w-md lg:max-w-none">
-          <Photo name="about-main" fallback="/hero.png" alt="Young members together at the temple" className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="75% 60%" imgClassName="origin-bottom-right scale-[1.35]" />
+          <Photo name="about-main" fallback="/hero.png" alt="Young devotees sitting together in the temple hall facing the altar at sunset" className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="center 62%" />
           <div className="absolute -bottom-4 left-4 right-4 rounded-2xl border border-line bg-white p-4 shadow-premium-xl sm:right-auto sm:pr-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Since 2016</p>
             <p className="mt-0.5 text-[15px] font-semibold text-ink">One temple, a few thousand friendships</p>

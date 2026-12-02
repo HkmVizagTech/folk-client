@@ -26,3 +26,6 @@ dist-ssr
 .next
 next-env.d.ts
 .next-check
+
+# Site photos live in the Cloudflare R2 bucket (see src/lib/media.js); local copies are working files only
+public/photos/*.jpg

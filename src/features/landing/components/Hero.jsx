@@ -36,7 +36,7 @@ const Hero = ({ onLoginClick }) => {
 
           <div data-hero="art" className="lg:col-span-6">
             <div className="relative mx-auto max-w-[440px] lg:ml-auto">
-              <Photo name="hero-main" fallback="/krishna_toy.png" alt="Baby Krishna among lamps and lotuses" priority className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="center 30%" />
+              <Photo name="hero-main" fallback="/krishna_toy.png" alt="A brass lamp glowing among marigolds and lotus buds in a temple courtyard" priority className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="center 72%" />
               <div className="absolute -bottom-4 left-4 flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-premium-xl">
                 <span className="text-[22px] font-semibold leading-none text-navy">{HERO_STATS[0].value.toLocaleString('en-IN')}+</span>
                 <span className="text-[12px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink-muted">members<br />in Vizag</span>

@@ -46,13 +46,6 @@ const PricingSection = () => {
         <Field label="Capacity (seats)" error={err('capacity')}>
           <NumberInput value={form.capacity} onChange={(v) => setField('capacity', v)} placeholder="45" />
         </Field>
-        <Field label="Who can come" hint="Everyone unless the yatra is separate">
-          <Select value={form.eligibility} onChange={(e) => setField('eligibility', e.target.value)}>
-            <option value="">Everyone</option>
-            <option value="Boys only">Boys only</option>
-            <option value="Girls only">Girls only</option>
-          </Select>
-        </Field>
         <Field label="Status">
           <Select value={form.status} onChange={(e) => setField('status', e.target.value)}>
             {TRIP_STATUSES.map((s) => <option key={s} value={s}>{capitalize(s)}</option>)}

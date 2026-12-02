@@ -67,7 +67,6 @@ const Facts = ({ trip, dateRange, seatsLeft, capacity }) => (
     <Fact icon={Calendar} label="Dates">{dateRange}</Fact>
     {trip.durationLabel && <Fact icon={Clock} label="Duration">{trip.durationLabel}</Fact>}
     {trip.location && <Fact icon={MapPin} label="Destination">{trip.location}</Fact>}
-    {trip.eligibility && <Fact icon={Users} label="Who can come">{trip.eligibility}</Fact>}
     {seatsLeft !== null && (
       <Fact icon={Users} label="Seats" tone={seatsLeft === 0 ? 'text-red-600' : undefined}>
         {seatsLeft === 0 ? 'Fully booked' : `${seatsLeft} of ${capacity} left`}

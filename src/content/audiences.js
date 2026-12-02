@@ -24,7 +24,7 @@ export const AUDIENCES = [
     id: 'residents',
     label: 'Residency',
     short: 'Residency',
-    desc: 'The FOLK residency boys and the team.',
+    desc: 'FOLK residents and the team.',
   },
 ];
 
