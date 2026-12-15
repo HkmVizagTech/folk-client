@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Field, Input, Modal, Select, Switch } from '../../../components/ui'
+import { Button, Field, Input, Modal, Select, Switch, Textarea } from '../../../components/ui'
 import { Alert } from '../../staff-common/components'
+import ImageSlot from '../../site-content/ImageSlot'
 
-const BLANK = { name: '', address: '', mapUrl: '', timezone: 'Asia/Kolkata', active: true, checkinOpensMin: '', checkinClosesMin: '', geoMode: 'off', lat: '', lng: '', radiusM: '150', requireOtp: false }
+const AMENITIES = ['Sattvic vegetarian food', 'Purified drinking water', '24-hour water facility', 'Geysers in all bathrooms', 'In-built wardrobes in all rooms', 'Sufficient place to dry clothes', 'Maintenance and bills managed by professionals', 'No-smoke, no-drink environment']
+
+const BLANK = { name: '', address: '', mapUrl: '', coverImage: '', about: '', gallery: [], rentFrom: '', sharing: '', forWhom: '', contactPhone: '', amenities: [], timezone: 'Asia/Kolkata', active: true, checkinOpensMin: '', checkinClosesMin: '', geoMode: 'off', lat: '', lng: '', radiusM: '150', requireOtp: false }
 
 /** Admin: create or edit a residency. The QR address is generated on create and never changes. */
 const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) => {
@@ -11,13 +14,19 @@ const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) =
     if (!open) return
     const g = residency?.geo
     setF(residency ? {
-      ...BLANK, ...residency, checkinOpensMin: residency.checkinOpensMin ?? '', checkinClosesMin: residency.checkinClosesMin ?? '',
+      ...BLANK, ...residency, gallery: Array.isArray(residency.gallery) ? residency.gallery : [], amenities: Array.isArray(residency.amenities) ? residency.amenities : [], rentFrom: residency.rentFrom ?? '', checkinOpensMin: residency.checkinOpensMin ?? '', checkinClosesMin: residency.checkinClosesMin ?? '',
       geoMode: residency.geoMode || 'off', requireOtp: residency.requireOtp === true,
       lat: g ? String(g.lat) : '', lng: g ? String(g.lng) : '', radiusM: g ? String(g.radiusM) : '150',
     } : BLANK)
   }, [open, residency])
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const [locating, setLocating] = useState(false)
+  const [custom, setCustom] = useState('')
+  const addCustom = () => {
+    const v = custom.trim()
+    if (v && !f.amenities.includes(v)) setF((x) => ({ ...x, amenities: [...x.amenities, v] }))
+    setCustom('')
+  }
   const useHere = () => {
     if (!navigator.geolocation) return
     setLocating(true)
@@ -30,7 +39,7 @@ const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) =
     id: residency?.id,
     geoMode: hasGeo ? f.geoMode : 'off',
     geo: hasGeo ? { lat: Number(f.lat), lng: Number(f.lng), radiusM: Number(f.radiusM) } : undefined,
-    requireOtp: f.requireOtp, name: f.name, address: f.address, mapUrl: f.mapUrl, timezone: f.timezone, active: f.active,
+    requireOtp: f.requireOtp, name: f.name, address: f.address, mapUrl: f.mapUrl, coverImage: f.coverImage, about: f.about, rentFrom: f.rentFrom === '' ? null : Number(f.rentFrom), sharing: f.sharing, forWhom: f.forWhom, contactPhone: f.contactPhone, amenities: f.amenities, gallery: (f.gallery || []).filter(Boolean), timezone: f.timezone, active: f.active,
     checkinOpensMin: f.checkinOpensMin === '' ? undefined : Number(f.checkinOpensMin),
     checkinClosesMin: f.checkinClosesMin === '' ? undefined : Number(f.checkinClosesMin),
   })
@@ -44,6 +53,42 @@ const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) =
         {error && <Alert>{error}</Alert>}
         <Field label="Name"><Input value={f.name} onChange={set('name')} maxLength={80} placeholder="FOLK Residency, MVP Colony" /></Field>
         <Field label="Address"><Input value={f.address} onChange={set('address')} maxLength={200} /></Field>
+        <Field label="Photo (shown on the website)" hint="A picture of the centre or a class. Optional."><ImageSlot value={f.coverImage} onChange={(v) => setF((x) => ({ ...x, coverImage: v }))} label="photo" /></Field>
+        <fieldset className="space-y-3 rounded-xl border border-line px-4 py-3">
+          <legend className="px-1 text-[13px] font-semibold text-ink">Stay details (shown on the website)</legend>
+          <Field label="Who it is for"><Input value={f.forWhom} onChange={set('forWhom')} maxLength={80} placeholder="e.g. Students and working professionals" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Rent from (₹ / month)"><Input type="number" min="0" inputMode="numeric" value={f.rentFrom} onChange={set('rentFrom')} placeholder="optional" /></Field>
+            <Field label="Room sharing"><Input value={f.sharing} onChange={set('sharing')} maxLength={80} placeholder="optional" /></Field>
+          </div>
+          <Field label="Contact phone"><Input inputMode="tel" value={f.contactPhone} onChange={set('contactPhone')} maxLength={20} placeholder="+91 98765 43210" /></Field>
+          <Field label="What is included">
+            <div className="flex flex-wrap gap-2">
+              {[...new Set([...AMENITIES, ...f.amenities])].map((a) => {
+                const on = f.amenities.includes(a)
+                return (
+                  <button key={a} type="button" aria-pressed={on} onClick={() => setF((x) => ({ ...x, amenities: on ? x.amenities.filter((y) => y !== a) : [...x.amenities, a] }))}
+                    className={`min-h-[40px] rounded-full px-4 text-[13.5px] font-semibold transition ${on ? 'bg-navy text-white' : 'bg-ink/[0.06] text-ink hover:bg-ink/10'}`}>{a}</button>
+                )
+              })}
+            </div>
+            <div className="mt-3 flex gap-2">
+              <Input value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={40} placeholder="Add another (e.g. Wi-Fi)" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustom() } }} />
+              <Button type="button" variant="secondary" onClick={addCustom} disabled={!custom.trim()}>Add</Button>
+            </div>
+          </Field>
+        </fieldset>
+        <Field label="About this residency" hint="Shown when someone opens the card on the website: what the class is like, who it is for, how to find it."><Textarea rows={4} maxLength={800} value={f.about} onChange={set('about')} /></Field>
+        <Field label="More photos" hint="Up to 8. Shown as a gallery on the residency's detail view.">
+          <div className="space-y-3">
+            {(f.gallery || []).map((g, i) => (
+              <ImageSlot key={i} value={g} label="photo" onChange={(v) => setF((x) => ({ ...x, gallery: v ? x.gallery.map((y, j) => (j === i ? v : y)) : x.gallery.filter((_, j) => j !== i) }))} />
+            ))}
+            {(f.gallery || []).length < 8 && (
+              <ImageSlot value="" label="gallery photo" onChange={(v) => v && setF((x) => ({ ...x, gallery: [...(x.gallery || []), v] }))} />
+            )}
+          </div>
+        </Field>
         <Field label="Map link (optional)"><Input value={f.mapUrl} onChange={set('mapUrl')} maxLength={300} placeholder="https://maps.google.com/…" /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Check-in opens" hint="minutes before class (default 60)"><Input type="number" min="0" max="720" value={f.checkinOpensMin} onChange={set('checkinOpensMin')} /></Field>

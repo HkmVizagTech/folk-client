@@ -85,19 +85,19 @@ export const SiteHeader = ({ onLoginClick, active }) => {
       <header ref={bar} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
         <div
           className={cn(
-            'mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border pl-4 pr-2 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-500 sm:h-16 sm:pl-6',
-            'border-black/[0.06] bg-white/80 shadow-[0_8px_32px_-12px_rgba(27,16,19,0.25)]',
+            'mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full border pl-2.5 pr-2.5 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-500 sm:h-[72px] sm:pl-3',
+            'border-white bg-white/90 shadow-[0_12px_40px_-14px_rgba(24,24,27,0.28)] ring-1 ring-black/[0.04]',
           )}
         >
           <SiteLink href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full" aria-label={`${SITE.name} home`}>
-            <img src={'/folk_logo_blue.png'} alt="" className="h-8 w-auto sm:h-9" />
-            <span className={cn('hidden font-display text-[17px] font-semibold tracking-tight sm:block', 'text-ink')}>{SITE.name}</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-100/70 sm:h-12 sm:w-12"><img src={'/folk_logo_blue.png'} alt="" className="h-7 w-auto sm:h-8" /></span>
+            <span className={cn('hidden pr-2 font-display text-[18px] font-semibold tracking-tight sm:block', 'text-ink')}>{SITE.name}</span>
           </SiteLink>
 
           <nav ref={rail} className="relative hidden items-center lg:flex" aria-label="Main">
             <span
               ref={pill}
-              className={cn('pointer-events-none absolute inset-y-0 left-0 rounded-full opacity-0', 'bg-ink/[0.06]')}
+              className={cn('pointer-events-none absolute inset-y-0 left-0 rounded-full opacity-0', 'bg-navy-100')}
               style={{ visibility: 'hidden' }}
               aria-hidden="true"
             />
@@ -107,8 +107,8 @@ export const SiteHeader = ({ onLoginClick, active }) => {
                 href={l.href}
                 aria-current={active === l.href ? 'page' : undefined}
                 className={cn(
-                  'relative z-10 rounded-full px-4 py-2 text-[14px] font-semibold transition-colors',
-                  'text-ink/75 hover:text-ink aria-[current=page]:text-ink',
+                  'relative z-10 rounded-full px-[18px] py-2.5 text-[14.5px] font-semibold transition-colors',
+                  'text-ink/70 hover:text-ink aria-[current=page]:text-navy',
                 )}
               >
                 {l.label}

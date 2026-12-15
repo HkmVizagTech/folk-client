@@ -25,12 +25,12 @@ const Photo = ({ src, alt = '', tone, icon = null, className, imgClassName, eage
   return (
     <div className={cn('relative overflow-hidden bg-paper-dark', className)}>
       {(!hasImage || !loaded) && (
-        <div className={cn('absolute inset-0 bg-gradient-to-br', tone)} aria-hidden="true">
+        <div className={cn('absolute inset-0', tone)} aria-hidden="true">
           <div className="absolute inset-0 yatra-mandala opacity-20 mix-blend-soft-light" />
           {hasImage ? (
             <div className="absolute inset-0 yatra-shimmer" />
           ) : icon ? (
-            <div className="absolute inset-0 flex items-center justify-center text-white/45">{icon}</div>
+            <div className="absolute inset-0 flex items-center justify-center text-saffron-dark/50">{icon}</div>
           ) : null}
         </div>
       )}

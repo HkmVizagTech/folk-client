@@ -50,7 +50,7 @@ const UpcomingClasses = ({ data, busy, onAction, onAdd, onAttendance }) => {
         </ul>
       )}
       {data.upcoming.length > SHOWN && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-[13px] font-semibold text-navy hover:underline">{all ? 'Show fewer' : `Show all ${data.upcoming.length} classes`}</button>
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-navy hover:underline">{all ? 'Show fewer' : `Show all ${data.upcoming.length} classes`}</button>
       )}
     </PanelCard>
   )

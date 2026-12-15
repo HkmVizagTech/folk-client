@@ -57,7 +57,7 @@ const PageBanner = ({ kicker, title, description, slug }) => (
     <BannerImage slug={slug} />
     <div className="mx-auto w-full max-w-[1400px] px-4 pb-10 pt-28 sm:px-6 sm:pb-12 sm:pt-32 lg:px-8">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted">
-        <SiteLink href="/" className="hover:text-ink">Home</SiteLink>
+        <SiteLink href="/" className="inline-flex min-h-[44px] items-center hover:text-ink sm:min-h-0">Home</SiteLink>
         <ChevronRight size={14} aria-hidden="true" />
         <span className="text-saffron-dark">{kicker}</span>
       </nav>

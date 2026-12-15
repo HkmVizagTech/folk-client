@@ -18,12 +18,12 @@ export const normaliseLocations = (value) => {
 
 // Brand-harmonised stand-ins for anything with no photograph.
 const SURFACES = [
-  'from-saffron-light via-saffron to-navy-800',
-  'from-marigold-light via-marigold to-navy-700',
-  'from-saffron to-navy-900',
-  'from-marigold via-saffron-dark to-navy-800',
-  'from-navy-300 via-navy-600 to-navy-900',
-  'from-marigold-light via-saffron-dark to-navy-900',
+  'bg-saffron-100',
+  'bg-marigold-light/60',
+  'bg-blush',
+  'bg-sage',
+  'bg-navy-100',
+  'bg-sand',
 ]
 
 export const surfaceFor = (key = '') => {

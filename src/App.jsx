@@ -31,6 +31,7 @@ const Contact = lazyPage(() => import('./features/contact'))
 const Donate = lazyPage(() => import('./features/donate'))
 const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
 const Residencies = lazyPage(() => import('./features/residencies'))
+const SiteContent = lazyPage(() => import('./features/site-content'))
 const MyResidency = lazyPage(() => import('./features/my-residency'))
 import { PUBLIC_PAGES, PublicLayout } from './features/site'
 import { useAuth } from './hooks/useAuth'
@@ -69,6 +70,7 @@ const TAB_TO_PATH = {
   programs: '/programs',
   residency: '/residency',
   residencies: '/residencies',
+  website: '/website',
   'my-residency': '/my-residency',
 };
 
@@ -266,6 +268,8 @@ function App() {
         return <SevaDashboard />
       case 'schedule':
         return <WeeklySchedule />
+      case 'website':
+        return <UserRoleGuard allowedRoles={['admin']}><SiteContent setActiveTab={setActiveTab} /></UserRoleGuard>
       case 'residencies':
         return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
       case 'my-residency':

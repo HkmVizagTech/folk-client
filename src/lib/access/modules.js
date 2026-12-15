@@ -16,7 +16,7 @@ export const TIERS = {
   sadhana: 'default', events: 'default', seva: 'default',
   courses: 'grantable', trips: 'grantable', hostels: 'grantable', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
-  access: 'admin', residencies: 'admin',
+  access: 'admin', residencies: 'admin', website: 'admin',
 };
 
 // Tabs that guard themselves (bootstrap / denial screens) or are pseudo-tabs of another module.

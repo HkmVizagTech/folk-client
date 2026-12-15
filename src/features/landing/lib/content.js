@@ -4,10 +4,10 @@ import {
 } from 'lucide-react';
 
 export const HERO_STATS = [
-  { value: 2500, suffix: '+', label: 'Active members' },
-  { value: 120, suffix: '+', label: 'Events hosted' },
-  { value: 15000, suffix: '+', label: 'Sadhana streaks' },
-  { value: 500, suffix: '+', label: 'Temple stays' },
+  { value: 108, suffix: '', label: 'Beads on a japa mala' },
+  { value: 16, suffix: '', label: 'Rounds in a full day of japa' },
+  { value: 4, suffix: '', label: 'Regulative principles' },
+  { value: 5, suffix: '', label: 'Stages on the FOLK journey' },
 ];
 
 export const HERO_CHIPS = [
@@ -42,12 +42,12 @@ export const PILLARS = [
 ];
 
 export const PROGRAMS = [
-  { title: 'Youth Programs', meta: 'Weekly', Icon: Users, description: 'Sessions built around what college life in Vizag actually looks like: focus, friendships, pressure and purpose.' },
-  { title: 'Spiritual Sessions', meta: 'Weekly', Icon: Sparkles, description: 'Bhagavad-gita discussion, kirtan and open Q&A where nothing is too basic and no question gets brushed aside.' },
-  { title: 'Workshops', meta: 'Monthly', Icon: BookOpen, description: 'Practical, hands-on formats on mind management, time, relationships and staying steady through exam season.' },
-  { title: 'Festivals & Events', meta: 'Year-round', Icon: Calendar, description: 'Janmashtami, Gaura Purnima, Govardhan and the kirtan nights in between, the calendar the whole club plans around.' },
-  { title: 'Seva', meta: 'Ongoing', Icon: HandHeart, description: 'Prasadam distribution, temple service and outreach across the city. Pick a slot, show up, and you are part of it.' },
-  { title: 'Yatras & Trips', meta: 'Seasonal', Icon: Compass, description: 'Pilgrimage journeys and weekend trips with the crew, the part of the year most members mark on the calendar first.' },
+  { title: 'The Weekly FOLK Class', meta: 'Weekly', Icon: Users, description: 'A Bhagavad-gita discussion, kirtan and an open question hour, closed with prasadam. This is the heart of FOLK, and the easiest first step: come once, with no commitment.' },
+  { title: 'Mind & Life Workshops', meta: 'Workshops', Icon: BookOpen, description: 'Practical sessions on managing the mind, focus, stress and choices, drawn from the Gita. The format FOLK clubs across India are known for.' },
+  { title: 'Residency Classes', meta: 'Weekly, near you', Icon: Home, description: 'Each FOLK residency runs one class a week on a fixed day. Scan its QR to mark attendance, and visit any residency when you are in that part of the city.' },
+  { title: 'Daily Sadhana', meta: 'Daily', Icon: Flame, description: 'Chant the Hare Krishna maha-mantra on a 108-bead mala: sixteen rounds is a full day. Log your rounds in the app and let your guide cheer you on.' },
+  { title: 'Festivals', meta: 'Year-round', Icon: Sparkles, description: 'Janmashtami, Gaura Purnima, Radhashtami, Govardhan Puja and Gita Jayanti, celebrated with kirtan, abhisheka and a feast for everyone.' },
+  { title: 'Seva & Yatras', meta: 'Ongoing', Icon: HandHeart, description: 'Prasadam distribution and temple service through the year, and pilgrimages to holy places such as Vrindavan, Puri and Tirupati with the FOLK group.' },
 ];
 
 export const APP_FEATURES = [
@@ -64,12 +64,12 @@ export const QUICK_ACCESS = [
 ];
 
 export const STAY_INFO = [
-  { title: 'Location', Icon: MapPin, description: 'Where the stay is, how to reach it and what is nearby.' },
-  { title: 'Room Information', Icon: Home, description: 'Room types, sharing options and what each stay includes.' },
-  { title: 'Facilities', Icon: CheckCircle2, description: 'Meals, prasadam timings and the essentials provided on site.' },
-  { title: 'Availability', Icon: Calendar, description: 'Check open dates before you send a stay request.' },
-  { title: 'Daily Schedule', Icon: Clock3, description: 'Morning program, aarti and session timings during your stay.' },
-  { title: 'Rules & Guidelines', Icon: BookOpen, description: 'What to bring, what to expect and how the house runs.' },
+  { title: 'Where', Icon: MapPin, description: 'Hare Krishna Vaikuntham Cultural Centre, IIM Road, Gambhiram, Visakhapatnam, close to the temple and its programs.' },
+  { title: 'Who can stay', Icon: Users, description: 'FOLK members visiting for a festival, a camp or a weekend of seva. Send a request and the team confirms it.' },
+  { title: 'Food', Icon: CheckCircle2, description: 'Simple, sattvic prasadam. The temple kitchen offers every meal to Krishna before it is served.' },
+  { title: 'A day in the temple', Icon: Clock3, description: 'Mangala-arati before sunrise, japa, the morning class and evening arati. Join as much of it as you like.' },
+  { title: 'Dates', Icon: Calendar, description: 'Choose your arrival and departure in the request. Festival days fill first, so ask early.' },
+  { title: 'House guidelines', Icon: BookOpen, description: 'A temple stay follows the four regulative principles: no meat, intoxication, gambling or illicit relationships.' },
 ];
 
 // `image` uses a real photo from /public; tiles without one fall back to a
@@ -85,26 +85,32 @@ export const GALLERY_TILES = [
 
 export const VOICES = [
   {
-    quote: 'I came for one kirtan night because a friend dragged me along, and ended up staying for the people. Three years later this is the part of my week I plan everything else around.',
-    role: 'Member since 2022',
-    detail: 'B.Tech student, Vizag',
+    quote: 'Hear: the Bhagavad-gita As It Is, the text that FOLK classes are built on, discussed in plain language where no question is too basic.',
+    role: 'Hear',
+    detail: 'Bhagavad-gita As It Is',
   },
   {
-    quote: 'The sadhana streak sounds like a small thing until you have kept one for ninety days. Having the whole group visible in the app is what got me past the first two weeks.',
-    role: 'Sadhana group',
-    detail: 'Joined through a campus program',
+    quote: 'Chant: the Hare Krishna maha-mantra, sung in kirtan together and chanted quietly on beads each morning. Sixteen rounds is the daily goal; every round counts.',
+    role: 'Chant',
+    detail: 'Kirtan and japa',
   },
   {
-    quote: 'Seva was where I actually made friends here. You work a shift together, you eat together afterwards, and by the third time nobody is a stranger any more.',
-    role: 'Seva volunteer',
-    detail: 'Weekend outreach team',
+    quote: 'Serve: cooking, distributing prasadam and helping at festivals. Working a shift side by side is where friendships here are made.',
+    role: 'Serve',
+    detail: 'Seva and prasadam',
   },
 ];
 
 export const JOIN_STEPS = [
   { step: '01', title: 'Create your membership', body: 'Name, phone, done. You get a digital ID card straight away.' },
-  { step: '02', title: 'Book your first session', body: 'Pick anything on the calendar. A kirtan night is the easiest start.' },
+  { step: '02', title: 'Come to a FOLK class', body: 'Scan the QR at a FOLK residency, or book any event on the calendar.' },
   { step: '03', title: 'Find your people', body: 'Join a sadhana group and a seva team. That is where it sticks.' },
 ];
 
 export const JOIN_PERKS = ['Events', 'Seva', 'Sadhana', 'Accommodation', 'Community'];
+
+/** Icons an admin can pick for a program or gallery card (the picker shows these keys). */
+export const ICONS = {
+  users: Users, sparkles: Sparkles, book: BookOpen, calendar: Calendar, seva: HandHeart,
+  compass: Compass, heart: Heart, music: Music, pin: MapPin, home: Home, clock: Clock3, flame: Flame, sunrise: Sunrise,
+};
