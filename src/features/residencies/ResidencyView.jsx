@@ -1,0 +1,109 @@
+import React, { useState } from 'react'
+import { ArrowLeft, Loader2, MapPin, PauseCircle } from 'lucide-react'
+import { Badge, Button } from '../../components/ui'
+import { Page, PageHeader } from '../../components/common'
+import { Alert } from '../staff-common/components'
+import { useResidency } from './hooks/useResidency'
+import StatsRow from './components/StatsRow'
+import QrCard from './components/QrCard'
+import UpcomingClasses from './components/UpcomingClasses'
+import WeeklyRules from './components/WeeklyRules'
+import RecentClasses from './components/RecentClasses'
+import AwayPanel from './components/AwayPanel'
+import MembersPanel from './components/MembersPanel'
+import SetupChecklist from './components/SetupChecklist'
+import RuleModal from './components/RuleModal'
+import ClassActionModal from './components/ClassActionModal'
+import AttendanceModal from './components/AttendanceModal'
+
+/**
+ * One residency: classes, attendance, the weekly rule, the QR and members. Shared by the admin (any residency) and
+ * a member's own "My residency" page; `canManage` / `isAdmin` from the server decide which controls appear, and the
+ * server re-checks every action.
+ */
+const ResidencyView = ({ residencyId, onBack, onEdit }) => {
+  const r = useResidency(residencyId)
+  const [rule, setRule] = useState(undefined)         // undefined = closed, null = new, object = editing
+  const [action, setAction] = useState(null)          // { type, cls }
+  const [attendance, setAttendance] = useState(null)
+  const [addRequest, setAddRequest] = useState(0)     // bumped to open the Add members dialog from the setup guide
+
+  if (r.loading) return <div className="flex min-h-[40vh] items-center justify-center text-navy"><Loader2 className="animate-spin" aria-label="Loading" /></div>
+  if (r.error || !r.data) return <Alert>{r.error || 'Could not load this residency'}</Alert>
+  const { data } = r
+  const tz = data.residency.timezone
+
+  const saveRule = async (f) => { if (await r.act('saveClassRule', { residencyId, ...f })) setRule(undefined) }
+  const exportCsv = async () => {
+    const f = await r.act('exportClassAttendance', { residencyId })
+    if (!f || !f.csv) return
+    const url = URL.createObjectURL(new Blob(['\ufeff', f.csv], { type: 'text/csv;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url; a.download = f.filename; a.click()
+    URL.revokeObjectURL(url)
+  }
+  const deleteRule = async (rl) => { if (window.confirm('Remove this weekly class? Past attendance is kept.')) r.act('deleteClassRule', { residencyId, id: rl.id }) }
+
+  const submitAction = async (f) => {
+    const { type, cls } = action
+    const base = { residencyId, date: cls?.date, slot: cls?.slot }
+    const calls = {
+      cancel: ['cancelClass', { ...base, note: f.note }],
+      restore: ['restoreClass', base],
+      move: ['moveClass', { ...base, toDate: f.date, toTime: f.time, note: f.note }],
+      add: ['addExtraClass', { residencyId, date: f.date, time: f.time, endTime: f.endTime || undefined, title: f.title, note: f.note }],
+    }
+    const [fn, payload] = calls[type]
+    if (await r.act(fn, payload)) setAction(null)
+  }
+
+  const paused = !data.residency.active
+  const showQr = () => document.getElementById('residency-qr')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  return (
+    <Page width="max-w-6xl" className="pb-10">
+      {onBack && (
+        <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-navy hover:underline">
+          <ArrowLeft size={16} aria-hidden="true" /> All residencies
+        </button>
+      )}
+      <PageHeader
+        kicker={onBack ? 'Residency' : 'My residency'}
+        title={data.residency.name}
+        description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}</span>}
+        actions={onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+      />
+      {r.actionError && !rule && !action && <Alert className="mb-4" onDismiss={r.clearError}>{r.actionError}</Alert>}
+      {paused && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <PauseCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-[14px] text-amber-900"><strong>Attendance is paused.</strong> Anyone scanning the QR sees &ldquo;paused&rdquo; and nobody can be marked present.{onEdit ? ' Turn it back on in Edit residency.' : ' Ask the admin to turn it back on.'}</p>
+          {onEdit && <Button size="sm" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+        </div>
+      )}
+
+      <SetupChecklist data={data} onSetClass={() => { r.clearError(); setRule(null) }} onAddMembers={() => setAddRequest((n) => n + 1)} onShowQr={showQr} />
+      <StatsRow data={data} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="min-w-0 space-y-6">
+          <UpcomingClasses data={data} busy={r.busy} onAdd={() => { r.clearError(); setAction({ type: 'add' }) }}
+            onAction={(type, cls) => { r.clearError(); setAction({ type, cls }) }} onAttendance={setAttendance} />
+          <WeeklyRules data={data} busy={r.busy} onEdit={(x) => { r.clearError(); setRule(x) }} onDelete={deleteRule} />
+          <RecentClasses data={data} busy={r.busy} onOpen={setAttendance} onExport={exportCsv} />
+          <AwayPanel away={data.away} />
+          <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />
+        </div>
+        {data.canManage && (
+          <aside id="residency-qr" className="lg:sticky lg:top-6">
+            <QrCard residency={data.residency} isAdmin={data.isAdmin} busy={r.busy} onRotate={() => r.act('rotateResidencySlug', { residencyId })} />
+          </aside>
+        )}
+      </div>
+
+      <RuleModal open={rule !== undefined} rule={rule} busy={r.busy} error={r.actionError} onClose={() => setRule(undefined)} onSave={saveRule} />
+      <ClassActionModal action={action?.type} cls={action?.cls} tz={tz} busy={r.busy} error={r.actionError} onClose={() => setAction(null)} onSubmit={submitAction} />
+      {attendance && <AttendanceModal cls={attendance} residencyId={residencyId} canManage={data.canManage} tz={tz} onClose={() => setAttendance(null)} onChanged={r.reload} />}
+    </Page>
+  )
+}
+
+export default ResidencyView

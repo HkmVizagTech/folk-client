@@ -59,8 +59,12 @@ const readDevPreviewRole = () => {
   return ['devotee', 'folks_head', 'admin'].includes(role) ? role : null;
 };
 
+// Dev preview extras (localhost, non-production only): ?devUid=<id> acts as that existing user id,
+// ?devResidency=<id> places the preview member in a residency, &devManage=1 grants the schedule right.
+const devParam = (k) => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(k));
 const devPreviewUser = (role) => ({
-  uid: `dev-${role}`,
+  uid: devParam('devUid') || `dev-${role}`,
+  ...(devParam('devResidency') ? { residencyId: devParam('devResidency'), residencyManage: devParam('devManage') === '1' } : {}),
   name: role === 'admin' ? 'Preview Admin' : role === 'folks_head' ? 'Preview Guide' : 'Preview Member',
   email: '', phone: '+919000000000', role, requiresRole: false, streak: 12, score: 240,
   getIdToken: async () => '',
@@ -69,19 +73,39 @@ const devPreviewUser = (role) => ({
 export const AuthProvider = ({ children }) => {
   const [devRole, setDevRole] = useState(null);
   useEffect(() => { setDevRole(readDevPreviewRole()); }, []);
-  if (devRole) {
-    const noop = async () => {};
-    return (
-      <AuthContext.Provider value={{
-        user: devPreviewUser(devRole), loading: false, loginGoogle: noop, loginEmail: noop,
-        registerEmail: noop, resetPassword: noop, sendOTP: noop, verifyOTP: noop,
-        logout: () => { window.location.search = ''; }, completeProfile: noop,
-      }}>
-        {children}
-      </AuthContext.Provider>
-    );
-  }
+  if (devRole) return <DevPreviewProvider devRole={devRole}>{children}</DevPreviewProvider>;
   return <RealAuthProvider>{children}</RealAuthProvider>;
+};
+
+// Local testing: acts as `?devUid=<id>`. When that user exists on the (demo) server, their real profile (role, residency,
+// schedule right, guide, name) replaces the placeholder, so the menu and pages are exactly what that person would see.
+const DevPreviewProvider = ({ devRole, children }) => {
+  const [real, setReal] = useState(null);
+  const devUid = devParam('devUid') || (typeof window !== 'undefined' ? window.sessionStorage.getItem('folk.devUid') : null);
+  useEffect(() => {
+    if (!devUid) return undefined;
+    let live = true;
+    getDoc(doc(db, 'users', devUid)).then((snap) => { setReal(live && snap.exists() ? snap.data() : {}); }).catch(() => { if (live) setReal({}); });
+    return () => { live = false; };
+  }, [devUid]);
+  if (devUid && !real) return null; // wait for the profile so the menu does not flash the wrong role
+  const base = devPreviewUser(devRole);
+  const user = real ? {
+    ...base,
+    name: real.name || base.name, phone: real.phone || base.phone, role: real.role || base.role,
+    residencyId: real.residencyId || base.residencyId, residencyManage: real.residencyManage === true || base.residencyManage,
+    guideId: real.guideId, modules: real.modules,
+  } : base;
+  const noop = async () => {};
+  return (
+    <AuthContext.Provider value={{
+      user, loading: false, loginGoogle: noop, loginEmail: noop,
+      registerEmail: noop, resetPassword: noop, sendOTP: noop, verifyOTP: noop,
+      logout: () => { window.location.search = ''; }, completeProfile: noop,
+    }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 const RealAuthProvider = ({ children }) => {

@@ -1,9 +1,11 @@
 import {
   Home, Flame, CalendarDays, HandHeart, Compass, Building2, BedDouble, Gift, UserRound,
-  ShieldCheck, KeyRound, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock,
+  ShieldCheck, KeyRound, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark,
 } from 'lucide-react';
 
-import { canAccess, roleLabel as accessRoleLabel } from '../../lib/access/modules';
+import { canAccess, isGuide, isResidencyOnlyGuide, roleLabel as accessRoleLabel } from '../../lib/access/modules';
+
+export { isGuide };
 
 export const STAFF = ['admin', 'folks_head'];
 
@@ -17,6 +19,8 @@ export const NAV_GROUPS = [
       { id: 'sadhana', label: 'Daily japa', icon: Flame },
       { id: 'events', label: 'Events', icon: CalendarDays },
       { id: 'schedule', label: 'Weekly schedule', icon: CalendarClock },
+      // Only for members an admin has placed in a FOLK residency.
+      { id: 'my-residency', label: 'My residency', icon: Landmark, when: (user) => !!user?.residencyId },
       { id: 'seva', label: 'Volunteer', icon: HandHeart },
       { id: 'courses', label: 'Courses', icon: GraduationCap },
       { id: 'trips', label: 'Yatras', icon: Compass },
@@ -32,6 +36,7 @@ export const NAV_GROUPS = [
       { id: 'my-members', label: 'My members', icon: HeartHandshake },
       { id: 'admin', label: 'Dashboard', icon: ShieldCheck },
       { id: 'devotees', label: 'All members', icon: Users },
+      { id: 'residencies', label: 'Residencies', icon: Landmark },
       { id: 'attendance', label: 'Check-in', icon: QrCode },
       { id: 'reports', label: 'Reports & messages', icon: BarChart3 },
       { id: 'trips-admin', label: 'Manage yatras', icon: Map },
@@ -52,12 +57,13 @@ export const NAV_GROUPS = [
 export const MOBILE_PRIMARY = {
   devotee: ['dashboard', 'sadhana', 'events', 'trips'],
   staff: ['dashboard', 'my-members', 'attendance', 'events'],
+  guide: ['my-residency', 'schedule', 'events', 'profile'],
 };
 
 /** Navigation the signed-in user may use: role defaults plus whatever an admin granted. */
 export const visibleGroups = (user) =>
   NAV_GROUPS
-    .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(user, i.id)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(user, i.id) && (!i.when || i.when(user)) && !(i.id === 'dashboard' && isResidencyOnlyGuide(user))) }))
     .filter((g) => g.items.length > 0);
 
 export const findNavItem = (id) => {

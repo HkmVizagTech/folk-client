@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { callApi } from '../../../lib/api'
 import { orderBy, limit } from '../../../lib/pgstore'
 import { useAuth } from '../../../hooks/useAuth'
 import { useMembers } from '../../../hooks/useMembers'
@@ -23,6 +24,15 @@ export const useMyMembers = (pendingEdits) => {
   const { data: attendance } = useFirestore('attendance', attQ)
   const { data: events } = useFirestore('events')
 
+  // FOLK class attendance of this guide's members (the residency QR), kept apart from the older program check-ins.
+  const [classActivity, setClassActivity] = useState({})
+  useEffect(() => {
+    if (!guideId) return undefined
+    let live = true
+    callApi('getMembersClassActivity', { guideId }).then((r) => { if (live) setClassActivity(r.activity || {}) }).catch(() => { if (live) setClassActivity({}) })
+    return () => { live = false }
+  }, [guideId])
+
   const lastSeen = useMemo(() => lastSeenMap(attendance), [attendance])
   const programs = useMemo(() => recentProgramsOf(events), [events])
   const attendedBy = useMemo(() => attendedMap(attendance, programs), [attendance, programs])
@@ -31,8 +41,8 @@ export const useMyMembers = (pendingEdits) => {
   const rows = useMemo(
     () => members
       .filter((m) => m.guideId === guideId && m.id !== guideId)
-      .map((m) => buildRow(pendingEdits[m.id] ? { ...m, ...pendingEdits[m.id] } : m, { today, lastSeen, attendedBy, programCount: programs.length })),
-    [members, guideId, pendingEdits, today, lastSeen, attendedBy, programs.length],
+      .map((m) => buildRow(pendingEdits[m.id] ? { ...m, ...pendingEdits[m.id] } : m, { today, lastSeen, attendedBy, programCount: programs.length, classActivity })),
+    [members, guideId, pendingEdits, today, lastSeen, attendedBy, programs.length, classActivity],
   )
 
   // Members nobody guides yet, newest first: the people a guide could take on.

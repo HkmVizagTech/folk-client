@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutGrid, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { MOBILE_PRIMARY, STAFF, findNavItem, visibleGroups } from './navConfig';
+import { MOBILE_PRIMARY, STAFF, findNavItem, isGuide, visibleGroups } from './navConfig';
 import { canAccess } from '../../lib/access/modules';
 
 /**
@@ -12,7 +12,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
   const { user } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const isStaff = STAFF.includes(user?.role);
-  const primary = (isStaff ? MOBILE_PRIMARY.staff : MOBILE_PRIMARY.devotee).map(findNavItem).filter((i) => i && canAccess(user, i.id));
+  const primary = (isStaff ? MOBILE_PRIMARY.staff : isGuide(user) ? MOBILE_PRIMARY.guide : MOBILE_PRIMARY.devotee).map(findNavItem).filter((i) => i && canAccess(user, i.id));
   const inPrimary = primary.some((i) => i.id === activeTab || (i.id === 'trips' && activeTab === 'trip-detail'));
 
   useEffect(() => {

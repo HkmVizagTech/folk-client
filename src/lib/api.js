@@ -1,5 +1,6 @@
 import { auth } from './firebase';
 import { CONFIG } from '../config';
+import { devToken } from './devToken';
 
 /**
  * Firebase restores a signed-in session ASYNCHRONOUSLY after a page load, so
@@ -46,7 +47,8 @@ export const waitForAuthReady = () => {
 export const callApi = async (functionName, data = {}) => {
   await waitForAuthReady();
   const user = auth.currentUser;
-  const token = user ? await user.getIdToken() : null;
+  // A ?devUid pick wins over any real Firebase session left in this browser (otherwise the demo server rejects that token).
+  const token = devToken() || (user ? await user.getIdToken() : null);
 
   // A missing/unset backend URL would make fetch hit THIS site (the static
   // frontend host), which rejects POST with 405. Fail loudly with the actual
@@ -70,12 +72,20 @@ export const callApi = async (functionName, data = {}) => {
   // Firebase onCall functions (or our CORS-wrapped versions) expect data in a "data" property
   const body = JSON.stringify({ data });
 
-  const response = await fetch(url, {
-    method: 'POST',
-    mode: 'cors',
-    headers,
-    body,
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      mode: 'cors',
+      headers,
+      body,
+    });
+  } catch {
+    // The browser only says "Failed to fetch" (or similar) when the network is down or the server is unreachable.
+    throw new Error(typeof navigator !== 'undefined' && navigator.onLine === false
+      ? 'You are offline. Please connect to the internet and try again.'
+      : 'Could not reach the server. Check your internet connection and try again.');
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));

@@ -7,7 +7,8 @@ import { toDoc, validate } from '../lib/schedule'
 /** The weekly timetable, plus the admin-only save and delete. Everyone can read it. */
 export const useWeeklySchedule = () => {
   const { data, loading, error } = useFirestore('weekly_programs')
-  const programs = useMemo(() => data.filter((p) => p && Number.isInteger(p.day) && p.time), [data])
+  const programs = useMemo(() => // kind 'class' rows belong to one FOLK residency's attendance QR (features/residencies); they are not the public timetable.
+    data.filter((p) => p && p.kind !== 'class' && Number.isInteger(p.day) && p.time), [data])
   const [saving, setSaving] = useState(false)
   const [actionError, setActionError] = useState('')
 
