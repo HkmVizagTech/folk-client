@@ -22,7 +22,7 @@ const telHref = (phone) => `tel:${phone.replace(/\s/g, '')}`;
  * you read down and returns the moment you scroll back up; a pill slides to
  * whichever link the pointer is on (or the current page).
  */
-export const SiteHeader = ({ onLoginClick, active }) => {
+export const SiteHeader = ({ onLoginClick, active, signedIn = false }) => {
   const [open, setOpen] = useState(false);
   const bar = useRef(null);
   const rail = useRef(null);
@@ -89,7 +89,7 @@ export const SiteHeader = ({ onLoginClick, active }) => {
             'border-white bg-white/90 shadow-[0_12px_40px_-14px_rgba(24,24,27,0.28)] ring-1 ring-black/[0.04]',
           )}
         >
-          <SiteLink href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full" aria-label={`${SITE.name} home`}>
+          <SiteLink href={signedIn ? '/home' : '/'} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full" aria-label={`${SITE.name} home`}>
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-100/70 sm:h-12 sm:w-12"><img src={'/folk_logo_blue.png'} alt="" className="h-7 w-auto sm:h-8" /></span>
             <span className={cn('hidden pr-2 font-display text-[18px] font-semibold tracking-tight sm:block', 'text-ink')}>{SITE.name}</span>
           </SiteLink>
@@ -122,7 +122,7 @@ export const SiteHeader = ({ onLoginClick, active }) => {
               onClick={onLoginClick}
               className="group inline-flex h-11 items-center gap-2 rounded-full bg-navy pl-5 pr-4 text-[14px] font-semibold text-white hover:bg-navy-800 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:h-11"
             >
-              Login <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              {signedIn ? 'My dashboard' : 'Login'} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -158,7 +158,7 @@ export const SiteHeader = ({ onLoginClick, active }) => {
           </nav>
           <div className="relative flex items-center justify-between gap-4 px-6 pb-8 pt-6">
             <a href={telHref(SITE.contact.phone)} className="inline-flex items-center gap-2 text-[14px] text-ink-muted"><Phone size={16} /> {SITE.contact.phone}</a>
-            <button type="button" onClick={() => { setOpen(false); onLoginClick?.(); }} className="inline-flex h-12 items-center gap-2 rounded-full bg-saffron px-7 font-semibold">Login</button>
+            <button type="button" onClick={() => { setOpen(false); onLoginClick?.(); }} className="inline-flex h-12 items-center gap-2 rounded-full bg-saffron px-7 font-semibold">{signedIn ? 'My dashboard' : 'Login'}</button>
           </div>
         </div>
       )}

@@ -16,7 +16,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
       
       <button
         type="button"
-        onClick={() => setActiveTab('dashboard')}
+        onClick={() => setActiveTab('home')}
         className="relative h-[72px] px-5 flex items-center gap-3 shrink-0 text-left"
         aria-label="FOLK Vizag home"
       >
