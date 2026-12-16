@@ -1,5 +1,5 @@
 import { Field, Input, Select } from '../../../components/ui'
-import { GENDERS, ID_TYPES, YEARS } from '../lib/travellers'
+import { ID_TYPES, YEARS } from '../lib/travellers'
 
 const TravellerRow = ({ index, row, onChange }) => {
   const bind = (key) => ({ value: row[key], onChange: (e) => onChange(index, key, e.target.value) })
@@ -9,12 +9,6 @@ const TravellerRow = ({ index, row, onChange }) => {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Full name, as on the ID" className="sm:col-span-2"><Input {...bind('name')} placeholder="e.g. Ravi Kumar" /></Field>
         <Field label="Age"><Input type="number" min={1} max={120} inputMode="numeric" {...bind('age')} placeholder="21" /></Field>
-        <Field label="Gender">
-          <Select {...bind('gender')}>
-            <option value="">Select</option>
-            {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
-          </Select>
-        </Field>
         <Field label="ID type">
           <Select {...bind('idType')}>{ID_TYPES.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select>
         </Field>

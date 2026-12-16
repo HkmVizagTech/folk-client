@@ -2,9 +2,9 @@ import React, { useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { Button, Field, Input, Select } from '../../../components/ui'
 import Panel from './Panel'
-import { GENDERS, NO_GUIDE, STUDY_YEARS } from '../lib/options'
+import { NO_GUIDE, STUDY_YEARS } from '../lib/options'
 
-const EMPTY = { name: '', gender: '', city: '', college: '', studyYear: '', guideId: NO_GUIDE }
+const EMPTY = { name: '', city: '', college: '', studyYear: '', guideId: NO_GUIDE }
 
 /** First visit: the short form. Phone is already known from the previous step. */
 const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber }) => {
@@ -12,7 +12,7 @@ const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber
   const [touched, setTouched] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const missing = (k) => touched && !String(f[k]).trim()
-  const valid = f.name.trim().length >= 2 && f.gender && f.city.trim() && f.college.trim() && f.studyYear
+  const valid = f.name.trim().length >= 2 && f.city.trim() && f.college.trim() && f.studyYear
 
   const submit = (e) => {
     e.preventDefault()
@@ -29,12 +29,6 @@ const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber
       <form className="space-y-4" onSubmit={submit} noValidate>
         <Field label="Full name" error={missing('name') && 'Please enter your name'}>
           <Input autoComplete="name" value={f.name} onChange={set('name')} maxLength={80} />
-        </Field>
-        <Field label="Gender" error={missing('gender') && 'Please choose one'}>
-          <Select value={f.gender} onChange={set('gender')}>
-            <option value="">Select</option>
-            {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
-          </Select>
         </Field>
         <Field label="City" error={missing('city') && 'Please enter your city'}>
           <Input autoComplete="address-level2" value={f.city} onChange={set('city')} maxLength={60} />

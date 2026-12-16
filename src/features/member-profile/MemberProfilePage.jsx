@@ -99,12 +99,11 @@ const MemberProfilePage = ({ memberId, setActiveTab }) => {
 
       <div className="mb-8 grid gap-5 lg:grid-cols-2">
         <Facts title="Personal" icon={UserRound}>
-          <Fact label="Gender" value={m.gender} />
           <Fact label="Date of birth" value={fmtDate(m.dob)} />
           <Fact label="Email" value={m.email} />
           <Fact label="Address" value={m.address} />
           <Fact label="Centre" value={m.center} />
-          {!m.gender && !m.dob && !m.email && !m.address && !m.center && <Empty>Nothing added yet.</Empty>}
+          {!m.dob && !m.email && !m.address && !m.center && <Empty>Nothing added yet.</Empty>}
         </Facts>
         <Facts title="Family" icon={Users}>
           <Fact label="Father's name" value={m.fatherName} />

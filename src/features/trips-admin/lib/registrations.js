@@ -3,9 +3,9 @@ import { payMeta } from './payments'
 
 export const regStatusOf = (reg) => (reg.status || 'pending').toLowerCase()
 
-/** Travellers as one readable cell: "Ravi | 21 | Male | aadhaar 1234…", one per line. */
+/** Travellers as one readable cell: "Ravi | 21 | aadhaar 1234…", one per line. */
 export const travellerSummary = (reg) => (reg.travellers || [])
-  .map((t) => [t.name, t.age, t.gender, [t.idType, t.idNumber].filter(Boolean).join(' ')]
+  .map((t) => [t.name, t.age, [t.idType, t.idNumber].filter(Boolean).join(' ')]
     .filter((x) => x !== undefined && x !== null && x !== '')
     .join(' | '))
   .filter(Boolean)
@@ -22,7 +22,7 @@ export const detailsComplete = (reg) => {
   const seats = parseInt(reg?.seats, 10) || 0
   const list = reg?.travellers || []
   if (!seats || list.length < seats) return false
-  return list.slice(0, seats).every((t) => String(t?.name || '').trim() && Number(t?.age) > 0 && t?.gender)
+  return list.slice(0, seats).every((t) => String(t?.name || '').trim() && Number(t?.age) > 0)
 }
 
 export const filterRegistrations = (registrations, { trip, status, method, search }, resolve) => {
@@ -89,7 +89,7 @@ const EXPORT_HEADERS = [
   'Amount Due (INR)', 'Payment Method', 'Payment State',
   'Online Verified (INR)', 'Order ID',
   'Cash Collected', 'Cash Amount (INR)', 'Cash Collected On', 'Cash Collected By',
-  'Status', 'Registered On', 'Travellers (name | age | gender | ID)', 'College / Course / Year', 'Boarding Point',
+  'Status', 'Registered On', 'Travellers (name | age | ID)', 'College / Course / Year', 'Boarding Point',
   'Traveller Notes', 'Emergency Contact', 'Staff Notes',
 ]
 

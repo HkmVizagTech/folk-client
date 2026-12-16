@@ -18,7 +18,7 @@ const TravelDetails = ({ reg }) => {
       <p className="mb-1 text-[12px] font-semibold uppercase tracking-label text-emerald-700">Travellers</p>
       {(reg.travellers || []).map((t, i) => (
         <p key={i} className="text-[14px] text-ink user-text">
-          {t.name}{t.age ? `, ${t.age}` : ''}{t.gender ? `, ${t.gender}` : ''}
+          {t.name}{t.age ? `, ${t.age}` : ''}
           {t.idNumber ? ` · ${t.idType || 'ID'} ${t.idNumber}` : ''}
           {t.college && <span className="block text-ink-muted">{[t.college, t.course, t.year].filter(Boolean).join(' · ')}</span>}
         </p>
