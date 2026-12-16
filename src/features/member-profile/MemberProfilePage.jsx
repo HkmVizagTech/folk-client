@@ -109,8 +109,7 @@ const MemberProfilePage = ({ memberId, setActiveTab }) => {
         <Facts title="Family" icon={Users}>
           <Fact label="Father's name" value={m.fatherName} />
           <Fact label="Father's phone" value={m.fatherPhone} />
-          <Fact label="Spouse" value={m.spouseId ? 'Linked member' : ''} />
-          {!m.fatherName && !m.fatherPhone && !m.spouseId && <Empty>No family details added yet.</Empty>}
+          {!m.fatherName && !m.fatherPhone && <Empty>No family details added yet.</Empty>}
         </Facts>
         <Facts title="Study & work" icon={m.college || m.studyYear ? GraduationCap : Briefcase}>
           <Fact label="Occupation" value={m.occupation} />

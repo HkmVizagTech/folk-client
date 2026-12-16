@@ -1,21 +1,29 @@
 import React, { useState } from 'react'
-import { Check, Copy, ExternalLink, QrCode } from 'lucide-react'
+import { Check, Copy, ExternalLink, QrCode, ScanLine } from 'lucide-react'
 import { Button } from '../../../components/ui'
 import QRView from '../../../components/qr/QRView'
 import { PanelCard } from '../../staff-common/components'
 import { checkinUrl } from '../lib/format'
+import ClassScanModal from '../../home/components/ClassScanModal'
 
 /** The residency's one permanent QR: print it once, it never changes whatever the schedule does. */
-const QrCard = ({ residency, isAdmin, busy, onRotate }) => {
+const QrCard = ({ residency, isAdmin, canManage = true, busy, onRotate }) => {
   const [copied, setCopied] = useState(false)
+  const [scan, setScan] = useState(false)
   if (!residency.slug) return null
   const url = checkinUrl(residency.slug)
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { window.prompt('Copy this link', url) }
   }
   return (
-    <PanelCard icon={QrCode} tone="gold" title="Attendance QR" description="Print it once. It never changes.">
+    <PanelCard icon={QrCode} tone="gold" title="Attendance QR" description={canManage ? 'Print it once. It never changes.' : 'Scan this at class to mark your attendance.'}>
       <QRView value={url} name={residency.name} caption="Scan for class attendance" label="Attendance QR" size={190} />
+      {!canManage && (
+        <>
+          <Button className="mt-4 w-full whitespace-nowrap" onClick={() => setScan(true)}><ScanLine size={17} aria-hidden="true" /> Scan class QR</Button>
+          <ClassScanModal open={scan} onClose={() => setScan(false)} />
+        </>
+      )}
       <div className="mt-4 flex flex-col items-center gap-2">
         <p className="break-all text-center text-[12px] text-ink-muted">{url}</p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -24,7 +32,7 @@ const QrCard = ({ residency, isAdmin, busy, onRotate }) => {
             <ExternalLink size={14} aria-hidden="true" /> See what people see
           </a>
         </div>
-        <p className="max-w-[260px] text-center text-[12px] leading-relaxed text-ink-muted">It follows your class schedule by itself: cancel, move or add classes and this same QR keeps working.</p>
+        {canManage && <p className="max-w-[260px] text-center text-[12px] leading-relaxed text-ink-muted">It follows your class schedule by itself: cancel, move or add classes and this same QR keeps working.</p>}
       </div>
       {isAdmin && (
         <details className="mt-5 rounded-xl border border-line/70 px-4 py-2.5 text-[13px]">

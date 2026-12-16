@@ -35,7 +35,6 @@ export const SECTIONS = [
     fields: [
       { name: 'fatherName', label: "Father's name", icon: User },
       { name: 'fatherPhone', label: "Father's mobile", icon: Phone, type: 'tel' },
-      { name: 'spouseId', label: 'Spouse ID', icon: Users },
     ],
   },
 ]
@@ -54,7 +53,6 @@ export const formFromUser = (user) => ({
   center: user?.center || '',
   fatherName: user?.fatherName || '',
   fatherPhone: user?.fatherPhone || '',
-  spouseId: user?.spouseId || '',
   profileImage: user?.photo || user?.photoURL || '',
 })
 

@@ -98,11 +98,9 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
           {data.isAdmin && <GuidesPanel residencyId={residencyId} onChanged={r.reload} />}
           <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />
         </div>
-        {data.canManage && (
-          <aside id="residency-qr" className="lg:sticky lg:top-6">
-            <QrCard residency={data.residency} isAdmin={data.isAdmin} busy={r.busy} onRotate={() => r.act('rotateResidencySlug', { residencyId })} />
-          </aside>
-        )}
+        <aside id="residency-qr" className={`lg:sticky lg:top-6 ${data.canManage ? "" : "order-first lg:order-none"}`}>
+          <QrCard residency={data.residency} isAdmin={data.isAdmin} canManage={data.canManage} busy={r.busy} onRotate={() => r.act('rotateResidencySlug', { residencyId })} />
+        </aside>
       </div>
 
       <RuleModal open={rule !== undefined} rule={rule} busy={r.busy} error={r.actionError} onClose={() => setRule(undefined)} onSave={saveRule} />
