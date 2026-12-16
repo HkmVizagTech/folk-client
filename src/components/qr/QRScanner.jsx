@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, RefreshCw } from 'lucide-react';
 
 const QRScanner = ({ onScan }) => {
   const [error, setError] = useState(null);
-  const scannerRef = useRef(null);
 
   // The scanner instance is only created once (mount), but `onScan` (and the
   // `mode` it was built with) can change on every re-render of the parent
@@ -31,46 +30,40 @@ const QRScanner = ({ onScan }) => {
       return undefined;
     }
 
-    let scanner;
-    try {
-      scanner = new Html5QrcodeScanner(
-        "reader",
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0
-        },
-        /* verbose= */ false
-      );
-
-      scanner.render(onScanSuccess, onScanFailure);
-    } catch (err) {
-      // A thrown render() left the scanner silently dead; surface it instead.
-      console.error("Scanner start failed", err);
-      setError(err?.message || 'Could not start the camera. Check camera permissions for this site, then reload.');
-      return undefined;
-    }
-
-    function onScanSuccess(decodedText, decodedResult) {
-      console.log(`Scan result: ${decodedText}`, decodedResult);
-      onScanRef.current(decodedText);
-      // Stop scanning after success. Swallow the rejection: the unmount
-      // cleanup below may have cleared it already, and an unhandled rejection
-      // here would surface as a scary console error mid-check-in.
-      Promise.resolve(scanner.clear()).catch(() => {});
-    }
-
-    function onScanFailure() {
-      // Per-frame "no QR code in view" noise - deliberately ignored.
-    }
-
-    scannerRef.current = scanner;
+    // Html5Qrcode (not the Html5QrcodeScanner widget) so the rear camera starts by itself:
+    // the widget makes people tap "Request Camera Permissions" first.
+    let scanner = null;
+    let cancelled = false;
+    let started = false;
+    (async () => {
+      try {
+        scanner = new Html5Qrcode('reader');
+        await scanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: (w, h) => { const side = Math.floor(Math.min(w, h) * 0.75); return { width: side, height: side }; } },
+          (decodedText) => {
+            if (cancelled) return;
+            cancelled = true;
+            onScanRef.current(decodedText);
+            Promise.resolve(scanner.stop()).catch(() => {});
+          },
+          () => {} // per-frame "no QR in view" noise
+        );
+        started = true;
+        if (cancelled) Promise.resolve(scanner.stop()).catch(() => {});
+      } catch (err) {
+        if (cancelled) return;
+        console.error('Scanner start failed', err);
+        const denied = /permission|denied|notallowed/i.test(String(err?.name || err?.message || err));
+        setError(denied
+          ? 'Camera permission is blocked. Allow the camera for this site in your browser settings, then tap Reset camera.'
+          : (err?.message || 'Could not start the camera. Check camera permissions for this site, then reload.'));
+      }
+    })();
 
     return () => {
-      if (scannerRef.current) {
-        Promise.resolve(scannerRef.current.clear()).catch(err => console.error("Scanner cleanup error", err));
-        scannerRef.current = null;
-      }
+      cancelled = true;
+      if (scanner && started) Promise.resolve(scanner.stop()).catch(() => {});
     };
   }, []);
 
