@@ -31,9 +31,9 @@ export const scale = (primary) => ({
 
 export const THEMES = {
   royal: {
-    label: 'Saffron & indigo',
-    primary: '#0F766E',
-    saffron: { light: '#F6A55B', DEFAULT: '#E8731A', dark: '#B4540B', 50: '#FFF0E1', 100: '#FFDDBB' },
+    label: 'Golden yellow',
+    primary: '#CA8A04',
+    saffron: { light: '#EAB308', DEFAULT: '#CA8A04', dark: '#854D0E', 50: '#FEF9E7', 100: '#FDEDB0' },
     marigold: { light: '#FFE08A', DEFAULT: '#F5B83D', dark: '#8A6100' },
     sand: '#F4F4F5', blush: '#FDEBEF', sage: '#E4F4EA', paper: '#FAFAFA', paperDark: '#F0F0F3', line: '#E4E4E7',
   },

@@ -18,7 +18,8 @@ export const useCashRecording = (user) => {
 
   const askRecord = (reg) => {
     setRecordTarget(reg)
-    setDraft(String(toNumber(reg.amountDue) || ''))
+    // Default to what is still owed, so a final payment is one tap.
+    setDraft(String(Math.max(0, toNumber(reg.amountDue) - (reg.cashCollected === true ? (toNumber(reg.cashAmount) || toNumber(reg.amountDue)) : 0)) || ''))
     setError('')
   }
 
@@ -37,9 +38,14 @@ export const useCashRecording = (user) => {
     setSaving(true)
     setError('')
     try {
+      // Cash can come in more than once (reservation now, balance later): add to the running total and keep a log.
+      const log = Array.isArray(recordTarget.cashLog) ? recordTarget.cashLog : []
+      const before = recordTarget.cashCollected === true ? (toNumber(recordTarget.cashAmount) || toNumber(recordTarget.amountDue)) : 0
+      const by = user?.uid || user?.name || auth.currentUser?.uid || 'staff'
       await updateDoc(doc(db, 'trip_registrations', recordTarget.id), {
         cashCollected: true,
-        cashAmount: amount,
+        cashAmount: before + amount,
+        cashLog: [...log, { amount, at: Date.now(), by }],
         cashCollectedAt: serverTimestamp(),
         cashCollectedBy: user?.uid || user?.name || auth.currentUser?.uid || 'staff',
         updatedAt: serverTimestamp(),
@@ -59,8 +65,15 @@ export const useCashRecording = (user) => {
     setSaving(true)
     setError('')
     try {
+      // Undo only the latest entry; earlier cash stays recorded.
+      const log = Array.isArray(undoTarget.cashLog) ? undoTarget.cashLog : []
+      const total = undoTarget.cashCollected === true ? (toNumber(undoTarget.cashAmount) || toNumber(undoTarget.amountDue)) : 0
+      const last = log.length ? toNumber(log[log.length - 1].amount) : total
+      const left = Math.max(0, total - last)
       await updateDoc(doc(db, 'trip_registrations', undoTarget.id), {
-        cashCollected: false,
+        cashCollected: left > 0,
+        cashAmount: left,
+        cashLog: log.slice(0, -1),
         updatedAt: serverTimestamp(),
       })
       setUndoTarget(null)

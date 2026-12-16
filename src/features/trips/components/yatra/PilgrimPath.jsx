@@ -1,20 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
+import { cn } from '../../../../lib/utils'
+import { formatDateRange } from '../../lib/format'
+import { normaliseLocations } from '../../lib/locations'
 import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from '../../../../lib/motion'
 
 const PATH = 'M 120 205 C 310 30, 430 270, 625 125 S 940 15, 1080 140'
 const VB = { w: 1200, h: 280 }
 
+/** One route per yatra, built from what the admin entered: "Departs from" and the places, in order. */
+export const routesFrom = (trips) => trips
+  .map((t) => ({
+    id: t.id,
+    title: t.title || 'Yatra',
+    dates: formatDateRange(t.startDate, t.endDate),
+    origin: (t.departFrom || '').trim() || 'Visakhapatnam',
+    names: normaliseLocations(t.locations).map((l) => l.name).filter(Boolean),
+  }))
+  .filter((r) => r.names.length > 0)
+
 /**
- * The pilgrim's path: a route that draws itself as you scroll, with a pin for
- * Visakhapatnam and each holy place the yatras visit. On phones it becomes a
- * simple vertical route.
+ * The pilgrim's path: the selected yatra's route draws itself as you scroll,
+ * with a pin for where it departs and one for each stop the admin added. With
+ * several yatras a chip row switches the route. On phones it becomes a vertical list.
  */
-const PilgrimPath = ({ names, origin = 'Visakhapatnam' }) => {
+const PilgrimPath = ({ routes, kicker = 'The route' }) => {
   const root = useRef(null)
   const pathEl = useRef(null)
   const [pts, setPts] = useState([])
-  const stops = [origin, ...names.slice(0, 6)]
+  const [pick, setPick] = useState(null)
+  const route = routes.find((r) => r.id === pick) || routes[0]
+  const stops = route ? [route.origin, ...route.names.slice(0, 7)] : []
   const key = stops.join('|')
 
   // Place the pins evenly along the curve.
@@ -42,18 +58,32 @@ const PilgrimPath = ({ names, origin = 'Visakhapatnam' }) => {
       scrollTrigger: { trigger: root.current, start: 'top 70%', once: true },
     })
     ScrollTrigger.refresh()
-  }, { scope: root, dependencies: [pts.length] })
+  }, { scope: root, dependencies: [pts.length, key] })
 
-  if (!names.length) return null
+  if (!route) return null
   return (
     <section ref={root} data-reveal className="mt-16" aria-labelledby="path-title">
-      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">The route</p>
-      <h2 id="path-title" className="mt-1.5 max-w-2xl text-[clamp(1.8rem,3.4vw,2.7rem)] font-semibold leading-tight tracking-tight text-ink">
-        A pilgrim&apos;s path, one holy place at a time
+      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">{kicker}</p>
+      <h2 id="path-title" className="user-text mt-1.5 max-w-2xl text-[clamp(1.8rem,3.4vw,2.7rem)] font-semibold leading-tight tracking-tight text-ink">
+        {route.title}
       </h2>
+      <p className="user-text mt-2 text-[15px] text-ink-muted">{route.dates} · {route.names.length} {route.names.length === 1 ? 'stop' : 'stops'} from {route.origin}</p>
+
+      {routes.length > 1 && (
+        <div className="scrollbar-hide mt-5 flex gap-2 overflow-x-auto py-1" role="tablist" aria-label="Choose a yatra route">
+          {routes.map((r) => (
+            <button
+              key={r.id} type="button" role="tab" aria-selected={r.id === route.id} onClick={() => setPick(r.id)}
+              className={cn('user-text min-h-[40px] shrink-0 rounded-full px-4 text-[14px] font-semibold transition-colors', r.id === route.id ? 'bg-navy text-white' : 'bg-sand text-ink-muted hover:text-ink')}
+            >
+              {r.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Desktop and tablet: the route drawn out, pins on top. */}
-      <div className="relative mt-8 hidden rounded-[2rem] border border-line bg-gradient-to-b from-white to-sand/60 sm:block">
+      <div className="relative mt-8 hidden rounded-[2rem] border border-line bg-white sm:block">
         <div className="relative mx-auto" style={{ aspectRatio: `${VB.w} / ${VB.h}`, maxWidth: 1200 }}>
           <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
             <path d={PATH} style={{ stroke: 'rgb(var(--c-saffron))' }} strokeOpacity="0.25" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
@@ -61,7 +91,7 @@ const PilgrimPath = ({ names, origin = 'Visakhapatnam' }) => {
           </svg>
           {pts.map((pt, i) => (
             <div
-              key={stops[i]}
+              key={`${route.id}-${i}`}
               data-pin
               className="absolute -translate-x-1/2 -translate-y-full"
               style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
@@ -83,10 +113,10 @@ const PilgrimPath = ({ names, origin = 'Visakhapatnam' }) => {
       {/* Phones: the same route as a vertical list. */}
       <ol className="relative mt-6 space-y-5 border-l-2 border-dashed border-saffron/40 pl-6 sm:hidden">
         {stops.map((s, i) => (
-          <li key={s} className="relative">
+          <li key={`${route.id}-${i}`} className="relative">
             <span className={`absolute -left-[2.15rem] top-0 flex h-7 w-7 items-center justify-center rounded-full text-white ${i === 0 ? 'bg-ink-soft' : 'bg-navy'}`}><MapPin size={14} aria-hidden="true" /></span>
             <p className="user-text text-[17px] font-semibold text-ink">{s}</p>
-            <p className="text-[13px] text-ink-muted">{i === 0 ? 'Where every yatra begins' : `Stop ${i}`}</p>
+            <p className="text-[13px] text-ink-muted">{i === 0 ? 'Departure' : `Stop ${i}`}</p>
           </li>
         ))}
       </ol>

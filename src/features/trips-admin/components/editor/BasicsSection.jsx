@@ -42,6 +42,26 @@ const BasicsSection = () => {
       </Field>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Departs from" hint="The route on the Yatras page starts here. Blank = Visakhapatnam.">
+          <Input value={form.departFrom} onChange={(e) => setField('departFrom', e.target.value)} placeholder="Visakhapatnam" />
+        </Field>
+        <Field label="Yatra series" hint="Running this yatra every year? Give every year the same series name and past editions show on this page.">
+          <Input value={form.series} onChange={(e) => setField('series', e.target.value)} placeholder="Vrindavan Yatra" />
+        </Field>
+      </div>
+
+      {form.series && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Past editions heading" hint="Shown above the list of earlier years. Blank = “Place, through the years”.">
+            <Input value={form.editionsTitle} maxLength={100} onChange={(e) => setField('editionsTitle', e.target.value)} placeholder="Every year we return to Vrindavan" />
+          </Field>
+          <Field label="Past editions intro" hint="One line under the heading. Optional.">
+            <Input value={form.editionsIntro} maxLength={300} onChange={(e) => setField('editionsIntro', e.target.value)} placeholder="Open any year to see its photos." />
+          </Field>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Meeting point">
           <Input value={form.meetingPoint} onChange={(e) => setField('meetingPoint', e.target.value)} placeholder="HKM Vizag temple gate, 5:00 AM" />
         </Field>

@@ -42,10 +42,10 @@ const GalleryField = () => {
   const blocked = up.galleryBusy || !up.uploadsConfigured
   return (
     <FieldGroup label="Gallery" hint={`${gallery.length}/${GALLERY_MAX} images`} error={!up.galleryBusy ? up.uploadErrors.gallery : ''}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="columns-2 gap-3 sm:columns-3">
         {gallery.map((src, i) => (
-          <div key={`${src}-${i}`} className="relative h-28 overflow-hidden rounded-2xl border border-line bg-paper">
-            <img src={src} alt={`Gallery ${i + 1}`} className="h-full w-full object-cover" />
+          <div key={`${src}-${i}`} className="relative mb-3 break-inside-avoid overflow-hidden rounded-2xl border border-line bg-paper">
+            <img src={src} alt={`Gallery ${i + 1}`} className="block h-auto w-full" />
             <IconButton
               tone="danger" aria-label={`Remove gallery image ${i + 1}`} onClick={() => media.removeGalleryImage(i)}
               className="absolute right-1.5 top-1.5 h-9 w-9 rounded-full border-0 bg-ink/70 text-white hover:bg-red-500 hover:text-white"
@@ -56,7 +56,7 @@ const GalleryField = () => {
         ))}
         {gallery.length < GALLERY_MAX && (
           <label className={cn(
-            'flex h-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-2 text-center transition-colors',
+            'mb-3 flex h-28 break-inside-avoid flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-2 text-center transition-colors',
             blocked ? 'cursor-not-allowed border-line bg-paper opacity-70' : 'cursor-pointer border-marigold/50 bg-white hover:bg-saffron-50 focus-within:ring-2 focus-within:ring-saffron',
           )}>
             {up.galleryBusy ? <Loader2 className="animate-spin text-saffron" size={18} /> : <Plus className="text-saffron" size={20} />}

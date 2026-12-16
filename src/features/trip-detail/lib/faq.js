@@ -27,5 +27,6 @@ export const buildFaq = (trip, { pricing, modes }) => {
     a: 'Yes. While your registration is still pending you can cancel it from this page. For anything else, contact the yatra team.',
   })
   if (trip.contactPhone) items.push({ q: 'Who do I contact with questions?', a: `Call or WhatsApp the yatra team on ${trip.contactPhone}.` })
-  return items
+  const custom = Array.isArray(trip.faqs) ? trip.faqs.filter((f) => f && f.q && f.a).map((f) => ({ q: String(f.q), a: String(f.a) })) : []
+  return [...items, ...custom]
 }

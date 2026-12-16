@@ -5,10 +5,11 @@ import { PublicLayout } from '../site'
 import { useTripsData } from './hooks/useTripsData'
 import YatraStyles from './components/YatraStyles'
 import YatraHero from './components/yatra/YatraHero'
-import PilgrimPath from './components/yatra/PilgrimPath'
+import PilgrimPath, { routesFrom } from './components/yatra/PilgrimPath'
 import YatraFeature from './components/yatra/YatraFeature'
 import YatraSteps from './components/yatra/YatraSteps'
 import PastJourneys from './components/yatra/PastJourneys'
+import { useYatraCopy } from './lib/copy'
 import CustomYatraCta from './components/CustomYatraCta'
 
 /**
@@ -18,6 +19,7 @@ import CustomYatraCta from './components/CustomYatraCta'
  */
 const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false }) => {
   const data = useTripsData()
+  const copy = useYatraCopy()
   const open = (slug) => openTrip?.(slug)
 
   const stats = useMemo(() => [
@@ -28,6 +30,9 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
   ], [data.upcoming.length, data.completed.length, data.destinations.length, data.placeNames.length])
 
   const featured = data.upcoming[0]
+  // Routes come from the stops the admin added; with nothing upcoming, show where the last yatras went.
+  const upcomingRoutes = useMemo(() => routesFrom(data.upcoming), [data.upcoming])
+  const pastRoutes = useMemo(() => routesFrom(data.completed.slice(0, 4)), [data.completed])
 
   const content = (
     <Page width="max-w-7xl" className="pb-12">
@@ -41,12 +46,13 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
         onOpen={open}
       />
 
-      <PilgrimPath names={data.placeNames} />
+      <PilgrimPath routes={upcomingRoutes.length ? upcomingRoutes : pastRoutes} kicker={upcomingRoutes.length ? 'The route' : 'Where we last went'} />
 
       <section id="yatras" className="scroll-mt-28 pt-16" aria-labelledby="upcoming-title">
         <div data-reveal className="mb-8">
           <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">Reserve a seat</p>
-          <h2 id="upcoming-title" className="mt-1.5 text-[clamp(1.8rem,3.4vw,2.7rem)] font-semibold leading-tight tracking-tight text-ink">Upcoming yatras</h2>
+          <h2 id="upcoming-title" className="mt-1.5 text-[clamp(1.8rem,3.4vw,2.7rem)] font-semibold leading-tight tracking-tight text-ink">{copy.headline}{copy.accent && <span className="text-navy"> {copy.accent}</span>}</h2>
+          {copy.body && <p className="mt-2 max-w-2xl text-[15px] text-ink-muted">{copy.body}</p>}
         </div>
 
         {data.loading ? (
@@ -70,9 +76,9 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
         )}
       </section>
 
-      <YatraSteps />
-      <PastJourneys trips={data.completed} onOpen={open} />
-      <CustomYatraCta />
+      <YatraSteps copy={copy} />
+      <PastJourneys trips={data.completed} onOpen={open} copy={copy} />
+      <CustomYatraCta copy={copy} />
     </Page>
   )
 

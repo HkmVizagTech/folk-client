@@ -19,8 +19,9 @@ const AboutSection = ({ onLoginClick }) => (
           Nobody is asked to arrive already convinced. Come to one kirtan, sit through one Gita
           session, serve one shift, and decide from there.
         </p>
+        <p data-reveal className="mt-4 text-[17px] font-semibold text-navy">Realize your Self. Lead a balanced and meaningful life.</p>
         <ul data-reveal className="mt-6 space-y-2.5 text-[15.5px] text-ink-soft">
-          {['A weekly class: Gita, kirtan and prasadam', 'Workshops on the mind, focus and life choices', 'A FOLK guide who knows your name'].map((t) => (
+          {['A weekly class: Gita, kirtan and prasadam', 'Workshops on the mind, relationships, habits and life choices', 'A FOLK guide who knows your name'].map((t) => (
             <li key={t} className="flex items-center gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-navy"><Check size={14} aria-hidden="true" /></span>{t}</li>
           ))}
         </ul>

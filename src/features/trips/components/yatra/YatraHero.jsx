@@ -106,7 +106,7 @@ const YatraHero = ({ featured, seatsLeft, stats, isStaff, onManage, onOpen }) =>
           <div className="absolute inset-x-3 bottom-3 flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-premium-xl sm:inset-x-5 sm:bottom-5 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-                <span>Vizag</span><ArrowRight size={15} className="text-navy" aria-hidden="true" /><span className="user-text truncate">{city}</span>
+                <span className="user-text max-w-[40%] truncate">{featured.departFrom || 'Vizag'}</span><ArrowRight size={15} className="text-navy" aria-hidden="true" /><span className="user-text truncate">{city}</span>
               </p>
               <p className="mt-0.5 text-[13px] text-ink-muted">{seats} · {featured.durationLabel || 'Pilgrimage'}</p>
             </div>

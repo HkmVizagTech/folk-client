@@ -37,14 +37,11 @@ export const RecordCashDialog = ({ cash }) => {
               the Collected total and the CSV will report.
             </span>
           </p>
-          <Field label="Amount received (₹)" hint={`Due ${formatINR(reg.amountDue)}`}>
+          <Field label="Amount received now (₹)" hint={`Fee ${formatINR(reg.amountDue)} · balance ${formatINR(Math.max(0, due - (reg.cashCollected === true ? (toNumber(reg.cashAmount) || due) : 0)))} (online payments are counted separately)`}>
             <Input type="number" min={0} step="1" inputMode="numeric" value={cash.draft} onChange={(e) => cash.setDraft(e.target.value)} />
           </Field>
-          {amount > 0 && amount !== due && (
-            <Alert tone="warning">
-              That is {amount < due ? 'less' : 'more'} than the {formatINR(due)} due — a part payment is fine, just make sure it is
-              what you counted.
-            </Alert>
+          {amount > due && (
+            <Alert tone="warning">That is more than the {formatINR(due)} fee. Check what you counted.</Alert>
           )}
           {cash.error && <Alert>{cash.error}</Alert>}
         </div>
@@ -74,9 +71,10 @@ export const UndoCashDialog = ({ cash }) => {
       {reg && (
         <div className="space-y-4">
           <p className="text-[15px] leading-relaxed text-ink-muted user-text">
-            <strong className="text-ink">{reg.userName || 'This devotee'}</strong> goes back to{' '}
-            <strong className="text-ink">cash pending collection</strong>, and the {formatINR(reg.cashAmount ?? reg.amountDue)} comes
-            straight back out of the Collected total. Only do this if the money was never actually received.
+            The latest cash entry of{' '}
+            <strong className="text-ink">{formatINR(Array.isArray(reg.cashLog) && reg.cashLog.length ? reg.cashLog[reg.cashLog.length - 1].amount : (reg.cashAmount ?? reg.amountDue))}</strong>{' '}
+            from <strong className="text-ink">{reg.userName || 'this devotee'}</strong> comes straight back out of the Collected total. Earlier cash stays recorded.
+            Only do this if the money was never actually received.
           </p>
           {cash.error && <Alert>{cash.error}</Alert>}
         </div>

@@ -9,6 +9,8 @@ import { useBookingActions } from './hooks/useBookingActions'
 import { useLightbox } from './hooks/useLightbox'
 import { buildWhatsappHref, getTripContent, hasNoContent, pickOtherTrips } from './lib/content'
 import { buildFaq } from './lib/faq'
+import { getEditions } from './lib/editions'
+import { reservationOf } from '../trips/lib/ledger'
 import { getBlockedReason, isLive } from './lib/registration'
 import DetailSkeleton from './components/DetailSkeleton'
 import TripNotFound from './components/TripNotFound'
@@ -25,6 +27,7 @@ import HighlightsSection from './components/HighlightsSection'
 import ItinerarySection from './components/ItinerarySection'
 import InclusionsSection from './components/InclusionsSection'
 import GallerySection from './components/GallerySection'
+import EditionsSection from './components/EditionsSection'
 import LogisticsSection from './components/LogisticsSection'
 import FaqSection from './components/FaqSection'
 import ContactBand from './components/ContactBand'
@@ -52,7 +55,17 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   })
 
   const content = useMemo(() => (trip ? getTripContent(trip) : null), [trip])
-  const lightbox = useLightbox(content?.gallery.length || 0)
+  // One photo set drives the hero collage, the gallery and the viewer: cover, gallery, then stop photos.
+  const photos = useMemo(() => {
+    if (!trip || !content) return []
+    const seen = new Set()
+    return [trip.coverImage, ...content.gallery, ...content.locations.map((l) => l.image)]
+      .filter((u) => typeof u === 'string' && u && !seen.has(u) && seen.add(u))
+      .slice(0, 12)
+  }, [trip, content])
+  const history = useMemo(() => getEditions(data.allTrips, trip, data.isStaff), [data.allTrips, trip, data.isStaff])
+  const lightbox = useLightbox(photos.length)
+  const openUrl = (url) => lightbox.open(Math.max(0, photos.indexOf(url)))
 
   const shell = (children) => (isPublicView
     ? <div className="min-h-screen bg-paper"><PublicTopBar onLoginClick={onLoginClick} />{children}</div>
@@ -81,8 +94,8 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   const summaryProps = {
     trip, payment: data.myPayment, isPaid: data.isPaid, isCashRegistration: data.isCashRegistration,
     isCashCollected: data.isCashCollected, isSettled: data.isSettled, onlineAvailable: modes.onlineAvailable,
-    price: pricing.price, blockedReason,
-    payingExisting: actions.payingExisting, onPayExisting: actions.payExisting,
+    price: pricing.price, blockedReason, ledger: data.myLedger, reservation: reservationOf(trip, myRegistration), cashAvailable: modes.cashAvailable,
+    payingExisting: actions.payingExisting, onPayExisting: (full) => actions.payExisting(full === true),
     onBookMore: () => setModalOpen(true),
     cancelling: actions.cancelling, onCancel: actions.cancelRegistration,
   }
@@ -93,6 +106,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
     content.itinerary.length > 0 && { id: 'itinerary', label: 'Itinerary' },
     (content.inclusions.length > 0 || content.exclusions.length > 0) && { id: 'included', label: 'Included' },
     content.gallery.length > 0 && { id: 'gallery', label: 'Photos' },
+    history.editions.length > 1 && { id: 'editions', label: 'Past editions' },
     { id: 'faq', label: 'FAQ' },
   ].filter(Boolean)
 
@@ -101,7 +115,8 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
       <YatraStyles />
       <TripHero
         trip={trip} status={status} pricing={pricing} placeCount={content.locations.length}
-        registrationClosed={registrationClosed} onBack={goBack}
+        registrationClosed={registrationClosed} photos={photos.slice(0, 5)} photoCount={photos.length} onOpenPhoto={lightbox.open}
+        onBack={goBack}
       />
 
       <div className="bg-white">
@@ -115,6 +130,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
                   trip={trip} pricing={pricing} modes={modes} capacity={data.capacity} seatsTaken={data.seatsTaken} seatsLeft={data.seatsLeft}
                   user={user} registration={myRegistration} blockedReason={blockedReason}
                   onBook={startBooking} summaryProps={summaryProps} waHref={waHref}
+                  nextEdition={history.next} onOpenEdition={openTrip}
                 />
               </div>
             </aside>
@@ -129,7 +145,8 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
               {(content.inclusions.length > 0 || content.exclusions.length > 0) && (
                 <InclusionsSection inclusions={content.inclusions} exclusions={content.exclusions} />
               )}
-              {content.gallery.length > 0 && <GallerySection trip={trip} images={content.gallery} onOpen={lightbox.open} />}
+              {content.gallery.length > 0 && <GallerySection trip={trip} images={content.gallery} onOpen={(i) => openUrl(content.gallery[i])} />}
+              <EditionsSection trip={trip} history={history} onOpen={openTrip} />
               {(trip.meetingPoint || trip.startDate) && <LogisticsSection trip={trip} />}
               <FaqSection items={buildFaq(trip, { pricing, modes })} />
               <ContactBand contactPhone={trip.contactPhone} waHref={waHref} />
@@ -150,7 +167,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
           submitting={actions.submitting} formError={actions.formError} onSubmit={actions.register}
         />
       )}
-      <Lightbox images={content.gallery} index={lightbox.index} title={trip.title} onClose={lightbox.close} onStep={lightbox.step} />
+      <Lightbox images={photos} index={lightbox.index} title={trip.title} onClose={lightbox.close} onStep={lightbox.step} />
     </Page>
   )
 

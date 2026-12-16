@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { where } from '../../../lib/pgstore'
 import { useFirestore } from '../../../hooks/useFirestore'
 import { useAuth } from '../../../hooks/useAuth'
+import { ledgerOf } from '../../trips/lib/ledger'
 
 /**
  * Trip, registrations and payment truth for one trip page.
@@ -63,15 +64,16 @@ export const useTripDetailData = (slug, cancelledId) => {
     return (payments || []).find((p) => p.id === orderId || p.orderId === orderId || p.razorpayOrderId === orderId) || null
   }, [payments, myRegistration?.paymentOrderId])
 
-  const isPaid = !!myPayment && String(myPayment.status || '').toLowerCase() === 'completed' && myPayment.verified === true
-  // Cash truth is `cashCollected`, which only staff can write.
+  // What this booking has paid, online and in cash, and what is left (a reservation, then a balance).
+  const myLedger = useMemo(() => ledgerOf(myRegistration, payments), [myRegistration, payments])
+  const isPaid = myLedger.online > 0
   const isCashRegistration = String(myRegistration?.paymentMode || '').toLowerCase() === 'cash'
-  const isCashCollected = myRegistration?.cashCollected === true
-  const isSettled = isCashRegistration ? isCashCollected : isPaid
+  const isCashCollected = myLedger.cash > 0
+  const isSettled = myLedger.settled
 
   return {
     user, isStaff, trip, tripLoading, allTrips,
     capacity, seatsTaken, seatsLeft,
-    myRegistration, myPayment, isPaid, isCashRegistration, isCashCollected, isSettled,
+    myRegistration, myPayment, myLedger, isPaid, isCashRegistration, isCashCollected, isSettled,
   }
 }

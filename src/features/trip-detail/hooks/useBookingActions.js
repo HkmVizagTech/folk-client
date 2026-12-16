@@ -4,7 +4,7 @@ import { auth, db } from '../../../lib/firebase'
 import { callApi } from '../../../lib/api'
 import { openCheckout } from '../../../lib/razorpay'
 import { useOptimisticMutation } from '../../../hooks/useOptimistic'
-import { inr } from '../../trips/lib/format'
+import { formatDateRange, inr } from '../../trips/lib/format'
 import { MAX_SEATS } from '../lib/pricing'
 
 /**
@@ -46,9 +46,11 @@ export const useBookingActions = ({
 
   /** Opens Razorpay; the server confirms both the payment and the seat. */
   const runCheckout = async (order, seatCount) => {
+    // What the payment window shows next to the amount: which yatra, when, how many seats, advance or full.
+    const advance = pricing.advance > 0 && pricing.payNow < pricing.total
     const outcome = await openCheckout({
       order,
-      description: `${trip.title || 'Yatra'} · ${seatCount} seat${seatCount === 1 ? '' : 's'}`,
+      description: `${advance ? 'Advance · ' : ''}${trip.title || 'Yatra'} · ${formatDateRange(trip.startDate, trip.endDate)} · ${seatCount} seat${seatCount === 1 ? '' : 's'}`,
       prefill: {
         name: user.fullName || user.name || auth.currentUser?.displayName || '',
         email: (form.email || user.email || '').trim(),
@@ -57,7 +59,7 @@ export const useBookingActions = ({
       onVerifying: () => setNotice({ tone: 'info', text: 'Confirming your payment…' }),
     })
     if (outcome === 'paid') {
-      setNotice({ tone: 'success', text: 'Payment received and your seat is confirmed. Hare Krishna! The yatra team will be in touch with the details.' })
+      setNotice({ tone: 'success', text: 'Payment received and your seat is confirmed. Hare Krishna! Any balance can be paid from this page, online or in cash at the FOLK office.' })
     } else {
       setNotice({ tone: 'warn', text: 'Payment not completed. Your seat is held for now. Tap "Pay now" to finish.' })
     }
@@ -102,7 +104,8 @@ export const useBookingActions = ({
         return
       }
 
-      const order = await callApi('createOrder', { amount: payNow, eventId: trip.id })
+      // The server prices the order from the yatra's own fee (what the admin set); the browser sends no amount.
+      const order = await callApi('createOrder', { tripRegistrationId: regRef.id })
       if (!order || !order.id) throw new Error('The payment order could not be created. Please try again.')
 
       // Persist the pointer BEFORE checkout opens, so it survives the user closing the modal.
@@ -127,12 +130,12 @@ export const useBookingActions = ({
   }
 
   /** Finish paying for a seat that was booked but never paid for. */
-  const payExisting = async () => {
+  const payExisting = async (full = false) => {
     if (!myRegistration || payingExisting) return
     setPayingExisting(true)
     setNotice(null)
     try {
-      const order = await callApi('createOrder', { tripRegistrationId: myRegistration.id })
+      const order = await callApi('createOrder', { tripRegistrationId: myRegistration.id, full: full === true })
       if (!order?.id) throw new Error('The payment could not be started. Please try again.')
       await runCheckout(order, parseInt(myRegistration.seats, 10) || 1)
     } catch (error) {

@@ -6,6 +6,10 @@ export const formFromTrip = (trip) => ({
   title: trip.title || '',
   subtitle: trip.subtitle || '',
   location: trip.location || '',
+  departFrom: trip.departFrom || '',
+  series: trip.series || '',
+  editionsTitle: trip.editionsTitle || '',
+  editionsIntro: trip.editionsIntro || '',
   description: trip.description || '',
   // Either an https URL (R2) or a legacy inline data: URI; both render as <img src>.
   coverImage: trip.coverImage || '',
@@ -16,6 +20,7 @@ export const formFromTrip = (trip) => ({
   price: trip.price ?? '',
   originalPrice: trip.originalPrice ?? '',
   advanceAmount: trip.advanceAmount ?? '',
+  balanceDueDate: trip.balanceDueDate || '',
   capacity: trip.capacity ?? '',
   eligibility: trip.eligibility ?? '',
   status: TRIP_STATUSES.includes(trip.status) ? trip.status : 'draft',
@@ -40,11 +45,15 @@ export const formFromTrip = (trip) => ({
         image: l?.image || '',
       }))
     : [],
+  faqs: Array.isArray(trip.faqs) ? trip.faqs.map((f) => ({ q: f?.q || '', a: f?.a || '' })) : [],
   inclusions: Array.isArray(trip.inclusions) ? trip.inclusions : [],
   exclusions: Array.isArray(trip.exclusions) ? trip.exclusions : [],
   meetingPoint: trip.meetingPoint || '',
   contactPhone: trip.contactPhone || '',
 })
+
+/** 'Vrindavan Yatra 2026' -> 'Vrindavan Yatra': the name editions of one yatra share. */
+const seriesNameOf = (title) => String(title || '').replace(/\(copy[^)]*\)/gi, '').replace(/\b(19|20)\d{2}\b/g, '').replace(/\s+/g, ' ').trim()
 
 /** Pre-filled CREATE form: a guaranteed-unique slug and reset publishing flags. */
 export const duplicateForm = (trip, trips) => {
@@ -56,7 +65,7 @@ export const duplicateForm = (trip, trips) => {
     candidate = slugify(`${base.slug || base.title}-copy-${n}`)
     n += 1
   }
-  return { ...base, title: `${base.title} (Copy)`, slug: candidate, status: 'draft', registrationOpen: false }
+  return { ...base, series: base.series || seriesNameOf(base.title), title: `${base.title} (Copy)`, slug: candidate, status: 'draft', registrationOpen: false }
 }
 
 export const buildPayload = (f) => ({
@@ -64,6 +73,10 @@ export const buildPayload = (f) => ({
   title: (f.title || '').trim(),
   subtitle: (f.subtitle || '').trim(),
   location: (f.location || '').trim(),
+  departFrom: (f.departFrom || '').trim(),
+  series: (f.series || '').trim(),
+  editionsTitle: (f.editionsTitle || '').trim().slice(0, 100),
+  editionsIntro: (f.editionsIntro || '').trim().slice(0, 300),
   description: f.description || '',
   coverImage: f.coverImage || '',
   gallery: (f.gallery || []).slice(0, GALLERY_MAX),
@@ -73,6 +86,7 @@ export const buildPayload = (f) => ({
   price: toNumber(f.price),
   originalPrice: toNumber(f.originalPrice),
   advanceAmount: toNumber(f.advanceAmount),
+  balanceDueDate: f.balanceDueDate || '',
   capacity: toInt(f.capacity),
   eligibility: String(f.eligibility || '').trim(),
   status: TRIP_STATUSES.includes(f.status) ? f.status : 'draft',
@@ -92,6 +106,7 @@ export const buildPayload = (f) => ({
       image: String(l?.image || ''),
     }))
     .filter((l) => l.name || l.description || l.image),
+  faqs: (f.faqs || []).map((x) => ({ q: String(x.q || '').trim(), a: String(x.a || '').trim() })).filter((x) => x.q && x.a).slice(0, 20),
   inclusions: (f.inclusions || []).map((s) => String(s).trim()).filter(Boolean),
   exclusions: (f.exclusions || []).map((s) => String(s).trim()).filter(Boolean),
   meetingPoint: (f.meetingPoint || '').trim(),

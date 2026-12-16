@@ -1,7 +1,7 @@
 // Recharts needs literal colours, so the theme tokens are mirrored here (src/theme/palettes.js is the source).
 export const chartColors = {
   maroon: '#27368F',
-  saffron: '#E8731A',
+  saffron: '#CA8A04',
   gold: '#F5B83D',
   line: '#EADFCB',
   ink: '#2B1F17',
