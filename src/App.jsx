@@ -72,6 +72,7 @@ const TAB_TO_PATH = {
   residencies: '/residencies',
   website: '/website',
   'my-residency': '/my-residency',
+  home: '/home',
 };
 
 // Longer paths first so /admin-setup isn't matched by /admin.
@@ -228,6 +229,16 @@ function App() {
   if (user.requiresRole) {
     // Keep the admin portal self-contained even mid-profile-setup.
     return pathname === '/admin' ? <AdminLogin /> : <Login />
+  }
+
+  // The public website, for a signed-in person who clicked the logo. The header's button takes them back to their app.
+  if (pathname.replace(/\/+$/, '') === '/home') {
+    const backToApp = () => setActiveTab('dashboard')
+    return (
+      <PublicLayout path="/" onLoginClick={backToApp} signedIn>
+        <Landing onLoginClick={backToApp} />
+      </PublicLayout>
+    )
   }
 
   const renderContent = () => {
