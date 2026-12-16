@@ -150,17 +150,20 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
           groupId: auth.currentUser?.uid || 'system',
           createdAt: serverTimestamp(),
         });
-        // Only public events go to the notification bell: everyone signed in
-        // can read notifications, so announcing a guide's private program
-        // there would show its title to the whole club. Scoped events appear
+        // Public events and a residency's own events go to the bell. Notices are readable by everyone
+        // signed in unless they carry a residencyId, so a guide's private ('mine') program stays off it:
+        // its title would show to the whole club. Scoped events appear
         // in the right people's calendar instead (and on WhatsApp if the
         // guide broadcasts it).
-        if (form.audience === 'all') {
+        // An event for one residency notifies that residency only: the server hides a notice that carries a
+        // residencyId from everyone outside it.
+        if (form.audience === 'all' || (form.audience === 'residency' && form.residencyId)) {
           await addDoc(collection(db, 'notifications'), {
             type: 'new_event',
             title: `New event: ${form.title.trim()}`,
             message: `${form.category}${form.location ? ` at ${form.location.trim()}` : ''} on ${label}.`,
             link: '/events',
+            ...(form.audience === 'residency' ? { residencyId: form.residencyId } : {}),
             createdAt: serverTimestamp(),
             createdBy: auth.currentUser?.uid || 'system',
           });
