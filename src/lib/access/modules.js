@@ -13,8 +13,8 @@
  */
 export const TIERS = {
   dashboard: 'core', schedule: 'core', 'my-residency': 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
-  sadhana: 'default', events: 'default', seva: 'default',
-  courses: 'grantable', trips: 'grantable', hostels: 'grantable', accommodation: 'grantable', donate: 'grantable',
+  sadhana: 'default', events: 'default', seva: 'default', hostels: 'default',
+  courses: 'grantable', trips: 'grantable', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
   access: 'admin', residencies: 'admin', website: 'admin',
 };
@@ -29,7 +29,7 @@ export const isSelfGuarded = (tab) => SELF_GUARDED.includes(tab);
 
 // FOLK guides, and members an admin lets run a residency, look after other people's progress. Their menu and screens are
 // about the people and the residency, not their own practice, so the personal sections are closed to them (admins keep all).
-export const PERSONAL = ['sadhana', 'seva', 'courses', 'trips', 'hostels', 'accommodation', 'donate'];
+export const PERSONAL = ['sadhana', 'seva', 'courses', 'trips', 'accommodation', 'donate'];
 export const isStaffRole = (user) => user?.role === 'folks_head' || user?.role === 'admin';
 export const isGuide = (user) => user?.role === 'folks_head' || user?.residencyManage === true;
 /** A residency preacher who is not staff: member home (japa, streak) is not for them, My residency is their home. */

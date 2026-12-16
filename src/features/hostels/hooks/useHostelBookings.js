@@ -59,6 +59,8 @@ export const useHostelBookings = (user, isStaff) => {
       await addDoc(collection(db, 'hostel_bookings'), {
         listingId: listing.id,
         listingName: listing.name,
+        residencyId: listing.residencyId || '',
+        residencyName: listing.residencyName || '',
         userId: user.uid,
         userName: memberName,
         checkIn: form.checkIn,

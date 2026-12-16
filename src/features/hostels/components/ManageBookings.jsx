@@ -3,7 +3,7 @@ import { Inbox } from 'lucide-react'
 import { EmptyState } from '../../../components/common'
 import { Button, Card, Skeleton } from '../../../components/ui'
 import { useReveal } from '../../../hooks/useReveal'
-import { guestLabel, normalize } from '../lib/hostels'
+import { daysLabel, guestLabel, normalize } from '../lib/hostels'
 import StatusBadge from './StatusBadge'
 
 const ManageBookings = ({ bookings, loading, onStatus }) => {
@@ -20,7 +20,7 @@ const ManageBookings = ({ bookings, loading, onStatus }) => {
               <StatusBadge status={b.status} />
             </div>
             <p className="mt-1 text-[13px] text-ink-muted">
-              {b.userName || 'FOLK member'} &middot; {b.checkIn} &rarr; {b.checkOut} &middot; {guestLabel(b.guestCount)}
+              {b.userName || 'FOLK member'} &middot; {b.checkIn} &rarr; {b.checkOut} ({daysLabel(b)}) &middot; {guestLabel(b.guestCount)}{b.residencyName ? ` · ${b.residencyName}` : ''}
             </p>
             {b.notes && <p className="mt-1 text-[13px] italic text-ink-soft">&quot;{b.notes}&quot;</p>}
           </div>

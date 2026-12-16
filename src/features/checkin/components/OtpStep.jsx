@@ -9,7 +9,7 @@ const OtpStep = ({ phone, devCode, busy, error, onSubmit, onResend, onChangeNumb
   return (
     <Panel icon={MessageCircle} title="Enter the code">
       <p className="mb-4 text-center text-[14px] text-ink-muted">
-        We sent a 6-digit code on WhatsApp to +91 {phone}.{' '}
+        We sent a 6-digit code by SMS to +91 {phone}.{' '}
         <button type="button" className="font-semibold text-saffron-dark underline underline-offset-2" onClick={onChangeNumber}>Wrong number?</button>
       </p>
       {devCode && <p className="mb-3 rounded-xl bg-saffron-50 px-3 py-2 text-center text-[13px] text-saffron-dark">Test mode: your code is {devCode}</p>}
