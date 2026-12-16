@@ -60,10 +60,9 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
             {[0, 1].map((i) => <Skeleton key={i} className="h-[420px] rounded-[2rem]" />)}
           </div>
         ) : data.upcoming.length > 0 ? (
-          <div className="space-y-6 lg:space-y-10">
+          <div className="space-y-6 lg:space-y-8">
             {data.upcoming.map((trip, i) => (
-              // On large screens each yatra slides over the previous one as you scroll.
-              <div key={trip.id} className="lg:sticky" style={{ top: 96 + i * 22 }}>
+              <div key={trip.id}>
                 <YatraFeature trip={trip} seatsLeft={data.seatsLeftFor(trip)} flip={i % 2 === 1} onOpen={open} />
               </div>
             ))}

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
@@ -11,7 +11,14 @@ const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 's
  * Accessible dialog on Radix: bottom sheet on phones, centred panel above sm.
  * Focus trap, Escape, scroll lock and aria wiring come from Radix.
  */
-const Modal = ({ open, onClose, title, description, children, footer, size = 'md' }) => (
+const Modal = ({ open, onClose, title, description, children, footer, size = 'md' }) => {
+  // The smooth-scroll library listens to the wheel itself, so Radix's scroll lock alone doesn't stop the page behind.
+  useEffect(() => {
+    if (!open) return undefined
+    window.__lenis?.stop()
+    return () => window.__lenis?.start()
+  }, [open])
+  return (
   <Dialog.Root open={!!open} onOpenChange={(o) => !o && onClose?.()}>
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-[200] bg-ink/40 data-[state=open]:animate-fade-in" />
@@ -34,7 +41,7 @@ const Modal = ({ open, onClose, title, description, children, footer, size = 'md
               <X size={20} />
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto px-6 sm:px-8 py-4 sm:py-5">{children}</div>
+          <div data-lenis-prevent className="overscroll-contain overflow-y-auto px-6 sm:px-8 py-4 sm:py-5">{children}</div>
           {footer && (
             <div className="shrink-0 px-6 sm:px-8 pt-3 pb-5 flex gap-3 justify-end" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
               {footer}
@@ -44,6 +51,7 @@ const Modal = ({ open, onClose, title, description, children, footer, size = 'md
       </div>
     </Dialog.Portal>
   </Dialog.Root>
-)
+  )
+}
 
 export default Modal

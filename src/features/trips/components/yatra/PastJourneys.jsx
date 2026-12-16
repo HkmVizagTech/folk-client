@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { Camera, Compass, Users } from 'lucide-react'
-import Photo from '../Photo'
 import { formatDateRange } from '../../lib/format'
-import { surfaceFor } from '../../lib/locations'
+const TILES = ['bg-saffron-100', 'bg-blush', 'bg-sage', 'bg-sand']
 
 const images = (t) => [t.coverImage, ...(Array.isArray(t.gallery) ? t.gallery : [])].filter((u) => typeof u === 'string' && u.trim())
 
@@ -27,32 +26,30 @@ const PastJourneys = ({ trips, onOpen, copy }) => {
       <h2 id="past-title" className="mt-1.5 text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-ink">{copy.pastTitle}</h2>
       <p className="mt-2 max-w-2xl text-[15px] text-ink-muted">{copy.pastBody}</p>
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {trips.slice(0, 9).map((t) => {
+      <ul className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
+        {trips.slice(0, 9).map((t, i) => {
           const count = images(t).length
+          const tile = TILES[i % TILES.length]
           return (
             <li key={t.id}>
-              <a href={href(t)} onClick={go(t)} className="group block overflow-hidden rounded-[1.75rem] bg-white outline-none ring-1 ring-line transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-navy">
-                <div className="relative">
-                  <Photo
-                    src={t.coverImage}
-                    alt=""
-                    tone={surfaceFor(t.slug || t.id)}
-                    icon={<Compass size={34} strokeWidth={1.4} />}
-                    className="aspect-[4/3] w-full"
-                    imgClassName="group-hover:scale-105"
-                  />
+              <a href={href(t)} onClick={go(t)} className={`group block overflow-hidden rounded-[2rem] p-2.5 outline-none transition-transform hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-navy ${tile}`}>
+                <div className="relative overflow-hidden rounded-[1.5rem] bg-white">
+                  {t.coverImage ? (
+                    <img src={t.coverImage} alt="" loading="lazy" decoding="async" className="block h-auto w-full" />
+                  ) : (
+                    <div className="flex aspect-[4/3] items-center justify-center text-saffron-dark/50"><Compass size={34} strokeWidth={1.4} aria-hidden="true" /></div>
+                  )}
                   {count > 1 && (
                     <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-sm">
                       <Camera size={13} aria-hidden="true" /> {count} photos
                     </span>
                   )}
                 </div>
-                <div className="p-5">
-                  <h3 className="user-text text-[17px] font-semibold leading-snug text-ink group-hover:text-navy">{t.title}</h3>
-                  <p className="mt-0.5 text-[13px] text-ink-muted">{formatDateRange(t.startDate, t.endDate)}{t.location ? ` · ${t.location}` : ''}</p>
+                <div className="px-3 pb-3 pt-4">
+                  <h3 className="user-text text-[17px] font-semibold leading-snug text-ink">{t.title}</h3>
+                  <p className="user-text mt-1 text-[13px] text-ink-soft">{formatDateRange(t.startDate, t.endDate)}{t.location ? ` · ${t.location}` : ''}</p>
                   {Number(t.seatsTaken) > 0 && (
-                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-saffron-100 px-3 py-1 text-[12px] font-semibold text-saffron-dark">
+                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-saffron-dark">
                       <Users size={13} aria-hidden="true" /> {t.seatsTaken} joined
                     </p>
                   )}
