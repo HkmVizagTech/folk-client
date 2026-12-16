@@ -61,6 +61,7 @@ const ResidenciesPage = () => {
               {!r.active ? <Badge tone="warning" size="sm">Paused</Badge> : !r.nextClass ? <Badge tone="warning" size="sm">Needs a class day</Badge> : <Badge tone="success" size="sm" dot>Active</Badge>}
             </div>
             <p className="inline-flex items-center gap-1.5 text-[14px] text-ink-soft"><Users size={15} aria-hidden="true" />{r.memberCount} {r.memberCount === 1 ? 'member' : 'members'}</p>
+            {r.guides?.length > 0 && <p className="-mt-1.5 text-[13px] text-ink-muted">Devotees: {r.guides.map((g) => g.name).join(', ')}</p>}
             {r.managers.length > 0 && <p className="-mt-1.5 text-[13px] text-ink-muted">Can change schedule: {r.managers.join(', ')}</p>}
             <p className="text-[14px] text-ink-soft">{r.nextClass ? `Next class: ${classWhen(r.nextClass, r.timezone)}` : 'No class scheduled yet'}</p>
             <Button variant="soft" className="mt-auto w-full" onClick={(e) => { e.stopPropagation(); setOpenId(r.id) }}><QrCode size={16} aria-hidden="true" /> Manage &amp; QR</Button>

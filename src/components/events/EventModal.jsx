@@ -3,13 +3,14 @@ import { ImagePlus, Trash2, Globe, HeartHandshake, Building2 } from 'lucide-reac
 import { collection, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from '../../lib/pgstore';
 import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../hooks/useAuth';
+import { callApi } from '../../lib/api';
 import { audiencesFor, canManageEvent } from '../../content/audiences';
 import { Modal, Field, Input, Select, Textarea, Button } from '../ui';
 import { cn } from '../../lib/utils';
 
 const CATEGORIES = ['Weekly Program', 'Retreats', 'Kirtans', 'Festivals', 'Yatras', 'Seminars', 'Other'];
 
-const AUDIENCE_ICONS = { all: Globe, mine: HeartHandshake, residents: Building2 };
+const AUDIENCE_ICONS = { all: Globe, mine: HeartHandshake, residents: Building2, residency: Building2 };
 
 /** 'YYYY-MM-DDTHH:mm' in IST, for <input type="datetime-local">. */
 const toLocalInput = (value) => {
@@ -30,6 +31,7 @@ const emptyForm = (role) => ({
   description: '',
   img: '',
   audience: role === 'admin' ? 'all' : 'mine',
+  residencyId: '',
 });
 
 /** Shrinks a chosen photo so the event document stays small. */
@@ -66,6 +68,15 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
+  const [residencies, setResidencies] = useState([]);
+  // The residencies this person can host an event for: all of them for an admin, the ones they run for a guide.
+  useEffect(() => {
+    if (!open || !user) return undefined;
+    let live = true;
+    callApi(user.role === 'admin' ? 'listResidencies' : 'listMyResidencies')
+      .then((r) => { if (live && Array.isArray(r)) setResidencies(r); }).catch(() => {});
+    return () => { live = false; };
+  }, [open, user]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,6 +90,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         description: event.description || '',
         img: event.img || '',
         audience: event.audience || 'all',
+        residencyId: event.residencyId || '',
       });
     } else {
       const base = emptyForm(user?.role);
@@ -106,6 +118,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
     const when = new Date(form.date);
     if (!form.title.trim()) { setError('Give the program a title.'); return; }
     if (Number.isNaN(when.getTime())) { setError('Pick a date and time.'); return; }
+    if (form.audience === 'residency' && !form.residencyId) { setError('Choose the residency this event is for.'); return; }
     setSaving(true);
     setError('');
     try {
@@ -121,6 +134,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         date: label,
         dateISO: when.toISOString(),
         audience: form.audience,
+        ...(form.audience === 'residency' ? { residencyId: form.residencyId } : {}),
         updatedAt: serverTimestamp(),
       };
 
@@ -219,7 +233,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
 
         <fieldset>
           <legend className="mb-1.5 block text-[14px] font-semibold text-ink">Who is it for?</legend>
-          <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
+          <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
             {choices.map((a) => {
               const Icon = AUDIENCE_ICONS[a.id] || Globe;
               const on = form.audience === a.id;
@@ -243,6 +257,17 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
               );
             })}
           </div>
+          {form.audience === 'residency' && (
+            <div className="mt-3">
+              <Field label="Which residency?">
+                <Select value={form.residencyId} onChange={(e) => set('residencyId', e.target.value)}>
+                  <option value="">Choose a residency</option>
+                  {residencies.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </Select>
+              </Field>
+              {residencies.length === 0 && <p className="mt-1.5 text-[13px] text-ink-muted">You do not run any residency yet. An admin assigns them.</p>}
+            </div>
+          )}
           {user?.role !== 'admin' && (
             <p className="mt-2 text-[13px] text-ink-muted">Public events go on the website, so an admin creates those.</p>
           )}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
+import { isValidIndianPhone } from '../../../lib/phone'
 import { PHONE_AUTH_ENABLED, phoneAuthErrorMessage, emailAuthErrorMessage } from '../lib/authErrors'
 
 /** Owns every piece of state and handler behind the devotee sign-in screen. */
@@ -50,6 +51,11 @@ export const useLoginFlow = () => {
     if (!email || (!isForgotPassword && !password) || (!isForgotPassword && isSignUp && !name)) {
       setSubmitted(true)
       setError('Please fill in all necessary fields')
+      return
+    }
+    if (isSignUp && !isForgotPassword && !isValidIndianPhone(phone)) {
+      setSubmitted(true)
+      setError('Please enter your 10-digit mobile number')
       return
     }
     setLoading(true); clearNotices()
@@ -109,9 +115,14 @@ export const useLoginFlow = () => {
       setError('Please provide your Full Name to complete registration.')
       return
     }
+    // A phone-OTP sign-in already has a verified number; email and Google sign-ups must give one.
+    if (!user?.phoneNumber && !isValidIndianPhone(phone)) {
+      setError('Please enter your 10-digit mobile number')
+      return
+    }
     setLoading(true)
     try {
-      await completeProfile(selectedRole, name)
+      await completeProfile(selectedRole, name, user?.phoneNumber ? '' : phone)
     } catch {
       setError('Failed to save role. Please try again.')
     } finally { setLoading(false) }

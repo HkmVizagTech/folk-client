@@ -11,6 +11,8 @@ import WeeklyRules from './components/WeeklyRules'
 import RecentClasses from './components/RecentClasses'
 import AwayPanel from './components/AwayPanel'
 import MembersPanel from './components/MembersPanel'
+import GuidesPanel from './components/GuidesPanel'
+import EventsPanel from './components/EventsPanel'
 import SetupChecklist from './components/SetupChecklist'
 import RuleModal from './components/RuleModal'
 import ClassActionModal from './components/ClassActionModal'
@@ -90,6 +92,8 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
           <WeeklyRules data={data} busy={r.busy} onEdit={(x) => { r.clearError(); setRule(x) }} onDelete={deleteRule} />
           <RecentClasses data={data} busy={r.busy} onOpen={setAttendance} onExport={exportCsv} />
           <AwayPanel away={data.away} />
+          <EventsPanel events={data.events} canManage={data.canManage} tz={tz} />
+          {data.isAdmin && <GuidesPanel residencyId={residencyId} onChanged={r.reload} />}
           <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />
         </div>
         {data.canManage && (

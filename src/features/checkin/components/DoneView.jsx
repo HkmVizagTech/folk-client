@@ -2,6 +2,7 @@ import React from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import Panel from './Panel'
 import ClassCard from './ClassCard'
+import { EventCard } from './TodayCards'
 
 const DoneView = ({ result, tz }) => {
   const already = result.status === 'already-marked'
@@ -15,7 +16,10 @@ const DoneView = ({ result, tz }) => {
           Welcome, visitor{result.residency?.name ? ` at ${result.residency.name}` : ''}! Your own residency is unchanged.
         </p>
       )}
-      <ClassCard cls={result.session} tz={tz} />
+      <div className="space-y-3">
+        {result.session && <ClassCard cls={result.session} tz={tz} label={result.classStatus === 'already-marked' ? 'Class: already marked' : 'Class attendance marked'} />}
+        {(result.events || []).map((e) => <EventCard key={e.id} event={e} tz={tz} done />)}
+      </div>
     </Panel>
   )
 }

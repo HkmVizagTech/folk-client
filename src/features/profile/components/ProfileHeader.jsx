@@ -45,7 +45,7 @@ const ProfileHeader = ({ name, image, qrToken, role, isEditing, saving, uploadin
           <h1 className="user-text font-display text-[26px] font-semibold leading-tight text-navy sm:text-[32px]">{name || 'Your name'}</h1>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             <Badge>ID {qrToken?.substring(0, 8).toUpperCase() || 'NEW-USER'}</Badge>
-            <Badge tone={role === 'admin' ? 'danger' : 'saffron'} className="capitalize">{role || 'FOLK member'}</Badge>
+            <Badge tone={role === 'admin' ? 'danger' : 'saffron'} className="capitalize">{role === 'folks_head' ? 'Devotee' : role === 'admin' ? 'Admin' : 'FOLK member'}</Badge>
           </div>
         </div>
       </div>

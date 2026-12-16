@@ -23,6 +23,7 @@ const Devotees = lazyPage(() => import('./features/devotees'))
 const SevaDashboard = lazyPage(() => import('./features/seva'))
 const Profile = lazyPage(() => import('./features/profile'))
 const About = lazyPage(() => import('./features/about'))
+const MemberProfile = lazyPage(() => import('./features/member-profile'))
 const Trips = lazyPage(() => import('./features/trips'))
 const TripDetail = lazyPage(() => import('./features/trip-detail'))
 const TripsAdmin = lazyPage(() => import('./features/trips-admin'))
@@ -37,7 +38,7 @@ import { PUBLIC_PAGES, PublicLayout } from './features/site'
 import { useAuth } from './hooks/useAuth'
 import UserRoleGuard from './components/auth/UserRoleGuard'
 import ModuleLocked from './components/auth/ModuleLocked'
-import { canAccess, isSelfGuarded, isResidencyOnlyGuide } from './lib/access/modules'
+import { canAccess, isSelfGuarded, isResidencyOnlyGuide, residencyIdsOf } from './lib/access/modules'
 import ScanningOverlay from './components/qr/ScanningOverlay'
 
 // Map every app "tab" to a real URL path. This is what makes links like
@@ -94,7 +95,15 @@ const tripSlugFromPath = (path) => {
   return slug ? decodeURIComponent(slug) : null;
 };
 
+const MEMBER_PREFIX = '/members/';
+const memberIdFromPath = (path) => {
+  if (!path.startsWith(MEMBER_PREFIX)) return null;
+  const id = path.slice(MEMBER_PREFIX.length).replace(/\/+$/, '');
+  return id ? decodeURIComponent(id) : null;
+};
+
 const pathToTab = (path) =>
+  (memberIdFromPath(path) ? 'member-profile' : null) ||
   (tripSlugFromPath(path) ? 'trip-detail' : null) ||
   PATH_TO_TAB[path] ||
   PATH_TO_TAB[path + '/'] ||
@@ -115,6 +124,7 @@ function App() {
   const pathname = usePathname() || '/'
   const activeTab = pathToTab(pathname)
   const tripSlug = tripSlugFromPath(pathname)
+  const memberId = memberIdFromPath(pathname)
   // Cached-session hint, read after mount so server and client markup agree.
   const [showLanding, setShowLanding] = useState(true)
   useEffect(() => {
@@ -184,6 +194,14 @@ function App() {
     if (pathname === '/admin') {
       return <AdminLogin />
     }
+    // Devotees (guides) are created by an admin, so they get a sign-in with no sign-up.
+    if (pathname === '/devotee') {
+      return <Login variant="devotee" />
+    }
+    // FOLK members sign in, or sign up with their mobile number, straight from here.
+    if (pathname === '/member') {
+      return <Login />
+    }
     const tabFromUrl = pathToTab(pathname);
     const publicPath = pathname.replace(/\/+$/, '') || '/'
     const PublicPageView = PUBLIC_PAGES[publicPath]
@@ -228,7 +246,7 @@ function App() {
 
   if (user.requiresRole) {
     // Keep the admin portal self-contained even mid-profile-setup.
-    return pathname === '/admin' ? <AdminLogin /> : <Login />
+    return pathname === '/admin' ? <AdminLogin /> : <Login variant={pathname === '/devotee' ? 'devotee' : 'member'} />
   }
 
   // The public website, for a signed-in person who clicked the logo. The header's button takes them back to their app.
@@ -284,7 +302,9 @@ function App() {
       case 'residencies':
         return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
       case 'my-residency':
-        return user?.residencyId ? <MyResidency residencyId={user.residencyId} /> : <ModuleLocked tab="my-residency" setActiveTab={setActiveTab} />
+        return residencyIdsOf(user).length ? <MyResidency user={user} /> : <ModuleLocked tab="my-residency" setActiveTab={setActiveTab} />
+      case 'member-profile':
+        return <UserRoleGuard allowedRoles={['admin', 'folks_head']}><MemberProfile memberId={memberId} setActiveTab={setActiveTab} /></UserRoleGuard>
       case 'profile':
         return <Profile />
       case 'about':

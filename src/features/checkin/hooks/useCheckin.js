@@ -34,7 +34,7 @@ export const useCheckin = (slug) => {
       const r = await callApi('getCheckinContext', { slug, deviceToken: getToken() || undefined, deviceId: deviceId.current })
       setCtx(r)
       if (r.state !== 'OPEN') setPhase('unavailable')
-      else if (r.knownPerson && r.alreadyMarked) { setResult({ status: 'already-marked', firstName: r.knownPerson.firstName, session: r.session, residency: r.residency }); setPhase('done') }
+      else if (r.knownPerson && r.alreadyMarked) { setResult({ status: 'already-marked', firstName: r.knownPerson.firstName, session: r.eventOnly ? undefined : r.session, classStatus: 'already-marked', events: r.events || [], residency: r.residency }); setPhase('done') }
       else setPhase(r.knownPerson ? 'known' : 'phone')
     } catch (e) { setError(e.message || 'Something went wrong'); setPhase('failed') }
   }, [slug])
