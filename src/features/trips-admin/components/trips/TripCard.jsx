@@ -85,7 +85,7 @@ const TripCard = ({ trip, stats, busy, isAdmin, onEdit, onDuplicate, onView, onD
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
             <Button variant="soft" size="sm" className="min-h-[44px] rounded-xl" onClick={() => onEdit(trip)} aria-label={`Edit ${label}`}><Edit3 size={14} /> Edit</Button>
-            <Button variant="secondary" size="sm" className="min-h-[44px] rounded-xl" onClick={() => onDuplicate(trip)} aria-label={`Duplicate ${label}`}><Copy size={14} /> Copy</Button>
+            <Button variant="secondary" size="sm" className="min-h-[44px] rounded-xl" onClick={() => onDuplicate(trip)} aria-label={`Duplicate ${label}`}><Copy size={14} /> Duplicate</Button>
             <Button variant="secondary" size="sm" className="min-h-[44px] rounded-xl" disabled={!trip.slug} onClick={() => onView(trip)} aria-label={`View public page for ${label}`}><ExternalLink size={14} /> View</Button>
             {isAdmin ? (
               <Button variant="secondary" size="sm" className="min-h-[44px] rounded-xl border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50" onClick={() => onDelete(trip)} aria-label={`Delete ${label}`}><Trash2 size={14} /> Delete</Button>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { auth, db } from '../../../lib/firebase'
 // Postgres-backed shim, NOT the real Firebase SDK (see useFirestore).
 import { collection, addDoc, updateDoc, doc, serverTimestamp, where, orderBy } from '../../../lib/pgstore'
+import { callApi } from '../../../lib/api'
 import { useFirestore } from '../../../hooks/useFirestore'
 import { useOptimisticMutation } from '../../../hooks/useOptimistic'
 import { useOptimisticPatches } from './useOptimisticPatches'
@@ -55,6 +56,11 @@ export const useHostelBookings = (user, isStaff) => {
       return false
     }
     try {
+      // Who is asking, so whoever approves knows: the member's own residency and their spiritual guide (stamped, not chosen).
+      let homeResidencyName = ''
+      if (user.residencyId) {
+        try { homeResidencyName = ((await callApi('listMyResidencies')) || []).find((r) => r.id === user.residencyId)?.name || '' } catch { /* name is a nicety */ }
+      }
       const memberName = user.name || user.fullName || auth.currentUser?.displayName || 'FOLK member'
       await addDoc(collection(db, 'hostel_bookings'), {
         listingId: listing.id,
@@ -63,6 +69,12 @@ export const useHostelBookings = (user, isStaff) => {
         residencyName: listing.residencyName || '',
         userId: user.uid,
         userName: memberName,
+        userPhone: user.phone || '',
+        guideId: user.guideId || '',
+        guideName: user.guideName || '',
+        guidePhone: user.guidePhone || '',
+        homeResidencyId: user.residencyId || '',
+        homeResidencyName,
         checkIn: form.checkIn,
         checkOut: form.checkOut,
         guestCount: parseInt(form.guestCount, 10) || 1,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowLeft, Loader2, MapPin, PauseCircle } from 'lucide-react'
+import { ArrowLeft, Loader2, MapPin, PauseCircle, Play } from 'lucide-react'
 import { Badge, Button } from '../../components/ui'
 import { Page, PageHeader } from '../../components/common'
 import { Alert } from '../staff-common/components'
@@ -60,7 +60,8 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
     if (await r.act(fn, payload)) setAction(null)
   }
 
-  const paused = !data.residency.active
+  const paused = !!data.residency.paused
+  const offByAdmin = !data.residency.active // the admin switched the whole residency off; only they can turn it back on
   const showQr = () => document.getElementById('residency-qr')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   return (
     <Page width="max-w-6xl" className="pb-10">
@@ -73,14 +74,21 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
         kicker={onBack ? 'Residency' : 'My residency'}
         title={data.residency.name}
         description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}</span>}
-        actions={onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+        actions={<>
+          {data.canManage && !offByAdmin && (
+            <Button variant={paused ? 'primary' : 'secondary'} loading={r.busy} onClick={() => r.act('setAttendancePaused', { residencyId, paused: !paused })}>
+              {paused ? <><Play size={16} aria-hidden="true" /> Resume attendance</> : <><PauseCircle size={16} aria-hidden="true" /> Pause attendance</>}
+            </Button>
+          )}
+          {onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+        </>}
       />
       {r.actionError && !rule && !action && <Alert className="mb-4" onDismiss={r.clearError}>{r.actionError}</Alert>}
       {paused && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
           <PauseCircle size={20} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-[14px] text-amber-900"><strong>Attendance is paused.</strong> Anyone scanning the QR sees &ldquo;paused&rdquo; and nobody can be marked present.{onEdit ? ' Turn it back on in Edit residency.' : ' Ask the admin to turn it back on.'}</p>
-          {onEdit && <Button size="sm" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+          <p className="min-w-0 flex-1 text-[14px] text-amber-900"><strong>Attendance is paused.</strong> Anyone scanning the QR sees &ldquo;paused&rdquo; and nobody can be marked present.{offByAdmin ? (onEdit ? ' Turn it back on in Edit residency.' : ' Ask the admin to turn it back on.') : (data.canManage ? ' Use Resume attendance when the class is ready.' : ' Ask your devotee (guide) to resume it.')}</p>
+          {offByAdmin && onEdit && <Button size="sm" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
         </div>
       )}
 
