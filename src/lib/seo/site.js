@@ -186,3 +186,6 @@ export const residenciesLd = (list) => {
   if (!items.length) return null;
   return { '@context': 'https://schema.org', '@type': 'ItemList', name: 'FOLK Vizag residencies and hostels in Visakhapatnam', itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) };
 };
+
+/** URL-friendly name of a residency, used for its own shareable page: /residency/<slug>. */
+export const residencySlug = (name) => String(name || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

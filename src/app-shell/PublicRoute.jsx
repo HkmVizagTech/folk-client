@@ -10,6 +10,7 @@ import ProgramsPage from '../features/site/pages/ProgramsPage';
 import EventsPage from '../features/site/pages/EventsPage';
 import ResidencyPage from '../features/site/pages/ResidencyPage';
 import GalleryPage from '../features/site/pages/GalleryPage';
+import ResidencyDetailPage from '../features/site/pages/ResidencyDetailPage';
 import ContactPage from '../features/site/pages/ContactPage';
 
 // Dashboard shell and sign-in only load for visitors who need them, keeping the public pages light.
@@ -24,6 +25,7 @@ const PAGES = {
   '/residency': ResidencyPage,
   '/gallery': GalleryPage,
   '/contact': ContactPage,
+  '/residency/[slug]': ResidencyDetailPage,
 };
 
 /**
@@ -31,7 +33,7 @@ const PAGES = {
  * (so search engines and link previews get real HTML); once a signed-in user is
  * known on the client, the same URL swaps to the dashboard shell.
  */
-export default function PublicRoute({ path }) {
+export default function PublicRoute({ path, pageProps }) {
   const { user } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
 
@@ -41,8 +43,8 @@ export default function PublicRoute({ path }) {
   const Page = PAGES[path];
   const login = () => setShowLogin(true);
   return (
-    <PublicLayout path={path} onLoginClick={login}>
-      <Page onLoginClick={login} />
+    <PublicLayout path={path.startsWith('/residency') ? '/residency' : path} onLoginClick={login}>
+      <Page onLoginClick={login} {...pageProps} />
     </PublicLayout>
   );
 }
