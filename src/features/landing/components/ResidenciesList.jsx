@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Modal } from '../../../components/ui';
-import { ArrowUpRight, Check, Phone, Users, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin } from 'lucide-react';
+import { ArrowUpRight, Check, Link2, Phone, Users, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin } from 'lucide-react';
 import { callApi } from '../../../lib/api';
 import { photoUrl } from '../../../lib/media';
+import { residencySlug } from '../../../lib/seo/site';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
@@ -23,7 +24,25 @@ const classWhen = (r) => {
 const photosOf = (r) => [...new Set([r.coverImage, ...(r.gallery || [])].filter(Boolean))];
 
 /** The full story of one residency: a photo gallery, what the class is, where it is and when it next meets. */
-const Detail = ({ r, tone }) => {
+const ShareLink = ({ name }) => {
+  const [done, setDone] = useState(false);
+  const share = async () => {
+    const link = `${window.location.origin}/residency/${residencySlug(name)}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: name, url: link }); return; }
+      await navigator.clipboard.writeText(link);
+      setDone(true);
+      setTimeout(() => setDone(false), 2000);
+    } catch { /* share dismissed */ }
+  };
+  return (
+    <button type="button" onClick={share} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-sand px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron-100 active:scale-[0.98]">
+      {done ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />} {done ? 'Link copied' : 'Share this residency'}
+    </button>
+  );
+};
+
+export const Detail = ({ r, tone }) => {
   const own = photosOf(r);
   const photos = own.length ? own : [photoUrl('residency-room')];
   const [i, setI] = useState(0);
@@ -94,7 +113,7 @@ const Detail = ({ r, tone }) => {
         the residency holds a FOLK class once a week. Turn up on the class day and scan the QR at the door to mark your attendance.
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3">
       {r.contactPhone && (
         <a href={`tel:${r.contactPhone.replace(/\s/g, '')}`} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron-100 px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron/30 active:scale-[0.98]">
           <Phone size={17} aria-hidden="true" /> Call {r.contactPhone}
@@ -105,6 +124,7 @@ const Detail = ({ r, tone }) => {
           Get directions <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       )}
+      <ShareLink name={r.name} />
       </div>
     </div>
   );
