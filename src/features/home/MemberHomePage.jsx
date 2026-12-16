@@ -53,7 +53,7 @@ const MemberHomePage = ({ setActiveTab }) => {
         stageStep={d.stageIdx + 1}
         stageTotal={STAGES.length}
       />
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
         <NextProgramCard event={d.next} going={d.going} loading={d.eventsLoading} onAll={go('events')} onRsvp={go('events')} />
         <WeeklyCard onAll={go('schedule')} />
         <GuideCard name={d.user?.guideName} phone={d.user?.guidePhone} />

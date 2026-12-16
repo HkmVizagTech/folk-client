@@ -77,12 +77,12 @@ const PillarsSection = ({ onLoginClick }) => {
             </div>
           </div>
 
-          <div className="relative grid gap-5 lg:col-span-7 lg:block lg:h-[620px]">
+          <div className="relative grid gap-5 lg:col-span-7 lg:w-full lg:max-w-[640px] lg:justify-self-end lg:[&>*]:col-start-1 lg:[&>*]:row-start-1">
             {PILLARS.map(({ title, body, Icon }, i) => (
               <article
                 key={title}
                 data-pillar
-                className="relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-white p-3 shadow-premium-xl sm:p-4 lg:absolute lg:inset-0"
+                className="relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-white p-3 shadow-premium-xl sm:p-4"
               >
                 {/* The whole picture, never cropped: 3:2 is the shape the photos are made in. */}
                 <div className="relative aspect-[3/2] w-full shrink-0">
