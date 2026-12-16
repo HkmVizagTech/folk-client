@@ -29,6 +29,8 @@ export const useBookingActions = ({
     tripSlug: trip.slug || slug || '',
     tripTitle: trip.title || '',
     userId: user.uid,
+    // Lets the member's devotee (guide) see this registration and its dues, and nobody else's guide.
+    guideId: user.guideId || null,
     userName: (form.name || '').trim() || user.fullName || user.name || auth.currentUser?.displayName || 'FOLK member',
     userPhone: (form.phone || '').trim(),
     userEmail: (form.email || '').trim(),

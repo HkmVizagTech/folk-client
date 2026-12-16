@@ -3,16 +3,16 @@ import { GALLERY_MAX } from '../lib/constants'
 /* The file never reaches our API: uploadImage() compresses it, gets a
  * presigned URL and PUTs the bytes to R2. Only the returned URL enters the form. */
 export const useTripMedia = ({ form, setForm, setField, up }) => {
-  const uploadCover = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  // `file` is the already-cut picture (a Blob) from the crop dialog.
+  const uploadCover = async (file) => {
+    if (!file) return false
     const previous = form.coverImage
     const url = await up.runUpload('cover', file, { folder: 'covers', maxWidth: 1600, quality: 0.82 })
-    if (!url) return
+    if (!url) return false
     setField('coverImage', url)
     // The old image is only released once its replacement is safely stored.
     if (previous && previous !== url) up.discardImage(previous)
+    return true
   }
 
   const removeCover = () => {

@@ -21,7 +21,7 @@ const CardPhoto = ({ name, src }) => {
       loading="lazy"
       decoding="async"
       onError={() => setOk(false)}
-      className="mb-5 aspect-[5/4] w-full rounded-3xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+      className="mb-5 aspect-[4/3] w-full rounded-3xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
     />
   );
 };

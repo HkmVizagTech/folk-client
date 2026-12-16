@@ -338,3 +338,12 @@
   .hero-dust { animation: hero-dust 7s ease-in infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-spin, .hero-marquee, .hero-dust { animation: none; } }
+
+/* Headline reveal masks clip to the line box. With tight line-heights that shaved the tails off g, p, y and j, so the
+   mask is made taller (padding) without moving the text (negative margin). */
+.split-mask {
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+}

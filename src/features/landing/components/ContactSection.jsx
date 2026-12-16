@@ -49,10 +49,10 @@ const StepsPanel = ({ onLoginClick }) => (
   </div>
 );
 
-const ContactSection = ({ onLoginClick }) => (
+const ContactSection = ({ onLoginClick, stepsOnly = false }) => (
   <LandingSection id="contact">
     <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
-      <div className="min-w-0 lg:col-span-6">
+      {!stepsOnly && <div className="min-w-0 lg:col-span-6">
         <SectionHeading
           eyebrow="Contact"
           title="Come by, or just"
@@ -62,8 +62,8 @@ const ContactSection = ({ onLoginClick }) => (
         <ul className="mt-10 space-y-4">
           {CONTACT_CARDS.map((c) => <ContactCard key={c.title} {...c} />)}
         </ul>
-      </div>
-      <div className="min-w-0 lg:col-span-6"><StepsPanel onLoginClick={onLoginClick} /></div>
+      </div>}
+      <div className={stepsOnly ? 'min-w-0 lg:col-span-8 lg:col-start-3' : 'min-w-0 lg:col-span-6'}><StepsPanel onLoginClick={onLoginClick} /></div>
     </div>
   </LandingSection>
 );

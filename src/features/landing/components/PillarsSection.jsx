@@ -77,32 +77,35 @@ const PillarsSection = ({ onLoginClick }) => {
             </div>
           </div>
 
-          <div className="relative grid gap-5 lg:col-span-7 lg:block lg:h-[540px]">
+          <div className="relative grid gap-5 lg:col-span-7 lg:block lg:h-[620px]">
             {PILLARS.map(({ title, body, Icon }, i) => (
               <article
                 key={title}
                 data-pillar
-                className="relative overflow-hidden rounded-[2rem] border border-line bg-white p-4 shadow-premium-xl sm:p-5 lg:absolute lg:inset-0 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6"
+                className="relative flex flex-col overflow-hidden rounded-[2rem] border border-line bg-white p-3 shadow-premium-xl sm:p-4 lg:absolute lg:inset-0"
               >
-                <div className="relative z-10 flex min-w-0 flex-col justify-between gap-6 px-2 pb-2 pt-3 sm:px-4 lg:py-5 lg:pl-6">
+                {/* The whole picture, never cropped: 3:2 is the shape the photos are made in. */}
+                <div className="relative aspect-[3/2] w-full shrink-0">
+                  <Photo name={PILLAR_PHOTOS[i]} alt="" className="absolute inset-0 h-full w-full rounded-3xl" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-premium-sm">Pillar 0{i + 1}</span>
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 px-2 pb-2 pt-4 sm:px-3 lg:pt-5">
                   <div>
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-navy">
-                      <Icon size={26} aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-5 font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.15] tracking-tight text-ink">{title}</h3>
-                    <p className="mt-3 text-[15px] leading-[1.7] text-ink-muted">{body}</p>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage text-navy">
+                        <Icon size={22} aria-hidden="true" />
+                      </span>
+                      <h3 className="font-display text-[clamp(1.3rem,2.2vw,1.75rem)] font-semibold leading-[1.15] tracking-tight text-ink">{title}</h3>
+                    </div>
+                    <p className="mt-3 text-[15px] leading-[1.65] text-ink-muted lg:line-clamp-3">{body}</p>
                   </div>
                   <button
                     type="button"
                     onClick={onLoginClick}
-                    className="inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-navy px-6 text-[14px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]"
+                    className="inline-flex min-h-[48px] w-fit items-center gap-2 whitespace-nowrap rounded-full bg-navy px-6 text-[14px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]"
                   >
                     Get started <ArrowUpRight size={17} aria-hidden="true" />
                   </button>
-                </div>
-                <div className="relative aspect-[16/10] w-full lg:aspect-auto lg:h-full">
-                  <Photo name={PILLAR_PHOTOS[i]} alt="" className="absolute inset-0 h-full w-full rounded-3xl" />
-                  <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-premium-sm">Pillar 0{i + 1}</span>
                 </div>
               </article>
             ))}

@@ -20,6 +20,7 @@ import TripsView from './components/trips/TripsView'
 import RegistrationsView from './components/registrations/RegistrationsView'
 import TripEditor from './components/editor/TripEditor'
 import DeleteTripDialog from './components/dialogs/DeleteTripDialog'
+import TripDuesModal from './components/dialogs/TripDuesModal'
 import { RecordCashDialog, UndoCashDialog } from './components/dialogs/CashDialogs'
 
 const PageSkeleton = () => (
@@ -39,6 +40,7 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
   const isAdmin = user?.role === 'admin'
 
   const [view, setView] = useState('trips')
+  const [duesTrip, setDuesTrip] = useState(null)
   const { trips: rawTrips, registrations: rawRegistrations, tripsLoading, regsLoading, resolve } = useTripsData()
   const tripActions = useTripActions(rawTrips)
   const regActions = useRegistrationActions(rawRegistrations)
@@ -100,6 +102,7 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
           onStatus={tripActions.setStatus}
           onToggleRegistration={tripActions.toggleRegistration}
           onSeeRegistrations={seeRegistrations}
+          onDues={setDuesTrip}
         />
       ) : (
         <RegistrationsView
@@ -118,6 +121,7 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
       <DeleteTripDialog del={del} regCount={statsByTrip.get(del.target?.id)?.count || 0} />
       <RecordCashDialog cash={cash} />
       <UndoCashDialog cash={cash} />
+      <TripDuesModal trip={duesTrip} onClose={() => setDuesTrip(null)} />
     </Page>
   )
 }
