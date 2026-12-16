@@ -9,7 +9,7 @@ import { normaliseLocations, surfaceFor } from '../../lib/locations'
 
 const Fact = ({ icon: Icon, children }) => (
   <li className="flex items-center gap-3 text-[15px] text-ink-soft">
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand text-navy"><Icon size={16} aria-hidden="true" /></span>
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-saffron-100 text-saffron-dark"><Icon size={16} aria-hidden="true" /></span>
     <span className="user-text min-w-0">{children}</span>
   </li>
 )
@@ -31,14 +31,14 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
   }
 
   return (
-    <article data-reveal className="group grid overflow-hidden rounded-[2rem] border border-line bg-white transition-shadow duration-300 hover:shadow-premium-xl lg:grid-cols-[55%_45%]">
+    <article data-reveal className="group grid overflow-hidden rounded-[2rem] border border-line bg-white transition-shadow duration-300 hover:shadow-premium-xl lg:grid-cols-[55%_45%] lg:items-center">
       <a href={href} onClick={open} tabIndex={-1} aria-hidden="true" className={cn('block', flip && 'lg:order-2')}>
         <Photo
           src={trip.coverImage}
           alt=""
           tone={surfaceFor(trip.slug || trip.id)}
           icon={<Compass size={46} strokeWidth={1.4} />}
-          className="aspect-[3/2] w-full lg:h-full"
+          className="aspect-[3/2] w-full"
           imgClassName="group-hover:scale-[1.03]"
         />
       </a>
