@@ -5,7 +5,7 @@ import { auth, db } from '../../lib/firebase';
 import { useAuth } from '../../hooks/useAuth';
 import { callApi } from '../../lib/api';
 import { audiencesFor, canManageEvent } from '../../content/audiences';
-import { Modal, Field, Input, Select, Textarea, Button } from '../ui';
+import { Modal, Field, Input, Select, Textarea, Button, CropPicker } from '../ui';
 import { cn } from '../../lib/utils';
 
 const CATEGORIES = ['Weekly Program', 'Retreats', 'Kirtans', 'Festivals', 'Yatras', 'Seminars', 'Other'];
@@ -102,14 +102,14 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const onImage = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { setError('Please choose an image file.'); return; }
+  // Receives the picture already cut to 16:9 by the crop dialog.
+  const onImage = async (file) => {
     try {
       set('img', await readImage(file));
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   };
 
@@ -284,16 +284,13 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         <div>
           <p className="mb-1.5 text-[14px] font-semibold text-ink">Photo</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button asChild variant="secondary" size="sm" className="cursor-pointer">
-              <label>
-                <ImagePlus size={17} aria-hidden="true" /> Choose photo
-                <input type="file" accept="image/*" className="sr-only" onChange={onImage} />
-              </label>
-            </Button>
-            {form.img && <img src={form.img} alt="Selected" className="h-14 w-24 rounded-lg object-cover" />}
+            <CropPicker aspect={16 / 9} label="The event photo" outWidth={1280} onCropped={onImage}>
+              {({ open }) => <Button type="button" variant="secondary" size="sm" onClick={open}><ImagePlus size={17} aria-hidden="true" /> {form.img ? 'Change photo' : 'Choose photo'}</Button>}
+            </CropPicker>
+            {form.img && <img src={form.img} alt="Selected" className="aspect-video h-14 rounded-lg object-cover" />}
             {form.img && <Button type="button" variant="ghost" size="sm" onClick={() => set('img', '')}>Remove</Button>}
           </div>
-          <p className="mt-1 text-[13px] text-ink-muted">Optional. A real photo from a past program works best.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Optional. Wide 16:9. A real photo from a past program works best.</p>
         </div>
       </form>
     </Modal>

@@ -1,6 +1,6 @@
 import React from 'react'
 import {
-  AlertTriangle, Banknote, Bus, Calendar, Copy, CreditCard, Edit3, ExternalLink, IndianRupee, MapPin, Trash2, Users,
+  AlertTriangle, Banknote, Wallet, Bus, Calendar, Copy, CreditCard, Edit3, ExternalLink, IndianRupee, MapPin, Trash2, Users,
 } from 'lucide-react'
 import Card from '../../../../components/ui/Card'
 import Button from '../../../../components/ui/Button'
@@ -28,7 +28,7 @@ const PaymentRails = ({ trip }) => (
   </>
 )
 
-const TripCard = ({ trip, stats, busy, isAdmin, onEdit, onDuplicate, onView, onDelete, onStatus, onToggleRegistration, onSeeRegistrations }) => {
+const TripCard = ({ trip, stats, busy, isAdmin, onEdit, onDuplicate, onView, onDelete, onStatus, onToggleRegistration, onSeeRegistrations, onDues }) => {
   const placeCount = Array.isArray(trip.locations) ? trip.locations.length : 0
   const label = trip.title || 'trip'
 
@@ -92,6 +92,7 @@ const TripCard = ({ trip, stats, busy, isAdmin, onEdit, onDuplicate, onView, onD
             ) : (
               <Button variant="secondary" size="sm" className="min-h-[44px] rounded-xl" onClick={() => onSeeRegistrations(trip)} aria-label={`See registrations for ${label}`}><Users size={14} /> Regs</Button>
             )}
+            <Button variant="soft" size="sm" className="col-span-2 min-h-[44px] whitespace-nowrap rounded-xl sm:col-span-4 xl:col-span-2" onClick={() => onDues(trip)} aria-label={`Payments and dues for ${label}`}><Wallet size={14} /> Payments &amp; dues</Button>
           </div>
         </div>
       </div>

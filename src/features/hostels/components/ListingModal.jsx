@@ -1,21 +1,22 @@
 import React from 'react'
 import { ImagePlus, X } from 'lucide-react'
-import { Button, Field, Input, Modal, Textarea } from '../../../components/ui'
+import { Button, CropPicker, Field, Input, Modal, Textarea } from '../../../components/ui'
 import { readListingImage, MAX_LISTING_IMAGES } from '../lib/hostels'
 
 const ListingModal = ({ dialog, submitting, residencies = [] }) => {
   const { open, editing, form, setForm, close, submit } = dialog
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const images = form.images || []
-  const onImages = async (e) => {
-    const files = [...(e.target.files || [])].slice(0, MAX_LISTING_IMAGES - images.length)
-    e.target.value = ''
-    if (!files.length) return
+  // Each picture arrives already cut to 16:10 by the crop dialog.
+  const onImages = async (blob) => {
+    if (images.length >= MAX_LISTING_IMAGES) return false
     try {
-      const added = await Promise.all(files.map(readListingImage))
-      setForm((f) => ({ ...f, images: [...(f.images || []), ...added].slice(0, MAX_LISTING_IMAGES) }))
+      const added = await readListingImage(blob)
+      setForm((f) => ({ ...f, images: [...(f.images || []), added].slice(0, MAX_LISTING_IMAGES) }))
+      return true
     } catch (err) {
       alert(err.message)
+      return false
     }
   }
   const removeImage = (i) => setForm((f) => ({ ...f, images: f.images.filter((_, j) => j !== i) }))
@@ -45,18 +46,18 @@ const ListingModal = ({ dialog, submitting, residencies = [] }) => {
           <Field label="Amenities" hint="Comma-separated"><Input value={form.amenities} onChange={set('amenities')} placeholder="WiFi, AC, Attached bath" /></Field>
         </div>
         <div>
-          <p className="mb-1.5 text-[14px] font-semibold text-ink">Photos <span className="font-normal text-ink-muted">(up to {MAX_LISTING_IMAGES})</span></p>
+          <p className="mb-1.5 text-[14px] font-semibold text-ink">Photos <span className="font-normal text-ink-muted">(up to {MAX_LISTING_IMAGES}, landscape 16:10)</span></p>
           <div className="flex flex-wrap items-center gap-3">
             {images.map((src, i) => (
               <div key={i} className="relative">
-                <img src={src} alt={`Photo ${i + 1}`} className="h-16 w-24 rounded-xl object-cover" />
+                <img src={src} alt={`Photo ${i + 1}`} className="aspect-[16/10] h-16 rounded-xl object-cover" />
                 <button type="button" onClick={() => removeImage(i)} aria-label={`Remove photo ${i + 1}`} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white"><X size={13} /></button>
               </div>
             ))}
             {images.length < MAX_LISTING_IMAGES && (
-              <Button asChild variant="secondary" size="sm" className="cursor-pointer">
-                <label><ImagePlus size={17} aria-hidden="true" /> {images.length ? 'Add more' : 'Choose images'}<input type="file" accept="image/*" multiple className="sr-only" onChange={onImages} /></label>
-              </Button>
+              <CropPicker aspect={16 / 10} label="The hostel photo" multiple onCropped={onImages}>
+                {({ open }) => <Button type="button" variant="secondary" size="sm" onClick={open}><ImagePlus size={17} aria-hidden="true" /> {images.length ? 'Add more' : 'Choose images'}</Button>}
+              </CropPicker>
             )}
           </div>
         </div>
