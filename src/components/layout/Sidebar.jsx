@@ -13,15 +13,14 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col bg-white text-ink z-40 border-r border-line">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-saffron/[0.10] to-transparent" aria-hidden="true" />
-
+      
       <button
         type="button"
         onClick={() => setActiveTab('dashboard')}
         className="relative h-[72px] px-5 flex items-center gap-3 shrink-0 text-left"
         aria-label="FOLK Vizag home"
       >
-        <img src="/folk_logo_blue.png" alt="" className="h-10 w-auto" />
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-saffron-50"><img src="/folk_logo_blue.png" alt="" className="h-8 w-auto" /></span>
         <span className="leading-tight">
           <span className="block font-display text-[16px] font-semibold">FOLK Vizag</span>
           <span className="block text-[12px] text-ink-muted">Youth Empowerment Club</span>
@@ -45,8 +44,8 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
                       className={cn(
                         'group relative w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] transition-all duration-200',
                         active
-                          ? 'bg-gradient-to-r from-saffron/15 via-saffron/5 to-transparent text-saffron-dark font-semibold'
-                          : 'text-ink-muted hover:bg-paper hover:text-ink hover:translate-x-0.5',
+                          ? 'bg-saffron-50 text-saffron-dark font-semibold'
+                          : 'text-ink-muted hover:bg-paper hover:text-ink',
                       )}
                     >
                       {active && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-marigold shadow-[0_0_12px_2px] shadow-marigold/50" aria-hidden="true" />}

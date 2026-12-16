@@ -12,11 +12,11 @@
  * When it is missing the member simply gets the defaults.
  */
 export const TIERS = {
-  dashboard: 'core', schedule: 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
+  dashboard: 'core', schedule: 'core', 'my-residency': 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
   sadhana: 'default', events: 'default', seva: 'default',
   courses: 'grantable', trips: 'grantable', hostels: 'grantable', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
-  access: 'admin',
+  access: 'admin', residencies: 'admin', website: 'admin',
 };
 
 // Tabs that guard themselves (bootstrap / denial screens) or are pseudo-tabs of another module.
@@ -25,6 +25,14 @@ const SELF_GUARDED = ['admin', 'admin-setup'];
 
 /** Screens that explain access themselves (first-admin bootstrap, denial notice): no generic lock screen. */
 export const isSelfGuarded = (tab) => SELF_GUARDED.includes(tab);
+
+// FOLK guides, and members an admin lets run a residency, look after other people's progress. Their menu and screens are
+// about the people and the residency, not their own practice, so the personal sections are closed to them (admins keep all).
+export const PERSONAL = ['sadhana', 'seva', 'courses', 'trips', 'hostels', 'accommodation', 'donate'];
+export const isStaffRole = (user) => user?.role === 'folks_head' || user?.role === 'admin';
+export const isGuide = (user) => user?.role === 'folks_head' || user?.residencyManage === true;
+/** A residency preacher who is not staff: member home (japa, streak) is not for them, My residency is their home. */
+export const isResidencyOnlyGuide = (user) => !isStaffRole(user) && user?.residencyManage === true;
 
 export const MEMBER_ROLES = ['devotee', 'volunteer'];
 
@@ -42,6 +50,7 @@ export const canAccess = (user, tab) => {
   if (tab === 'admin-setup') return true;
   const id = ALIAS[tab] || tab;
   const tier = TIERS[id];
+  if (user.role !== 'admin' && isGuide(user) && PERSONAL.includes(id)) return false;
   if (!tier || tier === 'core') return true;
   if (user.role === 'admin') return true;
   if (user.role === 'folks_head') return tier !== 'admin';

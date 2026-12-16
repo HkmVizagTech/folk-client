@@ -13,7 +13,7 @@ export const buttonVariants = cva(
         dark: 'bg-navy text-white shadow-sm hover:bg-navy-800',
         secondary: 'bg-white text-ink border border-line hover:bg-paper hover:border-marigold/60',
         outline: 'border-2 border-navy text-navy hover:bg-navy hover:text-white',
-        soft: 'bg-saffron-50 text-saffron-dark hover:bg-saffron-100',
+        soft: 'bg-saffron-50 text-saffron-dark ring-1 ring-saffron/15 hover:bg-saffron-100',
         ghost: 'text-ink-muted hover:text-ink hover:bg-paper',
         danger: 'bg-red-600 text-white hover:bg-red-700',
         link: 'text-saffron-dark underline-offset-4 hover:underline rounded-md px-0 min-h-0',

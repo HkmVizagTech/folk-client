@@ -32,10 +32,10 @@ export const scale = (primary) => ({
 export const THEMES = {
   royal: {
     label: 'Saffron & indigo',
-    primary: '#27368F',
-    saffron: { light: '#F6A55B', DEFAULT: '#E8731A', dark: '#A4500D', 50: '#FEF1E1', 100: '#FCDDB8' },
-    marigold: { light: '#F9CF72', DEFAULT: '#F5B83D', dark: '#9A6C0A' },
-    sand: '#FDF1E0', blush: '#FBEBE4', sage: '#E8F0E6', paper: '#FFF9F0', paperDark: '#F6EBDB', line: '#EFE3D2',
+    primary: '#0F766E',
+    saffron: { light: '#F6A55B', DEFAULT: '#E8731A', dark: '#B4540B', 50: '#FFF0E1', 100: '#FFDDBB' },
+    marigold: { light: '#FFE08A', DEFAULT: '#F5B83D', dark: '#8A6100' },
+    sand: '#F4F4F5', blush: '#FDEBEF', sage: '#E4F4EA', paper: '#FAFAFA', paperDark: '#F0F0F3', line: '#E4E4E7',
   },
 }
 

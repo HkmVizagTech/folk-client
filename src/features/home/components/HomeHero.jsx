@@ -32,7 +32,7 @@ const JapaRing = ({ rounds, target, done, loading, size }) => {
       size={size}
       stroke={big ? 12 : 9}
       trackClass="text-ink/10"
-      barClass={done ? 'text-navy' : 'text-saffron'}
+      barClass={done ? 'text-leaf' : 'text-saffron'}
       label={`${rounds} of ${target} rounds today`}
     >
       <span className={`font-display font-bold leading-none ${big ? 'text-[40px]' : 'text-[28px]'}`}>{shown}</span>
@@ -53,7 +53,7 @@ const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, stre
   }, { scope: ref })
 
   return (
-    <section ref={ref} className="panel-soft relative overflow-hidden rounded-3xl border border-line text-ink shadow-card">
+    <section ref={ref} className="relative overflow-hidden rounded-3xl bg-saffron-100 text-ink">
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-5 p-4 sm:p-8 lg:gap-x-12 lg:p-10">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <p data-hero-in className="text-[12px] font-semibold uppercase tracking-[0.14em] text-saffron-dark sm:text-[13px]">{greeting}</p>
@@ -61,11 +61,11 @@ const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, stre
             Hare Krishna, <span className="user-text">{name}</span>
           </h1>
           <div data-hero-in className="mt-3 flex flex-wrap items-center gap-2">
-            <Badge dot className="h-8 border border-saffron/25 bg-saffron-50 px-3 text-saffron-dark">{stageName} member</Badge>
+            <Badge dot className="h-8 border border-saffron/25 bg-white px-3 text-saffron-dark">{stageName} member</Badge>
             {!done && streak > 0 && (
-              <Badge className="h-8 bg-coral-50 px-3 text-coral-dark"><Flame size={14} aria-hidden="true" /> {streak} day streak</Badge>
+              <Badge className="h-8 bg-white px-3 text-coral-dark"><Flame size={14} aria-hidden="true" /> {streak} day streak</Badge>
             )}
-            {done && <Badge className="h-8 bg-leaf-50 px-3 text-leaf-dark"><Check size={14} aria-hidden="true" /> Target reached</Badge>}
+            {done && <Badge className="h-8 bg-white px-3 text-leaf-dark"><Check size={14} aria-hidden="true" /> Target reached</Badge>}
           </div>
         </div>
 
@@ -80,7 +80,7 @@ const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, stre
         </button>
 
         <div data-hero-in className="col-span-2 flex gap-3 lg:col-span-1 lg:col-start-1">
-          <Button size="lg" onClick={onLog} className="min-w-0 flex-1 shadow-premium-xl sm:flex-none">{hasLog ? 'Update today’s rounds' : 'Log today’s rounds'}</Button>
+          <Button size="lg" onClick={onLog} className="min-w-0 flex-1 !shadow-none sm:flex-none">{hasLog ? 'Update today’s rounds' : 'Log today’s rounds'}</Button>
           <Button size="lg" variant="secondary" onClick={onQR} aria-label="My check-in QR" className={`${GHOST_LIGHT} shrink-0 px-4 sm:px-7`}>
             <QrCode size={20} aria-hidden="true" /> <span className="hidden sm:inline">My check-in QR</span>
           </Button>
@@ -93,7 +93,7 @@ const HomeHero = ({ greeting, name, stageName, verse, rounds, target, done, stre
           </figcaption>
         </figure>
       </div>
-      <Lotus className="absolute bottom-4 right-6 hidden text-saffron/30 sm:block" />
+      <Lotus className="absolute bottom-4 right-6 hidden text-saffron/40 sm:block" />
     </section>
   )
 }

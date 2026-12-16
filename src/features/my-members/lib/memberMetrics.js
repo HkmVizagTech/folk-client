@@ -55,7 +55,9 @@ export const attendedMap = (attendance, programs) => {
 }
 
 /** Derives the care signals for one member. `weight >= 2` reasons put them on the attention list. */
-export const buildRow = (m, { today, lastSeen, attendedBy, programCount }) => {
+export const buildRow = (m, { today, lastSeen, attendedBy, programCount, classActivity = {} }) => {
+  const cls = classActivity[m.id]
+  const classGap = cls && cls.lastDate ? daysBetween(cls.lastDate, today) : null
   const chantGap = m.lastSadhanaDate ? daysBetween(m.lastSadhanaDate, today) : null
   const seen = lastSeen.get(m.id) || null
   const seenGap = seen ? daysBetween(seen, today) : null
@@ -66,13 +68,15 @@ export const buildRow = (m, { today, lastSeen, attendedBy, programCount }) => {
   else if (chantGap >= 7) reasons.push({ text: `No chanting logged for ${chantGap} days`, weight: 2 })
   if (seenGap === null) reasons.push({ text: 'Not checked in at a program yet', weight: 1 })
   else if (seenGap >= 21) reasons.push({ text: `Not at a program for ${seenGap} days`, weight: 2 })
+  if (classGap === null) reasons.push({ text: 'Has not been to a FOLK class yet', weight: 1 })
+  else if (classGap >= 21) reasons.push({ text: `Not at a FOLK class for ${classGap} days`, weight: 2 })
   // A guide who just spoke to them and scheduled the next follow-up has it in
   // hand: keep them off the attention list until that date.
   const lastFollowUp = toDate(m.lastFollowUpAt)
   const snoozed = !followDue && m.nextFollowUpDate && m.nextFollowUpDate > today
     && lastFollowUp && Date.now() - lastFollowUp.getTime() < 14 * 86400000
   return {
-    ...m, chantGap, seen, seenGap, reasons, snoozed: !!snoozed,
+    ...m, chantGap, seen, seenGap, classGap, classes8: cls ? cls.last8Weeks : 0, reasons, snoozed: !!snoozed,
     score: snoozed ? 0 : reasons.reduce((s, r) => s + r.weight, 0),
     attended: (attendedBy.get(m.id) || new Set()).size,
     programs: programCount,

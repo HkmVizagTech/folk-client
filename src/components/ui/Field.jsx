@@ -2,9 +2,9 @@ import React from 'react'
 import { cn } from '../../lib/utils'
 
 export const inputClass =
-  'w-full h-11 px-3.5 rounded-xl border border-line bg-white text-[16px] text-ink placeholder:text-ink-muted/60 outline-none transition-shadow focus:border-navy focus:ring-4 focus:ring-navy/10 disabled:bg-paper disabled:text-ink-muted'
+  'w-full h-12 px-4 rounded-2xl border-2 border-transparent bg-ink/[0.05] text-[16px] text-ink placeholder:text-ink-muted/60 outline-none transition-shadow focus:border-navy focus:bg-white disabled:opacity-60'
 export const textareaClass =
-  'w-full min-h-[104px] px-3.5 py-2.5 rounded-xl border border-line bg-white text-[16px] text-ink placeholder:text-ink-muted/60 outline-none transition-shadow focus:border-navy focus:ring-4 focus:ring-navy/10'
+  'w-full min-h-[104px] px-4 py-3 rounded-2xl border-2 border-transparent bg-ink/[0.05] text-[16px] text-ink placeholder:text-ink-muted/60 outline-none transition-shadow focus:border-navy focus:bg-white'
 
 export const Input = React.forwardRef(({ className, ...p }, ref) => <input ref={ref} className={cn(inputClass, className)} {...p} />)
 Input.displayName = 'Input'

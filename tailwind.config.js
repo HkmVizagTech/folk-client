@@ -71,9 +71,9 @@ export default {
       },
       colors: {
         ink: {
-          DEFAULT: '#2B1F17', // warm brown-black text
-          soft: '#3D2E24',
-          muted: '#6E5E52',
+          DEFAULT: '#18181B', // zinc-900
+          soft: '#3F3F46',
+          muted: '#71717A',
         },
         navy,
         saffron,
@@ -102,7 +102,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'Poppins', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Poppins', 'system-ui', 'system-ui', 'sans-serif'],
         display: ['var(--font-sans)', 'Poppins', 'system-ui', 'sans-serif'],
         // Legacy families resolve to the new faces.
         inter: ['var(--font-sans)', 'system-ui', 'sans-serif'],

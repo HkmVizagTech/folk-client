@@ -11,6 +11,7 @@
  */
 import { auth } from './firebase';
 import { CONFIG } from '../config';
+import { devToken } from './devToken';
 
 // ------------------------------------------------------------------ transport
 export class FirestoreError extends Error {
@@ -45,7 +46,7 @@ const waitForAuth = () => {
 const call = async (fn, data) => {
   await waitForAuth();
   const user = auth.currentUser;
-  const token = user ? await user.getIdToken() : null;
+  const token = devToken() || (user ? await user.getIdToken() : null);
   let res;
   try {
     res = await fetch(`${CONFIG.BACKEND_URL}/${fn}`, {

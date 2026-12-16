@@ -30,11 +30,14 @@ const Gallery = lazyPage(() => import('./features/gallery'))
 const Contact = lazyPage(() => import('./features/contact'))
 const Donate = lazyPage(() => import('./features/donate'))
 const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
+const Residencies = lazyPage(() => import('./features/residencies'))
+const SiteContent = lazyPage(() => import('./features/site-content'))
+const MyResidency = lazyPage(() => import('./features/my-residency'))
 import { PUBLIC_PAGES, PublicLayout } from './features/site'
 import { useAuth } from './hooks/useAuth'
 import UserRoleGuard from './components/auth/UserRoleGuard'
 import ModuleLocked from './components/auth/ModuleLocked'
-import { canAccess, isSelfGuarded } from './lib/access/modules'
+import { canAccess, isSelfGuarded, isResidencyOnlyGuide } from './lib/access/modules'
 import ScanningOverlay from './components/qr/ScanningOverlay'
 
 // Map every app "tab" to a real URL path. This is what makes links like
@@ -66,6 +69,9 @@ const TAB_TO_PATH = {
   donate: '/donate',
   programs: '/programs',
   residency: '/residency',
+  residencies: '/residencies',
+  website: '/website',
+  'my-residency': '/my-residency',
 };
 
 // Longer paths first so /admin-setup isn't matched by /admin.
@@ -157,7 +163,7 @@ function App() {
     const fromUrl = pathToTab(pathname);
     const isStaff = user.role === 'folks_head' || user.role === 'admin';
     if (fromUrl === 'dashboard') {
-      setActiveTab(isStaff ? 'admin' : 'dashboard')
+      setActiveTab(isStaff ? 'admin' : isResidencyOnlyGuide(user) && user.residencyId ? 'my-residency' : 'dashboard')
     }
   }, [user, setActiveTab, pathname]);
 
@@ -262,6 +268,12 @@ function App() {
         return <SevaDashboard />
       case 'schedule':
         return <WeeklySchedule />
+      case 'website':
+        return <UserRoleGuard allowedRoles={['admin']}><SiteContent setActiveTab={setActiveTab} /></UserRoleGuard>
+      case 'residencies':
+        return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
+      case 'my-residency':
+        return user?.residencyId ? <MyResidency residencyId={user.residencyId} /> : <ModuleLocked tab="my-residency" setActiveTab={setActiveTab} />
       case 'profile':
         return <Profile />
       case 'about':

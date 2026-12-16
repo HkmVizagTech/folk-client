@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertTriangle, CalendarCheck, Flame, History, MessageCircle, NotebookPen, Phone, UserCheck } from 'lucide-react'
+import { AlertTriangle, CalendarCheck, Flame, Landmark, History, MessageCircle, NotebookPen, Phone, UserCheck } from 'lucide-react'
 import { Avatar, Badge, Button, Card } from '../../../components/ui'
 import { stageLabel } from '../../../content/journey'
 import { formatPhone, telUrl, whatsappUrl } from '../../../lib/phone'
@@ -15,6 +15,7 @@ const Signal = ({ icon: Icon, tone = 'bg-paper text-ink-soft', iconClass, classN
 
 const chantText = (m) => `${m.chantGap === null ? 'Never chanted' : m.chantGap === 0 ? 'Chanted today' : `Chanted ${m.chantGap}d ago`}${m.streak ? ` · ${m.streak}d streak` : ''}`
 const seenText = (m) => (m.seenGap === null ? 'Never checked in' : m.seenGap === 0 ? 'At a program today' : `Program ${m.seenGap}d ago`)
+const classText = (m) => (m.classGap === null ? 'No FOLK class yet' : `FOLK class ${m.classGap === 0 ? 'today' : `${m.classGap}d ago`} · ${m.classes8} in 8 weeks`)
 const attendanceTone = (m) => (m.attended === 0 ? 'bg-red-50 text-red-700' : m.attended >= Math.ceil(m.programs / 2) ? 'bg-emerald-50 text-emerald-800' : undefined)
 
 const ContactButtons = ({ member }) => member.phone && (
@@ -48,6 +49,7 @@ const MemberCard = ({ member: m, showReasons, onLog, onHistory }) => {
         <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
           <Signal icon={Flame} iconClass="text-saffron">{chantText(m)}</Signal>
           <Signal icon={CalendarCheck} iconClass="text-navy-500">{seenText(m)}</Signal>
+          <Signal icon={Landmark} iconClass="text-saffron-dark" tone={m.classGap === null || m.classGap >= 21 ? 'bg-red-50 text-red-700' : undefined} className="min-[480px]:col-span-2">{classText(m)}</Signal>
           {m.programs > 0 && (
             <Signal icon={UserCheck} tone={attendanceTone(m)} className="min-[480px]:col-span-2">Came to {m.attended} of the last {m.programs} programs</Signal>
           )}

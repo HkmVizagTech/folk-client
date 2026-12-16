@@ -12,7 +12,7 @@ const Voice = ({ quote, role, detail }) => (
       <Quote size={34} className="text-saffron/30" aria-hidden="true" />
       <blockquote className="mt-4 flex-1 text-[16.5px] leading-[1.75] text-ink-soft">{quote}</blockquote>
       <figcaption className="mt-7 flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[13px] font-bold text-navy">{initials(role)}</span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-bold text-navy">{initials(role)}</span>
         <span className="min-w-0 leading-tight">
           <span className="block text-[15px] font-bold text-ink">{role}</span>
           <span className="block text-[13px] text-ink-muted">{detail}</span>
@@ -26,10 +26,10 @@ const VoicesSection = () => (
   <LandingSection id="testimonials" tone="sage">
     <SectionHeading
       align="center"
-      eyebrow="Community voices"
-      title="Why members"
-      accent="keep coming back."
-      body="Reflections from people in the club. We are collecting more as the circle grows."
+      eyebrow="The FOLK way"
+      title="Three simple things"
+      accent="we do together."
+      body="Everything at FOLK comes back to hearing, chanting and serving, in the company of friends."
     />
     <div className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-3">
       {VOICES.map((v) => <Voice key={v.role} {...v} />)}

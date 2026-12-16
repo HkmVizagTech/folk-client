@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const QRView = ({ value, name = 'FOLK member', size = 200 }) => {
+const QRView = ({ value, name = 'FOLK member', size = 200, caption = 'FOLK Vizag ID', label = 'Permanent Pass' }) => {
   const qrRef = useRef();
   const [error, setError] = useState('');
 
@@ -52,7 +52,7 @@ const QRView = ({ value, name = 'FOLK member', size = 200 }) => {
 
         ctx.fillStyle = '#6b7280';
         ctx.font = '12px Inter, system-ui, sans-serif';
-        ctx.fillText('FOLK Vizag ID', canvas.width / 2, size + 80);
+        ctx.fillText(caption, canvas.width / 2, size + 80);
 
         // The QR embeds the temple logo by URL. In some browsers that external
         // reference taints the canvas and toDataURL throws a SecurityError -
@@ -88,9 +88,8 @@ const QRView = ({ value, name = 'FOLK member', size = 200 }) => {
     <div className="flex flex-col items-center gap-6">
       <div 
         ref={qrRef}
-        className="p-6 bg-white rounded-xl shadow-premium border border-saffron/10 relative group"
+        className="p-6 bg-white rounded-xl shadow-premium border border-saffron/10 transition-shadow hover:border-saffron/40 hover:shadow-lg"
       >
-        <div className="absolute inset-0 bg-saffron rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         <QRCodeSVG 
           value={value} 
           size={size}
@@ -109,7 +108,7 @@ const QRView = ({ value, name = 'FOLK member', size = 200 }) => {
 
       <div className="text-center">
         <h3 className="font-cinzel font-bold text-xl text-ink uppercase tracking-tight">{safeName}</h3>
-        <p className="text-ink-muted text-xs font-bold uppercase tracking-label mt-1">Permanent Pass</p>
+        <p className="text-ink-muted text-xs font-bold uppercase tracking-label mt-1">{label}</p>
       </div>
 
       <motion.button
