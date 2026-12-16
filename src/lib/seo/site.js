@@ -135,3 +135,54 @@ export const eventsLd = (events) => {
   if (!items.length) return null;
   return { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Upcoming FOLK Vizag events', itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) };
 };
+
+/** Public, cached list of the active FOLK residencies (name, address, rent, amenities, photos). */
+export const fetchResidencies = async () => {
+  try {
+    const res = await fetch(`${BACKEND}/listPublicResidencies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: {} }),
+      next: { revalidate: 600 },
+    });
+    if (!res.ok) return [];
+    const body = await res.json();
+    return Array.isArray(body.result) ? body.result : [];
+  } catch {
+    return [];
+  }
+};
+
+/** The questions people type into search about a hostel / residency, answered from what the site really offers. */
+export const RESIDENCY_FAQ = [
+  { q: 'Is there a hostel or residency for students and working youth in Visakhapatnam (Vizag)?', a: 'Yes. FOLK Vizag, the youth club of the Hare Krishna Movement, Visakhapatnam, runs temple residencies for students and working youth who want a clean, disciplined, devotional place to stay near the temple.' },
+  { q: 'What is the food like at the FOLK residency?', a: 'Pure vegetarian, nutritious and freshly prepared meals, in a clean environment free from unhealthy habits.' },
+  { q: 'How do I book a stay at a FOLK residency in Vizag?', a: 'Sign in as a FOLK member, open Hostel, choose the residency and send a request with your check-in and check-out dates. The devotee who runs that residency reviews it and approves your stay.' },
+  { q: 'Where is the FOLK Vizag residency located?', a: 'Our centre is at Chaitanya Bhavan, Hare Krishna Vaikuntham Cultural Centre, IIM Road, opposite Akshaya Patra Foundation, Gambhiram, Visakhapatnam, Andhra Pradesh 531163. Each residency page lists its own address.' },
+  { q: 'Who can stay at a FOLK residency?', a: 'Students and young professionals who want to live in a progressive association with like-minded people and follow a regular, peaceful routine.' },
+];
+
+export const faqLd = (items = RESIDENCY_FAQ) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+
+/** One Hostel entry per active residency, so search engines can show each of them as a local lodging result. */
+export const residenciesLd = (list) => {
+  const items = list.filter((r) => r.name).map((r) => ({
+    '@type': 'Hostel',
+    name: r.name,
+    description: r.about || `${r.name}: a devotional hostel and residency for students and working youth, run by FOLK Vizag in Visakhapatnam.`,
+    url: `${SITE_URL}/residency`,
+    image: r.coverImage || (r.gallery && r.gallery[0]) || `${SITE_URL}/og_image.png`,
+    telephone: r.contactPhone || SITE.contact.phone,
+    address: { '@type': 'PostalAddress', streetAddress: r.address || SITE.contact.address, addressLocality: 'Visakhapatnam', addressRegion: 'Andhra Pradesh', addressCountry: 'IN' },
+    amenityFeature: (r.amenities || []).map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })),
+    priceRange: Number.isFinite(r.rentFrom) ? `From ₹${r.rentFrom}` : undefined,
+    hasMap: r.mapUrl || undefined,
+    parentOrganization: { '@id': ORG_ID },
+  }));
+  if (!items.length) return null;
+  return { '@context': 'https://schema.org', '@type': 'ItemList', name: 'FOLK Vizag residencies and hostels in Visakhapatnam', itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) };
+};
