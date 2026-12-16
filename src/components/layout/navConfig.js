@@ -15,7 +15,7 @@ export const NAV_GROUPS = [
   {
     title: 'My FOLK',
     items: [
-      { id: 'dashboard', label: 'Home', icon: Home },
+      { id: 'dashboard', label: 'Home', icon: Home, when: (user) => !STAFF.includes(user?.role) },
       { id: 'sadhana', label: 'Daily japa', icon: Flame },
       { id: 'events', label: 'Events', icon: CalendarDays },
       { id: 'schedule', label: 'Weekly schedule', icon: CalendarClock },
@@ -34,7 +34,7 @@ export const NAV_GROUPS = [
     title: 'Team',
     items: [
       { id: 'my-members', label: 'My members', icon: HeartHandshake },
-      { id: 'admin', label: 'Dashboard', icon: ShieldCheck },
+      { id: 'admin', label: 'Home', icon: ShieldCheck },
       { id: 'devotees', label: 'All members', icon: Users },
       { id: 'residencies', label: 'Residencies', icon: Landmark },
       { id: 'attendance', label: 'Check-in', icon: QrCode },
@@ -63,7 +63,10 @@ export const MOBILE_PRIMARY = {
 
 /** Navigation the signed-in user may use: role defaults plus whatever an admin granted. */
 export const visibleGroups = (user) =>
-  NAV_GROUPS
+  [...NAV_GROUPS]
+    // Staff work from the Team section, so it comes first; their own pages follow as "Community".
+    .sort((a, b) => (STAFF.includes(user?.role) ? Number(b.title === 'Team') - Number(a.title === 'Team') : 0))
+    .map((g) => (STAFF.includes(user?.role) && g.title === 'My FOLK' ? { ...g, title: 'Community' } : g))
     .map((g) => ({ ...g, items: g.items.filter((i) => canAccess(user, i.id) && (!i.when || i.when(user)) && !(i.id === 'dashboard' && isResidencyOnlyGuide(user))) }))
     .filter((g) => g.items.length > 0);
 

@@ -31,7 +31,7 @@ const DashboardSkeleton = () => (
  * Command Center: the admin's own dashboard, separate from the devotee
  * experience. Site-wide management and monitoring only.
  */
-const AdminDashboardPage = ({ setActiveTab, onOpenScanner }) => {
+const AdminDashboardPage = ({ setActiveTab }) => {
   const { user } = useAuth()
   const data = useAdminDashboardData()
   const backendStatus = useBackendStatus()
@@ -39,7 +39,8 @@ const AdminDashboardPage = ({ setActiveTab, onOpenScanner }) => {
 
   // The server's createAdmin only accepts an existing admin (or the root UID /
   // setup code), so a folks_head could only ever get a raw rejection: admins only.
-  const canProvisionAdmin = user?.role === 'admin'
+  const isAdmin = user?.role === 'admin'
+  const canProvisionAdmin = isAdmin
   const createEvent = () => {
     window.location.hash = '#new'
     setActiveTab('events')
@@ -63,25 +64,27 @@ const AdminDashboardPage = ({ setActiveTab, onOpenScanner }) => {
       <WelcomeBanner
         name={user?.name || user?.displayName || 'Administrator'}
         status={backendStatus}
-        pending={(data.requests || []).length}
+        pending={isAdmin ? (data.requests || []).length : 0}
         onReview={() => setActiveTab('accommodation')}
         onCreate={createEvent}
       />
-      <StatGrid data={data} onNavigate={setActiveTab} />
-      <QuickActions onNavigate={setActiveTab} onOpenScanner={onOpenScanner} />
+      <StatGrid data={data} onNavigate={setActiveTab} user={user} />
+      <QuickActions onNavigate={setActiveTab} role={user?.role} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <EventsPanel events={data.events} onNavigate={setActiveTab} onCreate={createEvent} />
-          <RequestsPanel requests={data.requests} onNavigate={setActiveTab} />
-          <ResidencyPanel bookings={data.pendingHostelBookings} listings={data.activeHostelListings} onNavigate={setActiveTab} />
-          <TripsPanel trips={trips} pendingCount={data.pendingTripRegs.length} onNavigate={setActiveTab} />
-          <SevaPanel sevas={data.sevas} onManage={() => setActiveTab('seva')} />
+          {isAdmin && <>
+            <RequestsPanel requests={data.requests} onNavigate={setActiveTab} />
+            <ResidencyPanel bookings={data.pendingHostelBookings} listings={data.activeHostelListings} onNavigate={setActiveTab} />
+            <TripsPanel trips={trips} pendingCount={data.pendingTripRegs.length} onNavigate={setActiveTab} />
+            <SevaPanel sevas={data.sevas} onManage={() => setActiveTab('seva')} />
+          </>}
         </div>
         <div className="min-w-0 space-y-6">
           <TopPerformers users={topPerformers(data.users)} onViewAll={() => setActiveTab('devotees')} />
-          <CommunityPanel users={data.users} onExport={() => exportGrowthAudit(data.users)} />
-          <AdminAccessCard canProvision={canProvisionAdmin} provisioning={provisioning} />
+          {isAdmin && <CommunityPanel users={data.users} onExport={() => exportGrowthAudit(data.users)} />}
+          {isAdmin && <AdminAccessCard canProvision={canProvisionAdmin} provisioning={provisioning} />}
         </div>
       </div>
     </Page>

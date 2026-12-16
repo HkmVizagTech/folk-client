@@ -1,17 +1,25 @@
 import React from 'react'
-import { Plus, Calendar, Heart, Home, Building2, Bus } from 'lucide-react'
+import { Plus, Calendar, Heart, Building2, Bus, BarChart3, HeartHandshake } from 'lucide-react'
 import { Section } from '../../../components/common'
 
-const ACTIONS = [
+const ADMIN_ACTIONS = [
   { label: 'Add member', icon: Plus, tab: 'devotees' },
   { label: 'New event', icon: Calendar, tab: 'events' },
+  { label: 'Residencies', icon: Building2, tab: 'residencies' },
+  { label: 'Manage yatras', icon: Bus, tab: 'trips-admin' },
   { label: 'Manage seva', icon: Heart, tab: 'seva' },
-  { label: 'Verify stay', icon: Home, tab: 'accommodation' },
-  { label: 'Manage residency', icon: Building2, tab: 'hostels' },
-  { label: 'Manage trips', icon: Bus, tab: 'trips-admin' },
+  { label: 'Reports & messages', icon: BarChart3, tab: 'reports' },
+]
+const GUIDE_ACTIONS = [
+  { label: 'My members', icon: HeartHandshake, tab: 'my-members' },
+  { label: 'Add member', icon: Plus, tab: 'devotees' },
+  { label: 'New event', icon: Calendar, tab: 'events' },
+  { label: 'Reports & messages', icon: BarChart3, tab: 'reports' },
 ]
 
-const QuickActions = ({ onNavigate }) => (
+const QuickActions = ({ onNavigate, role }) => {
+  const ACTIONS = role === 'admin' ? ADMIN_ACTIONS : GUIDE_ACTIONS
+  return (
   <Section title="Quick actions">
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {ACTIONS.map(({ label, icon: Icon, tab }) => (
@@ -29,6 +37,6 @@ const QuickActions = ({ onNavigate }) => (
       ))}
     </div>
   </Section>
-)
+)}
 
 export default QuickActions

@@ -24,7 +24,7 @@ const JourneyCard = ({ stages, stageIdx }) => (
       })}
     </ol>
     <p className="mt-5 rounded-xl bg-paper px-4 py-3 text-[14px] text-ink-muted">
-      <span className="font-semibold text-ink">{stages[stageIdx]?.label}:</span> {stages[stageIdx]?.desc}. Your FOLK guide walks the next step with you.
+      <span className="font-semibold text-ink">{stages[stageIdx]?.label}:</span> {stages[stageIdx]?.desc}. Your devotee walks the next step with you.
     </p>
   </Panel>
 )

@@ -5,7 +5,7 @@ import { waLink, telLink } from '../lib/format'
 import Panel from './Panel'
 
 const GuideCard = ({ name, phone }) => (
-  <Panel title="My FOLK guide">
+  <Panel title="My devotee">
     {name ? (
       <>
         <div className="flex items-center gap-4">
@@ -25,7 +25,7 @@ const GuideCard = ({ name, phone }) => (
     ) : (
       <div className="flex flex-col items-start gap-3">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-paper text-ink-muted"><UserRound size={22} aria-hidden="true" /></span>
-        <p className="text-[15px] text-ink-muted">A FOLK guide will be assigned to you soon. They&apos;ll reach out on WhatsApp.</p>
+        <p className="text-[15px] text-ink-muted">A devotee will be assigned to you soon. They&apos;ll reach out to you.</p>
       </div>
     )}
   </Panel>

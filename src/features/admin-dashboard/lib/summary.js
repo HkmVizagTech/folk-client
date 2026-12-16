@@ -27,7 +27,7 @@ export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export const roleBreakdown = (users) => [
   { label: 'Devotees', count: users.filter((u) => u.role === 'folks_head').length, tone: 'saffron' },
-  { label: 'Devotees', count: users.filter((u) => u.role === 'devotee').length, tone: 'maroon' },
+  { label: 'FOLK members', count: users.filter((u) => u.role === 'devotee').length, tone: 'maroon' },
   { label: 'Administrators', count: users.filter((u) => u.role === 'admin').length, tone: 'maroon' },
 ]
 
