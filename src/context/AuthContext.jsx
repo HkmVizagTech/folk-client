@@ -231,6 +231,9 @@ const RealAuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    // Back to the sign-in each person came from: an admin to /admin, a devotee (guide) to /devotee, a member to /member.
+    // Without this everyone landed on the member login.
+    const home = user?.role === 'admin' ? '/admin' : user?.role === 'folks_head' ? '/devotee' : '/member';
     try {
       stopProfileWatch();
       await signOut(auth);
@@ -238,6 +241,7 @@ const RealAuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Logout error", error);
     }
+    if (typeof window !== 'undefined' && window.location.pathname !== home) window.location.assign(home);
   };
 
   useEffect(() => {
