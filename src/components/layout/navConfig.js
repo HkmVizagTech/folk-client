@@ -38,7 +38,7 @@ export const NAV_GROUPS = [
       { id: 'devotees', label: 'All members', icon: Users },
       { id: 'residencies', label: 'Residencies', icon: Landmark },
       { id: 'attendance', label: 'Check-in', icon: QrCode },
-      { id: 'reports', label: 'Reports & messages', icon: BarChart3 },
+      { id: 'reports', label: 'Reports', icon: BarChart3 },
       { id: 'trips-admin', label: 'Manage yatras', icon: Map },
       { id: 'website', label: 'Website content', icon: PanelsTopLeft },
       { id: 'access', label: 'Member access', icon: KeyRound },

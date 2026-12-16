@@ -199,7 +199,7 @@ export const SiteFooter = () => {
           <div className="max-w-sm sm:col-span-2 lg:col-span-5">
             <img src="/folk_logo_blue.png" alt={SITE.name} className="h-14 w-auto" />
             <p className="mt-5 text-[15px] leading-relaxed">
-              {SITE.fullName} ({SITE.name}) is the youth wing of the {SITE.parent}, for students and young working professionals.
+              {SITE.name} is the youth wing of the {SITE.parent}, for students and young working professionals.
             </p>
             <div className="mt-6 flex items-center gap-2">
               {SOCIALS.map(({ href, label, Icon }) => (

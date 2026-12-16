@@ -11,7 +11,7 @@ const AboutPage = () => (
   <Page width="max-w-5xl" className="pb-6">
     <PageHeader
       kicker="About"
-      title={SITE.fullName}
+      title={SITE.name}
       description={`${SITE.name} is the youth club of the ${SITE.parent}.`}
     />
     <AboutIntro parent={SITE.parent} />
