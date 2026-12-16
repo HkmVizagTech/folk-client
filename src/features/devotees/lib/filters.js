@@ -2,10 +2,10 @@ import { toDate } from '../../../lib/dates'
 
 // An empty search box must mean "everyone": half-finished records with no name
 // or phone still need to be editable, QR-able and deletable.
-export const filterDevotees = (devotees, roleFilter, searchTerm) => {
+export const filterDevotees = (devotees, guideFilter, searchTerm) => {
   const term = searchTerm.trim().toLowerCase()
   return devotees.filter((d) =>
-    (roleFilter === 'All' || d.role === roleFilter) &&
+    (guideFilter === 'All' || (guideFilter === 'none' ? !d.guideId : d.guideId === guideFilter)) &&
     (!term || d.name?.toLowerCase().includes(term) || d.phone?.includes(term)))
 }
 

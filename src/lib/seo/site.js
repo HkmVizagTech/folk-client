@@ -46,7 +46,7 @@ export const organizationLd = () => ({
   '@type': 'Organization',
   '@id': ORG_ID,
   name: `${SITE.name} — ${SITE.fullName}`,
-  alternateName: [SITE.name, 'FOLK Visakhapatnam', 'Friends of Lord Krishna Vizag'],
+  alternateName: [SITE.name, 'FOLK Visakhapatnam'],
   description: DEFAULT_DESCRIPTION,
   url: SITE_URL,
   logo: { '@type': 'ImageObject', url: `${SITE_URL}/folk_logo_blue.png` },

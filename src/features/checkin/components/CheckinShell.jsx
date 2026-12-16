@@ -19,7 +19,7 @@ const CheckinShell = ({ residency, children }) => (
         )}
       </header>
       {children}
-      <p className="mt-8 text-center text-[12px] text-ink-muted">Hare Krishna 🙏 Friends of Lord Krishna</p>
+      <p className="mt-8 text-center text-[12px] text-ink-muted">Hare Krishna 🙏</p>
     </main>
   </div>
 )

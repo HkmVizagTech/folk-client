@@ -17,15 +17,18 @@ import QrPassModal from './components/QrPassModal'
 const DevoteesPage = () => {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
-  const { data: devotees, loading } = useFirestore('users')
+  const { data: everyone, loading } = useFirestore('users')
+  // A guide sees FOLK members only (their own people), never the team's accounts. An admin sees everyone.
+  const devotees = useMemo(() => (isAdmin ? everyone : everyone.filter((u) => (u.role || 'devotee') === 'devotee')), [everyone, isAdmin])
+  const guides = useMemo(() => everyone.filter((u) => u.role === 'folks_head').map((u) => ({ id: u.id, name: u.name || u.displayName || 'Guide' })).sort((a, b) => a.name.localeCompare(b.name)), [everyone])
   const actions = useDevoteeActions({ isAdmin, user })
 
   const [search, setSearch] = useState('')
-  const [role, setRole] = useState('All')
+  const [guide, setGuide] = useState('All')
   const [form, setForm] = useState(null) // null = closed, { devotee } = open (devotee null = new)
   const [qrFor, setQrFor] = useState(null)
 
-  const filtered = useMemo(() => filterDevotees(devotees, role, search), [devotees, role, search])
+  const filtered = useMemo(() => filterDevotees(devotees, guide, search), [devotees, guide, search])
   const summary = useMemo(() => summarize(devotees), [devotees])
 
   const handleDelete = async (id) => {
@@ -42,7 +45,7 @@ const DevoteesPage = () => {
       <PageHeader
         kicker="Staff"
         title="All members"
-        description="Everyone registered with FOLK. Search, add or edit."
+        description={isAdmin ? 'Everyone registered with FOLK. Search, add or edit.' : 'The FOLK members you guide. Search, add or edit.'}
         actions={<>
           <Button variant="secondary" onClick={() => exportDevotees(filtered)} disabled={filtered.length === 0}><Download size={18} aria-hidden="true" /> Export</Button>
           <Button onClick={() => setForm({ devotee: null })}><Plus size={18} aria-hidden="true" /> Add member</Button>
@@ -51,8 +54,8 @@ const DevoteesPage = () => {
 
       {actions.pageError && <Alert className="mb-6" onDismiss={actions.clearError}>{actions.pageError}</Alert>}
 
-      <DevoteeStats summary={summary} />
-      <DevoteeToolbar search={search} onSearch={setSearch} role={role} onRole={setRole} shown={filtered.length} total={devotees.length} />
+      <DevoteeStats summary={summary} isAdmin={isAdmin} />
+      <DevoteeToolbar search={search} onSearch={setSearch} guide={guide} onGuide={setGuide} guides={isAdmin ? guides : null} shown={filtered.length} total={devotees.length} />
       <DevoteeGrid devotees={filtered} loading={loading} canDelete={isAdmin} onQr={setQrFor} onEdit={(devotee) => setForm({ devotee })} onDelete={handleDelete} />
 
       {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} onSubmit={(values, guide) => actions.save(values, form.devotee, guide)} onClose={() => setForm(null)} />}

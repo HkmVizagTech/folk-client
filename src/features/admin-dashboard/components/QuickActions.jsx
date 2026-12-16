@@ -8,13 +8,13 @@ const ADMIN_ACTIONS = [
   { label: 'Residencies', icon: Building2, tab: 'residencies' },
   { label: 'Manage yatras', icon: Bus, tab: 'trips-admin' },
   { label: 'Manage seva', icon: Heart, tab: 'seva' },
-  { label: 'Reports & messages', icon: BarChart3, tab: 'reports' },
+  { label: 'Reports', icon: BarChart3, tab: 'reports' },
 ]
 const GUIDE_ACTIONS = [
   { label: 'My members', icon: HeartHandshake, tab: 'my-members' },
   { label: 'Add member', icon: Plus, tab: 'devotees' },
   { label: 'New event', icon: Calendar, tab: 'events' },
-  { label: 'Reports & messages', icon: BarChart3, tab: 'reports' },
+  { label: 'Reports', icon: BarChart3, tab: 'reports' },
 ]
 
 const QuickActions = ({ onNavigate, role }) => {

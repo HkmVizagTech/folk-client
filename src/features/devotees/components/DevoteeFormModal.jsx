@@ -21,10 +21,10 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const [residencies, setResidencies] = useState([])
   const [guides, setGuides] = useState([])
-  // An admin chooses from every residency and guide; a guide only from the residencies they run.
+  // An admin chooses from every residency and guide; a guide can move their member to any residency.
   useEffect(() => {
     let live = true
-    callApi(isAdmin ? 'listResidencies' : 'listMyResidencies').then((r) => { if (live && Array.isArray(r)) setResidencies(r) }).catch(() => {})
+    callApi(isAdmin ? 'listResidencies' : 'listResidencyOptions').then((r) => { if (live && Array.isArray(r)) setResidencies(r) }).catch(() => {})
     if (isAdmin) callApi('listGuides').then((r) => { if (live && Array.isArray(r)) setGuides(r) }).catch(() => {})
     return () => { live = false }
   }, [isAdmin])
@@ -98,7 +98,7 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
           </Field>
         ) : residencies.length > 0 && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="FOLK residency" hint={isAdmin ? undefined : 'Only the residencies you run'}>
+            <Field label="FOLK residency" hint={isAdmin ? undefined : 'Change it to transfer this member to another residency'}>
               <Select value={form.residencyId} onChange={set('residencyId')}>
                 <option value="">No residency</option>
                 {form.residencyId && !residencies.some((r) => r.id === form.residencyId) && <option value={form.residencyId}>Another residency</option>}

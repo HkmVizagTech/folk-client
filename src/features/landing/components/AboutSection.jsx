@@ -13,7 +13,7 @@ const AboutSection = ({ onLoginClick }) => (
           eyebrow="About HKMV Folk"
           title="A youth club built around"
           accent="practice, not attendance."
-          body="FOLK stands for Friends of Lord Krishna: the youth club of the Hare Krishna Movement, run in cities across India. FOLK Vizag is where students and young professionals in Visakhapatnam learn the Bhagavad-gita, chant together and serve together. Behind it sits a simple idea: spiritual life holds up when it is practised in good company."
+          body="FOLK is the youth club of the Hare Krishna Movement, run in cities across India. FOLK Vizag is where students and young professionals in Visakhapatnam learn the Bhagavad-gita, chant together and serve together. Behind it sits a simple idea: spiritual life holds up when it is practised in good company."
         />
         <p data-reveal className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-muted sm:text-[17px]">
           Nobody is asked to arrive already convinced. Come to one kirtan, sit through one Gita
@@ -39,7 +39,7 @@ const AboutSection = ({ onLoginClick }) => (
         <div className="relative mx-auto max-w-md lg:max-w-none">
           <Photo name="about-main" fallback="/hero.png" alt="Young devotees sitting together in the temple hall facing the altar at sunset" className="aspect-[4/5] w-full rounded-[2rem] border-[6px] border-white shadow-premium-2xl" position="center 62%" />
           <div className="absolute -bottom-4 left-4 right-4 rounded-2xl border border-line bg-white p-4 shadow-premium-xl sm:right-auto sm:max-w-[270px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Friends of Lord Krishna</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">FOLK Vizag</p>
             <p className="mt-0.5 text-[15px] font-semibold text-ink">The youth club of the Hare Krishna Movement, Visakhapatnam</p>
           </div>
         </div>

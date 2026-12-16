@@ -4,7 +4,7 @@
 
 export const SITE = {
   name: 'FOLK Vizag',
-  fullName: 'Friends of Lord Krishna',
+  fullName: 'Youth Club of the Hare Krishna Movement',
   tagline: 'Youth Empowerment Club',
   parent: 'Hare Krishna Movement, Visakhapatnam',
 
