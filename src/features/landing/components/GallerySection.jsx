@@ -11,7 +11,7 @@ import { useSiteContent } from '../../../lib/siteContent';
 
 // [photo file, picture to use until that file exists]. Dedicated gallery photos win when added.
 const SLOTS = {
-  Festivals: ['gallery-festivals', photoUrl('program-festivals')],
+  Festivals: ['gallery-festivals', photoUrl('program-festivals-v2')],
   'Youth Programs': ['gallery-youth', photoUrl('program-youth')],
   Seva: ['gallery-seva', photoUrl('seva-meals')],
   Workshops: ['gallery-workshops', photoUrl('workshop-classroom')],

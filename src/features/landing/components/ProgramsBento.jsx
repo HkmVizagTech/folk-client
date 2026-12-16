@@ -7,7 +7,7 @@ import { useSiteContent } from '../../../lib/siteContent';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
-const PHOTOS = ['workshop-mind', 'workshop-classroom', 'program-youth', 'program-sadhana', 'program-festivals', 'seva-meals'];
+const PHOTOS = ['workshop-mind', 'workshop-classroom', 'program-youth', 'program-sadhana', 'program-festivals-v2', 'seva-meals'];
 const TINTS = ['bg-saffron-50 text-saffron-dark', 'bg-sand text-navy', 'bg-sage text-leaf-dark', 'bg-blush text-coral-dark', 'bg-saffron-50 text-saffron-dark', 'bg-sand text-navy'];
 
 /** A program photo when the file exists in the media bucket; renders nothing otherwise, so a card never shows an empty frame. */

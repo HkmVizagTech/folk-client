@@ -14,7 +14,7 @@
 export const TIERS = {
   dashboard: 'core', schedule: 'core', 'my-residency': 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
   sadhana: 'default', events: 'default', seva: 'default', hostels: 'default',
-  courses: 'grantable', trips: 'grantable', accommodation: 'grantable', donate: 'grantable',
+  courses: 'grantable', trips: 'core', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
   access: 'admin', residencies: 'admin', website: 'admin',
 };
