@@ -3,7 +3,7 @@ import {
   ShieldCheck, KeyRound, PanelsTopLeft, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark,
 } from 'lucide-react';
 
-import { canAccess, isGuide, isResidencyOnlyGuide, roleLabel as accessRoleLabel } from '../../lib/access/modules';
+import { canAccess, isGuide, isResidencyOnlyGuide, residencyIdsOf, roleLabel as accessRoleLabel } from '../../lib/access/modules';
 
 export { isGuide };
 
@@ -20,7 +20,7 @@ export const NAV_GROUPS = [
       { id: 'events', label: 'Events', icon: CalendarDays },
       { id: 'schedule', label: 'Weekly schedule', icon: CalendarClock },
       // Only for members an admin has placed in a FOLK residency.
-      { id: 'my-residency', label: 'My residency', icon: Landmark, when: (user) => !!user?.residencyId },
+      { id: 'my-residency', label: 'My residency', icon: Landmark, when: (user) => residencyIdsOf(user).length > 0 },
       { id: 'seva', label: 'Volunteer', icon: HandHeart },
       { id: 'courses', label: 'Courses', icon: GraduationCap },
       { id: 'trips', label: 'Yatras', icon: Compass },
@@ -57,7 +57,7 @@ export const NAV_GROUPS = [
 // The four tabs always visible at the bottom on phones (the fifth is "More").
 export const MOBILE_PRIMARY = {
   devotee: ['dashboard', 'sadhana', 'events', 'trips'],
-  staff: ['dashboard', 'my-members', 'attendance', 'events'],
+  staff: ['dashboard', 'my-members', 'devotees', 'events'],
   guide: ['my-residency', 'schedule', 'events', 'profile'],
 };
 

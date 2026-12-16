@@ -95,6 +95,7 @@ const DevPreviewProvider = ({ devRole, children }) => {
     name: real.name || base.name, phone: real.phone || base.phone, role: real.role || base.role,
     residencyId: real.residencyId || base.residencyId, residencyManage: real.residencyManage === true || base.residencyManage,
     guideId: real.guideId, modules: real.modules,
+    managedResidencyIds: Array.isArray(real.managedResidencyIds) ? real.managedResidencyIds : [],
   } : base;
   const noop = async () => {};
   return (
@@ -180,7 +181,7 @@ const RealAuthProvider = ({ children }) => {
     await signInWithCustomToken(auth, result.customToken);
   };
 
-  const completeProfile = async (_requestedRole, providedName) => {
+  const completeProfile = async (_requestedRole, providedName, providedPhone) => {
     if (!auth.currentUser) return;
 
     // Every account is created as a plain "devotee" - the only exception is
@@ -201,8 +202,9 @@ const RealAuthProvider = ({ children }) => {
       const profileData = {
         uid: auth.currentUser.uid,
         email: auth.currentUser.email || '',
-        phone: auth.currentUser.phoneNumber || '',
-        phoneNormalized: normalizePhone(auth.currentUser.phoneNumber || ''),
+        // Phone login already has a verified number; otherwise it is the one typed at sign-up.
+        phone: auth.currentUser.phoneNumber || providedPhone || '',
+        phoneNormalized: normalizePhone(auth.currentUser.phoneNumber || providedPhone || ''),
         name: finalName,
         photo: getSafeProfileImage(auth.currentUser.photoURL, auth.currentUser.displayName),
         role: assignedRole, 

@@ -26,6 +26,12 @@ export const AUDIENCES = [
     short: 'Residency',
     desc: 'FOLK residents and the team.',
   },
+  {
+    id: 'residency',
+    label: 'One residency',
+    short: 'One residency',
+    desc: 'Only the members and guides of the residency you pick.',
+  },
 ];
 
 export const audienceOf = (event) => {

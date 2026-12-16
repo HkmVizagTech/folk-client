@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React, { useCallback, useEffect, useState } from 'react'
 import { UserMinus, UserPlus, Users } from 'lucide-react'
 import { callApi } from '../../../lib/api'
@@ -6,8 +7,9 @@ import { Alert, PanelCard } from '../../staff-common/components'
 import AddMembersModal from './AddMembersModal'
 
 /**
- * The people of this residency. Everyone in it sees names; only an admin assigns people to it, takes them out, or
- * switches on "can change the schedule" (the server refuses anyone else).
+ * The people of this residency. Everyone in it sees names. An admin or a guide who runs it also sees each member's
+ * activity, adds and removes members; only an admin switches on "can change the schedule" (the server refuses
+ * anyone else).
  */
 const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest = 0 }) => {
   const [members, setMembers] = useState(null)
@@ -17,7 +19,7 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
 
   const load = useCallback(() => callApi('getResidencyMembers', { residencyId }).then(setMembers).catch((e) => setError(e.message)), [residencyId])
   useEffect(() => { load() }, [load])
-  useEffect(() => { if (addRequest > 0 && isAdmin) setAdding(true) }, [addRequest, isAdmin])
+  useEffect(() => { if (addRequest > 0 && canManage) setAdding(true) }, [addRequest, canManage])
 
   const assign = async (userIds, manage, id = '') => {
     setBusyId(id || 'bulk'); setError('')
@@ -31,26 +33,34 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
 
   return (
     <PanelCard
-      icon={Users} tone="maroon" title="Members" description={isAdmin ? 'Assign members and choose who can change the schedule.' : undefined}
-      actions={isAdmin && <Button size="sm" onClick={() => setAdding(true)}><UserPlus size={15} aria-hidden="true" /> Add members</Button>}
+      icon={Users} tone="maroon" title="Members" description={isAdmin ? 'Assign members and choose who can change the schedule.' : canManage ? 'Their classes and japa at a glance.' : undefined}
+      actions={canManage && <Button size="sm" onClick={() => setAdding(true)}><UserPlus size={15} aria-hidden="true" /> Add members</Button>}
     >
       {error && <Alert className="mb-3" onDismiss={() => setError('')}>{error}</Alert>}
       {!members ? <p className="text-[14px] text-ink-muted">Loading…</p> : members.length === 0 ? (
-        <p className="text-[14px] text-ink-muted">{isAdmin ? 'No members yet. Add the people who belong to this residency.' : 'No members yet.'}</p>
+        <p className="text-[14px] text-ink-muted">{canManage ? 'No members yet. Add the people who belong to this residency.' : 'No members yet.'}</p>
       ) : (
         <ul className="divide-y divide-line/70">
           {members.map((m) => (
             <li key={m.id} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium text-ink">{m.name}</p>
-                {(canManage || isAdmin) && m.phone && <p className="text-[13px] text-ink-muted">{m.phone}</p>}
+                <p className="truncate text-[15px] font-medium text-ink">{canManage ? <Link href={`/members/${encodeURIComponent(m.id)}`} className="hover:text-saffron-dark hover:underline">{m.name}</Link> : m.name}</p>
+                {canManage && m.phone && <p className="text-[13px] text-ink-muted">{m.phone}{m.guideName ? ` · Guide: ${m.guideName}` : ''}</p>}
+                {canManage && (
+                  <p className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-ink-soft">
+                    <span>{m.classes8w} {m.classes8w === 1 ? 'class' : 'classes'} in 8 weeks{m.lastClass ? `, last ${m.lastClass}` : ''}</span>
+                    <span>{m.streak ? `${m.streak}-day japa streak` : 'No japa streak'}</span>
+                  </p>
+                )}
               </div>
-              {isAdmin ? (
+              {canManage ? (
                 <>
-                  <label className="flex items-center gap-2 text-[13px] text-ink-muted">
-                    Can change schedule
-                    <Switch checked={m.manages} disabled={busyId === m.id} onCheckedChange={(v) => assign([m.id], v, m.id)} aria-label={`${m.name} can change the schedule`} />
-                  </label>
+                  {isAdmin && (
+                    <label className="flex items-center gap-2 text-[13px] text-ink-muted">
+                      Can change schedule
+                      <Switch checked={m.manages} disabled={busyId === m.id} onCheckedChange={(v) => assign([m.id], v, m.id)} aria-label={`${m.name} can change the schedule`} />
+                    </label>
+                  )}
                   <Button size="icon" variant="ghost" aria-label={`Remove ${m.name}`} disabled={busyId === m.id} onClick={() => remove(m)}><UserMinus size={16} /></Button>
                 </>
               ) : m.manages && <span className="text-[12px] font-semibold text-saffron-dark">Manages schedule</span>}
@@ -58,7 +68,7 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
           ))}
         </ul>
       )}
-      {isAdmin && <AddMembersModal open={adding} residencyId={residencyId} existing={members || []} busy={busyId === 'bulk'} onClose={() => setAdding(false)} onAssign={async (ids, manage) => { if (await assign(ids, manage)) setAdding(false) }} />}
+      {canManage && <AddMembersModal open={adding} residencyId={residencyId} isAdmin={isAdmin} existing={members || []} busy={busyId === 'bulk'} onClose={() => setAdding(false)} onAssign={async (ids, manage) => { if (await assign(ids, isAdmin ? manage : undefined)) setAdding(false) }} />}
     </PanelCard>
   )
 }

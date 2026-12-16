@@ -1,55 +1,34 @@
 import React, { useRef } from 'react'
-import { ShieldCheck, Sparkles, HeartHandshake, CalendarHeart } from 'lucide-react'
 import { cn } from '../../../lib/utils'
 import Photo from '../../../components/ui/Photo'
 import { gsap, useGSAP, EASE, prefersReducedMotion } from '../../../lib/motion'
 
-const MEMBER_POINTS = [
-  { icon: Sparkles, text: 'Log your daily sadhana and track progress' },
-  { icon: CalendarHeart, text: 'Join events, programs and seva opportunities' },
-  { icon: HeartHandshake, text: 'Stay connected with the devotee community' },
-]
-const ADMIN_POINTS = [
-  { icon: ShieldCheck, text: 'Full control of events, devotees and seva' },
-  { icon: Sparkles, text: 'Attendance, payments and reports in one place' },
-]
+const MOSAIC = {
+  member: [['club-chants', 'Kirtan nights'], ['seva-meals', 'Seva & prasadam'], ['residency-morning', 'Sanctified mornings']],
+  admin: [['workshop-mind', 'Weekly FOLK class'], ['guide-mentor', 'Guidance & mentoring'], ['workshop-classroom', 'Mind & life workshops']],
+}
 
-const BrandPanel = ({ admin }) => {
-  const points = admin ? ADMIN_POINTS : MEMBER_POINTS
+const Tile = ({ name, label, className }) => (
+  <figure className={cn('relative overflow-hidden rounded-[1.75rem]', className)}>
+    <Photo name={name} alt="" className="h-full w-full" />
+    <figcaption className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3.5 py-1.5 text-[12.5px] font-semibold text-ink shadow-premium-sm">{label}</figcaption>
+  </figure>
+)
+
+/** Two full-frame photos, offset like a Pinterest board. Shown at their natural 3:2 shape, so nobody is cropped. */
+const Mosaic = ({ admin }) => {
+  const [a, b] = MOSAIC[admin ? 'admin' : 'member']
   return (
-    <aside
-      data-auth-panel
-      className={cn('relative hidden lg:sticky lg:top-0 lg:flex lg:h-screen flex-col gap-6 overflow-hidden p-10 xl:p-14 text-ink', admin ? 'bg-blush' : 'bg-sand')}
-    >
-      <img src="/folk_logo_blue.png" alt="FOLK Vizag" className="h-12 w-auto self-start" />
-
-      <div className="max-w-md flex-none">
-        <p className="kicker mb-4">{admin ? 'Control Portal' : 'The divine journey begins'}</p>
-        <h2 className="font-display text-[34px] xl:text-[40px] font-semibold leading-[1.15] tracking-tight">
-          {admin ? 'Run the community with clarity.' : 'Grow in devotion, together.'}
-        </h2>
-        <ul className="mt-7 space-y-4">
-          {points.map(({ icon: Icon, text }) => (
-            <li key={text} data-auth-point className="flex items-start gap-3 text-[15.5px] text-ink-soft">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-navy">
-                <Icon size={17} aria-hidden="true" />
-              </span>
-              <span className="pt-1.5">{text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* The photo takes whatever height is left, so the panel always fits the screen without scrolling. */}
-      <Photo name="auth-main" position="72% 60%" alt="" className="min-h-0 w-full flex-1 rounded-3xl shadow-card ring-4 ring-white" />
-      <p className="text-[13px] text-ink-muted">&copy; FOLK Vizag. Hare Krishna.</p>
-    </aside>
+    <div data-auth-panel className="absolute inset-0 flex flex-col justify-center gap-5 p-8 xl:p-10">
+      <Tile name={a[0]} label={a[1]} className="aspect-[3/2] w-[80%] shrink-0" />
+      <Tile name={b[0]} label={b[1]} className="aspect-[3/2] w-[80%] shrink-0 self-end" />
+    </div>
   )
 }
 
 /**
- * Split-screen auth layout: brand panel (desktop) + centred form column.
- * `variant="admin"` swaps to the deeper maroon control-portal treatment.
+ * Auth layout: a golden canvas with one large rounded card. The form sits on the left, a photo mosaic of FOLK life
+ * on the right. Phones show the form alone under a slim photo strip.
  */
 const AuthShell = ({ variant = 'member', title, description, badge, children, footer, width = 'max-w-md' }) => {
   const scope = useRef(null)
@@ -58,34 +37,42 @@ const AuthShell = ({ variant = 'member', title, description, badge, children, fo
   useGSAP(() => {
     if (prefersReducedMotion()) return
     const tl = gsap.timeline({ defaults: { ease: EASE } })
-    tl.from('[data-auth-panel]', { autoAlpha: 0, x: -24, duration: 0.7 })
-      .from('[data-auth-point]', { autoAlpha: 0, x: -16, stagger: 0.1, duration: 0.45 }, '-=0.35')
-      .from('[data-auth-card]', { autoAlpha: 0, y: 24, duration: 0.6, clearProps: 'all' }, 0.1)
+    tl.from('[data-auth-card]', { autoAlpha: 0, y: 24, duration: 0.6, clearProps: 'all' })
+      .from('[data-auth-panel]', { autoAlpha: 0, x: 24, duration: 0.7, clearProps: 'all' }, 0.1)
       .from('[data-auth-item]', { autoAlpha: 0, y: 12, stagger: 0.06, duration: 0.4, clearProps: 'all' }, 0.3)
   }, { scope })
 
   return (
-    <div ref={scope} className="min-h-screen bg-paper lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <BrandPanel admin={admin} />
-      <main className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8 lg:py-6">
-        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-marigold/10 to-transparent lg:hidden" aria-hidden="true" />
-        <div data-auth-card className={cn('relative w-full', width)}>
-          <div className="mb-8 text-center lg:text-left">
-            <img src="/folk_logo_blue.png" alt="FOLK Vizag" className="mx-auto mb-6 h-12 w-auto lg:hidden" />
+    <div ref={scope} className="relative flex min-h-screen items-center overflow-hidden bg-saffron-50 px-3 py-6 sm:px-6 sm:py-10">
+      {/* Flat decorative shapes: soft pastel discs and a rounded tile, no gradients. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <span className="absolute -left-24 -top-24 h-[360px] w-[360px] rounded-full bg-saffron-100" />
+        <span className="absolute -bottom-32 left-[8%] h-[300px] w-[300px] rounded-full bg-sage/70" />
+        <span className="absolute -right-20 top-[12%] h-[320px] w-[320px] rounded-[3rem] bg-blush/80" />
+        <span className="absolute -bottom-20 right-[6%] h-[240px] w-[240px] rounded-full bg-saffron-100" />
+        <span className="absolute left-[46%] top-10 h-5 w-5 rounded-full bg-marigold/60" />
+        <span className="absolute bottom-16 left-[30%] h-3 w-3 rounded-full bg-saffron/50" />
+      </div>
+      <div className="relative mx-auto grid w-full max-w-[1180px] overflow-hidden rounded-[2.25rem] bg-white shadow-premium-xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <main className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
+          <div data-auth-card className={cn('w-full', width)}>
+            <a href="/" aria-label="FOLK Vizag home" className="inline-block">
+              <img src="/folk_logo_blue.png" alt="FOLK Vizag" className="mb-8 h-14 w-auto" />
+            </a>
             {badge && (
-              <span data-auth-item className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-navy/10 text-navy">
-                {badge}
-              </span>
+              <span data-auth-item className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-saffron-100 text-saffron-dark">{badge}</span>
             )}
-            <h1 data-auth-item className="font-display text-[28px] sm:text-[32px] font-semibold leading-tight text-navy">{title}</h1>
-            {description && <p data-auth-item className="mt-2 text-[15px] sm:text-[16px] text-ink-muted">{description}</p>}
+            <p data-auth-item className="kicker mb-2">{admin ? 'Control portal' : 'FOLK Vizag'}</p>
+            <h1 data-auth-item className="font-display text-[30px] font-semibold leading-tight tracking-tight text-ink sm:text-[36px]">{title}</h1>
+            {description && <p data-auth-item className="mt-2 text-[15.5px] leading-relaxed text-ink-muted">{description}</p>}
+            <div data-auth-item className="mt-7">{children}</div>
+            {footer && <div data-auth-item className="mt-6 text-[13px] text-ink-muted">{footer}</div>}
           </div>
-          <div data-auth-item className="rounded-2xl border border-line/80 bg-white p-5 shadow-card sm:p-7">
-            {children}
-          </div>
-          {footer && <div data-auth-item className="mt-6 text-center text-[13px] text-ink-muted">{footer}</div>}
-        </div>
-      </main>
+        </main>
+        <aside className="relative hidden min-h-[680px] overflow-hidden bg-saffron-100 lg:block">
+          <Mosaic admin={admin} />
+        </aside>
+      </div>
     </div>
   )
 }

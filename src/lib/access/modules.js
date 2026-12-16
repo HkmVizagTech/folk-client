@@ -21,6 +21,7 @@ export const TIERS = {
 
 // Tabs that guard themselves (bootstrap / denial screens) or are pseudo-tabs of another module.
 const ALIAS = { 'trip-detail': 'trips', programs: 'about', residency: 'hostels', calendar: 'events' };
+const STAFF_HIDDEN = ['sadhana', 'donate', 'attendance'];
 const SELF_GUARDED = ['admin', 'admin-setup'];
 
 /** Screens that explain access themselves (first-admin bootstrap, denial notice): no generic lock screen. */
@@ -51,6 +52,8 @@ export const canAccess = (user, tab) => {
   const id = ALIAS[tab] || tab;
   const tier = TIERS[id];
   if (user.role !== 'admin' && isGuide(user) && PERSONAL.includes(id)) return false;
+  // Admins and devotees (guides) look after people; they keep no japa log or donations of their own and don't run the QR scanner.
+  if ((user.role === 'admin' || user.role === 'folks_head') && STAFF_HIDDEN.includes(id)) return false;
   if (!tier || tier === 'core') return true;
   if (user.role === 'admin') return true;
   if (user.role === 'folks_head') return tier !== 'admin';
@@ -59,4 +62,11 @@ export const canAccess = (user, tab) => {
 };
 
 export const roleLabel = (role) =>
-  role === 'admin' ? 'Admin' : role === 'folks_head' ? 'FOLK guide' : role === 'volunteer' ? 'Volunteer' : 'FOLK member';
+  role === 'admin' ? 'Admin' : role === 'folks_head' ? 'Devotee' : role === 'volunteer' ? 'Volunteer' : 'FOLK member';
+
+/** Every residency this person belongs to or runs (a FOLK guide can run several). */
+export const residencyIdsOf = (user) => {
+  const ids = new Set(Array.isArray(user?.managedResidencyIds) ? user.managedResidencyIds : [])
+  if (user?.residencyId) ids.add(user.residencyId)
+  return [...ids]
+}

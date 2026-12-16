@@ -60,7 +60,7 @@ const ProfilePage = () => {
             <Tabs.Panel value="profile" className="min-h-[320px]">
               <Card>
                 <Details>
-                  {SECTIONS.map((s) => (
+                  {SECTIONS.filter((s) => !(isStaff && s.id === 'family')).map((s) => (
                     <Details.Section key={s.id} title={s.title} icon={s.icon}>
                       {s.fields.map((f) => (
                         <Details.Item key={f.name} {...f} value={p.form[f.name]} editing={p.isEditing} onChange={p.change} readOnly={f.staffOnly && !isStaff} />

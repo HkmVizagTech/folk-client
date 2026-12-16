@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { MapPin, Phone, User } from 'lucide-react'
+import { callApi } from '../../../lib/api'
 import { Button, Field, Input, Modal, Select } from '../../../components/ui'
 import { Alert } from '../../staff-common/components'
 import { EMPTY_FORM, LEVELS, formFromDevotee, levelLabel, roleLabel } from '../lib/levels'
@@ -18,6 +19,17 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
+  const [residencies, setResidencies] = useState([])
+  const [guides, setGuides] = useState([])
+  // An admin chooses from every residency and guide; a guide only from the residencies they run.
+  useEffect(() => {
+    let live = true
+    callApi(isAdmin ? 'listResidencies' : 'listMyResidencies').then((r) => { if (live && Array.isArray(r)) setResidencies(r) }).catch(() => {})
+    if (isAdmin) callApi('listGuides').then((r) => { if (live && Array.isArray(r)) setGuides(r) }).catch(() => {})
+    return () => { live = false }
+  }, [isAdmin])
+  const toggleRun = (id) => setForm((f) => ({ ...f, managedResidencyIds: f.managedResidencyIds.includes(id) ? f.managedResidencyIds.filter((x) => x !== id) : [...f.managedResidencyIds, id] }))
+  const runsResidencies = isAdmin && form.role === 'folks_head'
 
   const submit = async (e) => {
     e.preventDefault()
@@ -25,7 +37,7 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
     setSaving(true)
     setError('')
     try {
-      await onSubmit(form)
+      await onSubmit(form, guides.find((g) => g.id === form.guideId))
       onClose()
     } catch (err) {
       console.error('Error saving devotee:', err)
@@ -54,7 +66,7 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
             {isAdmin ? (
               <Select value={form.role} onChange={set('role')}>
                 <option value="devotee">FOLK member</option>
-                <option value="folks_head">Folks Head</option>
+                <option value="folks_head">Devotee</option>
                 <option value="admin">Admin</option>
               </Select>
             ) : (
@@ -69,6 +81,40 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
             </Select>
           </Field>
         </div>
+        {runsResidencies ? (
+          <Field label="Residencies this devotee runs" hint="They can see these residencies' members and activity, add members, and create events for them.">
+            {residencies.length === 0 ? <p className="text-[14px] text-ink-muted">No residencies yet. Create one first.</p> : (
+              <ul className="space-y-1.5 rounded-2xl bg-paper p-3">
+                {residencies.map((r) => (
+                  <li key={r.id}>
+                    <label className="flex cursor-pointer items-center gap-3 py-1 text-[14.5px] text-ink">
+                      <input type="checkbox" className="h-5 w-5 accent-navy" checked={form.managedResidencyIds.includes(r.id)} onChange={() => toggleRun(r.id)} />
+                      {r.name}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Field>
+        ) : residencies.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="FOLK residency" hint={isAdmin ? undefined : 'Only the residencies you run'}>
+              <Select value={form.residencyId} onChange={set('residencyId')}>
+                <option value="">No residency</option>
+                {form.residencyId && !residencies.some((r) => r.id === form.residencyId) && <option value={form.residencyId}>Another residency</option>}
+                {residencies.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </Select>
+            </Field>
+            {isAdmin && (
+              <Field label="Devotee (guide)">
+                <Select value={form.guideId} onChange={set('guideId')}>
+                  <option value="">Not assigned</option>
+                  {guides.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </Select>
+              </Field>
+            )}
+          </div>
+        )}
       </form>
     </Modal>
   )

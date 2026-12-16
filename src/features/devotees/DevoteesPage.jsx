@@ -18,7 +18,7 @@ const DevoteesPage = () => {
   const { user } = useAuth()
   const isAdmin = user?.role === 'admin'
   const { data: devotees, loading } = useFirestore('users')
-  const actions = useDevoteeActions({ isAdmin })
+  const actions = useDevoteeActions({ isAdmin, user })
 
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('All')
@@ -55,7 +55,7 @@ const DevoteesPage = () => {
       <DevoteeToolbar search={search} onSearch={setSearch} role={role} onRole={setRole} shown={filtered.length} total={devotees.length} />
       <DevoteeGrid devotees={filtered} loading={loading} canDelete={isAdmin} onQr={setQrFor} onEdit={(devotee) => setForm({ devotee })} onDelete={handleDelete} />
 
-      {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} onSubmit={(values) => actions.save(values, form.devotee)} onClose={() => setForm(null)} />}
+      {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} onSubmit={(values, guide) => actions.save(values, form.devotee, guide)} onClose={() => setForm(null)} />}
       <QrPassModal devotee={qrFor} onClose={() => setQrFor(null)} onGenerate={handleQr} />
     </Page>
   )
