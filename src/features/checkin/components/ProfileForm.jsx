@@ -4,7 +4,7 @@ import { Button, Field, Input, Select } from '../../../components/ui'
 import Panel from './Panel'
 import { NO_GUIDE, STUDY_YEARS } from '../lib/options'
 
-const EMPTY = { name: '', city: '', college: '', studyYear: '', guideId: NO_GUIDE }
+const EMPTY = { name: '', college: '', studyYear: '', guideId: NO_GUIDE }
 
 /** First visit: the short form. Phone is already known from the previous step. */
 const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber }) => {
@@ -12,12 +12,12 @@ const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber
   const [touched, setTouched] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const missing = (k) => touched && !String(f[k]).trim()
-  const valid = f.name.trim().length >= 2 && f.city.trim() && f.college.trim() && f.studyYear
+  const valid = f.name.trim().length >= 2
 
   const submit = (e) => {
     e.preventDefault()
     setTouched(true)
-    if (valid) onSubmit({ ...f, name: f.name.trim(), city: f.city.trim(), college: f.college.trim() })
+    if (valid) onSubmit({ ...f, name: f.name.trim(), college: f.college.trim() })
   }
 
   return (
@@ -30,15 +30,12 @@ const ProfileForm = ({ phone, guides = [], busy, error, onSubmit, onChangeNumber
         <Field label="Full name" error={missing('name') && 'Please enter your name'}>
           <Input autoComplete="name" value={f.name} onChange={set('name')} maxLength={80} />
         </Field>
-        <Field label="City" error={missing('city') && 'Please enter your city'}>
-          <Input autoComplete="address-level2" value={f.city} onChange={set('city')} maxLength={60} />
-        </Field>
-        <Field label="College" error={missing('college') && 'Please enter your college'}>
+        <Field label="College (optional)">
           <Input value={f.college} onChange={set('college')} maxLength={120} placeholder="College or workplace" />
         </Field>
-        <Field label="Year of study" error={missing('studyYear') && 'Please choose one'}>
+        <Field label="Year of study (optional)">
           <Select value={f.studyYear} onChange={set('studyYear')}>
-            <option value="">Select</option>
+            <option value="">Skip</option>
             {STUDY_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
           </Select>
         </Field>

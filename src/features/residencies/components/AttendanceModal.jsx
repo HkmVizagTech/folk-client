@@ -66,6 +66,7 @@ const AttendanceModal = ({ cls, residencyId, canManage, tz, onClose, onChanged }
               {present.map((p) => (
                 <li key={p.userId} className="flex items-center gap-2 py-2.5">
                   <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink">{p.name}{p.markedAt && <span className="ml-2 text-[12.5px] font-normal text-ink-muted">{new Date(p.markedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz })}</span>}</span>
+                  {p.guideName && <Badge tone="neutral" size="sm">Guide: {p.guideName}</Badge>}
                   {p.isVisitor && <Badge tone="saffron" size="sm">Visitor{p.homeResidency ? ` · ${p.homeResidency}` : ''}</Badge>}
                   {p.flagged && <Badge tone="warning" size="sm">Far from centre{p.distanceM ? ` · ${p.distanceM >= 1000 ? `${(p.distanceM / 1000).toFixed(1)} km` : `${p.distanceM} m`}` : ''}</Badge>}
                   {p.source === 'new-member' && <Badge tone="gold" size="sm">New</Badge>}
