@@ -1,5 +1,5 @@
 import React from 'react'
-import { Inbox } from 'lucide-react'
+import { Home, Inbox, Phone, UserRound } from 'lucide-react'
 import { EmptyState } from '../../../components/common'
 import { Button, Card, Skeleton } from '../../../components/ui'
 import { useReveal } from '../../../hooks/useReveal'
@@ -22,6 +22,11 @@ const ManageBookings = ({ bookings, loading, onStatus }) => {
             <p className="mt-1 text-[13px] text-ink-muted">
               {b.userName || 'FOLK member'} &middot; {b.checkIn} &rarr; {b.checkOut} ({daysLabel(b)}) &middot; {guestLabel(b.guestCount)}{b.residencyName ? ` · ${b.residencyName}` : ''}
             </p>
+            <ul className="mt-2.5 flex flex-wrap gap-1.5">
+              <li className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-[12.5px] font-medium text-ink-soft"><Home size={13} aria-hidden="true" />{b.homeResidencyName ? `Lives at ${b.homeResidencyName}` : 'No residency yet'}</li>
+              <li className="inline-flex items-center gap-1.5 rounded-full bg-saffron-100 px-3 py-1 text-[12.5px] font-medium text-ink-soft"><UserRound size={13} aria-hidden="true" />{b.guideName ? `Guide: ${b.guideName}` : 'No guide assigned'}</li>
+              {b.userPhone && <li><a href={`tel:${String(b.userPhone).replace(/\s/g, '')}`} className="inline-flex items-center gap-1.5 rounded-full bg-blush px-3 py-1 text-[12.5px] font-medium text-ink-soft"><Phone size={13} aria-hidden="true" />{b.userPhone}</a></li>}
+            </ul>
             {b.notes && <p className="mt-1 text-[13px] italic text-ink-soft">&quot;{b.notes}&quot;</p>}
           </div>
           {normalize(b.status) === 'pending' && (
