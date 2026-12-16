@@ -15,8 +15,8 @@ const PriceBreakdown = ({ pricing, modes }) => {
       <Row label={`${inr(price)} × ${seats} traveller${seats === 1 ? '' : 's'}`} value={inr(total)} />
       {advance > 0 ? (
         <>
-          <Row label={`Advance now (${inr(advance)} / person)`} value={inr(payNow)} strong />
-          <div className="border-t border-line pt-2.5"><Row label="Balance before departure" value={inr(balance)} /></div>
+          <Row label={`Reservation now (${inr(advance)} / person)`} value={inr(payNow)} strong />
+          <div className="border-t border-line pt-2.5"><Row label="Balance, paid later" value={inr(balance)} /></div>
         </>
       ) : (
         <div className="border-t border-line pt-2.5"><Row label={totalLabel} value={inr(total)} strong /></div>

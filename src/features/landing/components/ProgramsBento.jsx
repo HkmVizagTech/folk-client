@@ -7,7 +7,7 @@ import { useSiteContent } from '../../../lib/siteContent';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
-const PHOTOS = ['program-sessions', 'program-workshops', 'program-youth', '', 'program-festivals', 'program-seva'];
+const PHOTOS = ['workshop-mind', 'workshop-classroom', 'program-youth', 'program-sadhana', 'program-festivals', 'seva-meals'];
 const TINTS = ['bg-saffron-50 text-saffron-dark', 'bg-sand text-navy', 'bg-sage text-leaf-dark', 'bg-blush text-coral-dark', 'bg-saffron-50 text-saffron-dark', 'bg-sand text-navy'];
 
 /** A program photo when the file exists in the media bucket; renders nothing otherwise, so a card never shows an empty frame. */
@@ -30,7 +30,7 @@ const Card = ({ program, index }) => {
   const { title, meta, description } = program;
   const Icon = program.Icon || ICONS[program.icon] || ICONS.sparkles;
   return (
-    <article data-reveal className="group flex flex-col rounded-[2rem] border border-line bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-saffron/40 hover:shadow-premium-xl sm:p-5">
+    <article data-reveal className="group flex h-full flex-col rounded-[2rem] border border-line bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-saffron/40 hover:shadow-premium-xl sm:p-5">
       <CardPhoto name={PHOTOS[index]} src={program.image} />
       <div className="flex items-center justify-between gap-3 px-1">
         <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${TINTS[index % TINTS.length]}`}><Icon size={20} aria-hidden="true" /></span>
@@ -60,7 +60,7 @@ const ProgramsBento = () => {
         </SiteLink>
       )}
     />
-    <div className="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3 lg:gap-5 [&>*]:mb-4 lg:[&>*]:mb-5 [&>*]:break-inside-avoid">
+    <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
       {programs.map((p, i) => <Card key={p.title + i} program={p} index={i} />)}
     </div>
   </LandingSection>

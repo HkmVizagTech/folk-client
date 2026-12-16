@@ -13,9 +13,9 @@ import { useSiteContent } from '../../../lib/siteContent';
 const SLOTS = {
   Festivals: ['gallery-festivals', photoUrl('program-festivals')],
   'Youth Programs': ['gallery-youth', photoUrl('program-youth')],
-  Seva: ['gallery-seva', photoUrl('program-seva')],
-  Workshops: ['gallery-workshops', photoUrl('program-workshops')],
-  'Kirtan Nights': ['gallery-kirtan'],
+  Seva: ['gallery-seva', photoUrl('seva-meals')],
+  Workshops: ['gallery-workshops', photoUrl('workshop-classroom')],
+  'Kirtan Nights': ['gallery-kirtan', photoUrl('club-chants')],
   Yatras: ['gallery-yatras', photoUrl('program-yatras')],
 };
 

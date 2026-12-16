@@ -43,7 +43,7 @@ export const PILLARS = [
 
 export const PROGRAMS = [
   { title: 'The Weekly FOLK Class', meta: 'Weekly', Icon: Users, description: 'A Bhagavad-gita discussion, kirtan and an open question hour, closed with prasadam. This is the heart of FOLK, and the easiest first step: come once, with no commitment.' },
-  { title: 'Mind & Life Workshops', meta: 'Workshops', Icon: BookOpen, description: 'Practical sessions on managing the mind, focus, stress and choices, drawn from the Gita. The format FOLK clubs across India are known for.' },
+  { title: 'Mind & Life Workshops', meta: 'Workshops', Icon: BookOpen, description: 'Two-hour sessions on the mind, relationships, habits and diet, drawn from time-tested Vedic wisdom: self-management, the power of choice, karma and habits for happiness. The format FOLK clubs across India are known for.' },
   { title: 'Residency Classes', meta: 'Weekly, near you', Icon: Home, description: 'Each FOLK residency runs one class a week on a fixed day. Scan its QR to mark attendance, and visit any residency when you are in that part of the city.' },
   { title: 'Daily Sadhana', meta: 'Daily', Icon: Flame, description: 'Chant the Hare Krishna maha-mantra on a 108-bead mala: sixteen rounds is a full day. Log your rounds in the app and let your guide cheer you on.' },
   { title: 'Festivals', meta: 'Year-round', Icon: Sparkles, description: 'Janmashtami, Gaura Purnima, Radhashtami, Govardhan Puja and Gita Jayanti, celebrated with kirtan, abhisheka and a feast for everyone.' },

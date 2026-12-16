@@ -8,7 +8,7 @@ export const getTripContent = (trip) => ({
   highlights: list(trip.highlights),
   inclusions: list(trip.inclusions),
   exclusions: list(trip.exclusions),
-  gallery: list(trip.gallery).slice(0, 6),
+  gallery: list(trip.gallery).slice(0, 12),
   locations: normaliseLocations(trip.locations),
   itinerary: list(trip.itinerary).slice().sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)),
 })

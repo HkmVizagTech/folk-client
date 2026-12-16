@@ -37,7 +37,12 @@ const StaySection = ({ onLoginClick }) => {
 
     <div className="mt-12 grid gap-6 lg:grid-cols-5">
       <div data-reveal className="flex flex-col overflow-hidden rounded-[2rem] border border-line bg-white lg:col-span-2">
-        <Photo name={data?.photo ? undefined : 'stay-main'} fallback={data?.photo} alt="Temple guest rooms and courtyard" position="72% 60%" className="aspect-[4/3] w-full" />
+        <div className="relative">
+          <Photo name={data?.photo ? undefined : 'residency-room'} fallback={data?.photo} alt="Residents in a simple, clean temple-stay room" position="center 40%" className="aspect-[4/3] w-full" />
+          {!data?.photo && (
+            <Photo name="residency-dining" alt="Residents sharing a sattvic prasadam meal" position="center 40%" className="absolute bottom-3 right-3 aspect-[4/3] w-[38%] overflow-hidden rounded-2xl border-4 border-white shadow-premium-sm" />
+          )}
+        </div>
         <div className="flex flex-1 flex-col p-7 sm:p-8">
           <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">Temple stay</p>
           <h3 className="mt-2 text-[clamp(1.4rem,2.4vw,1.8rem)] font-semibold leading-[1.2] tracking-tight text-ink">

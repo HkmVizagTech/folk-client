@@ -10,7 +10,7 @@ const images = (t) => [t.coverImage, ...(Array.isArray(t.gallery) ? t.gallery : 
  * Yatras that have already happened, kept as a memory wall: each journey with its cover, dates, how many joined and
  * how many photos the team uploaded, then a Pinterest-style wall of those photos. Every tile opens that yatra.
  */
-const PastJourneys = ({ trips, onOpen }) => {
+const PastJourneys = ({ trips, onOpen, copy }) => {
   const wall = useMemo(() => trips.slice(0, 8).flatMap((t) => images(t).slice(1).map((src) => ({ src, trip: t }))).slice(0, 18), [trips])
   if (!trips.length) return null
 
@@ -24,8 +24,8 @@ const PastJourneys = ({ trips, onOpen }) => {
   return (
     <section data-reveal className="mt-20" aria-labelledby="past-title">
       <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-saffron-dark">Memories</p>
-      <h2 id="past-title" className="mt-1.5 text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-ink">Past journeys</h2>
-      <p className="mt-2 max-w-2xl text-[15px] text-ink-muted">Where the crew has been. Every finished yatra keeps its photos here.</p>
+      <h2 id="past-title" className="mt-1.5 text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-ink">{copy.pastTitle}</h2>
+      <p className="mt-2 max-w-2xl text-[15px] text-ink-muted">{copy.pastBody}</p>
 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {trips.slice(0, 9).map((t) => {

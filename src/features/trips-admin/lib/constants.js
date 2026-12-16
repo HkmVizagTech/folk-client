@@ -2,7 +2,7 @@ export const TRIP_STATUSES = ['draft', 'upcoming', 'ongoing', 'completed', 'canc
 export const REG_STATUSES = ['pending', 'confirmed', 'waitlisted', 'cancelled']
 
 // Images live in the R2 bucket and the trip document only holds their URLs.
-export const GALLERY_MAX = 3
+export const GALLERY_MAX = 12
 
 export const UPLOAD_PHASE_LABEL = {
   compressing: 'Compressing…',
@@ -22,6 +22,13 @@ export const EMPTY_FORM = {
   title: '',
   subtitle: '',
   location: '',
+  // Where the group sets off from; the route on the Yatras page starts here.
+  departFrom: '',
+  // Same yatra every year? Give every edition the same series name and they link together.
+  series: '',
+  // Heading and intro of the past-editions section; blank = a generic one built from the place name.
+  editionsTitle: '',
+  editionsIntro: '',
   description: '',
   coverImage: '',
   gallery: [],
@@ -32,6 +39,7 @@ export const EMPTY_FORM = {
   // What the yatra really costs when the temple subsidises it; shown struck through.
   originalPrice: '',
   advanceAmount: '',
+  balanceDueDate: '',
   capacity: '',
   // 'Boys only', 'Girls only', or blank when everybody is welcome.
   eligibility: '',
@@ -42,6 +50,8 @@ export const EMPTY_FORM = {
   cashPaymentEnabled: false,
   highlights: [],
   itinerary: [],
+  // Extra questions and answers shown on the trip page, after the standard ones.
+  faqs: [],
   locations: [],
   inclusions: [],
   exclusions: [],

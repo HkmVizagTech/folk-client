@@ -1,7 +1,7 @@
-import { Ban, Banknote, CheckCircle2, Clock3, CreditCard, Phone, ShieldCheck, Users, X } from 'lucide-react'
+import { Ban, Banknote, CheckCircle2, Clock3, CreditCard, ShieldCheck, Users, X } from 'lucide-react'
 import { Button } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
-import { inr, plural } from '../../trips/lib/format'
+import { formatLong, inr, plural } from '../../trips/lib/format'
 import { statusOf } from '../lib/registration'
 import { telHref } from '../lib/content'
 import TravellerDetails from './TravellerDetails'
@@ -27,75 +27,107 @@ const StatusCard = ({ registration }) => {
   )
 }
 
-/** Payment truth: online = a verified `payments` doc; cash = `cashCollected`, written by staff only. */
-const PaymentCard = ({ registration, payment, isPaid, isCashRegistration, isCashCollected, isSettled, onlineAvailable, contactPhone }) => {
-  const tone = isSettled ? 'green' : isCashRegistration ? 'emerald' : 'amber'
-  const styles = {
-    green: { box: 'border-emerald-200 bg-emerald-50', chip: 'bg-emerald-600', text: 'text-emerald-800' },
-    emerald: { box: 'border-emerald-200 bg-emerald-50/70', chip: 'bg-emerald-500', text: 'text-emerald-800' },
-    amber: { box: 'border-amber-200 bg-amber-50', chip: 'bg-amber-500', text: 'text-amber-800' },
-  }[tone]
-  const Icon = isSettled ? ShieldCheck : isCashRegistration ? Banknote : Clock3
+const Money = ({ label, value, strong, tone }) => (
+  <div className="flex items-center justify-between gap-3 text-[14px]">
+    <span className="text-ink-muted">{label}</span>
+    <span className={cn('font-semibold', strong ? 'text-[16px]' : '', tone || 'text-ink')}>{value}</span>
+  </div>
+)
 
-  const title = isCashRegistration ? (isCashCollected ? 'Cash received' : 'Cash: pending collection') : (isPaid ? 'Payment received' : 'Payment pending')
-  const body = isCashRegistration
-    ? (isCashCollected
-      ? 'The yatra team has recorded your cash payment.'
-      : `Pay ${inr(registration.amountDue)} at the FOLK office. Staff confirm your seat once the cash is received.`)
-    : (isPaid
-      ? `${inr(payment.amount)} confirmed by our server.`
-      : registration.paymentOrderId
-        ? 'We have not seen a confirmed payment for this booking yet.'
-        : onlineAvailable
-          ? 'No online payment started. Staff will collect it, or you can pay online.'
-          : 'The yatra team will confirm your seat and arrange payment with you.')
+/** Payment truth: online = verified `payments` docs; cash = what staff recorded. Shows fee, paid and balance. */
+const PaymentCard = ({ ledger, trip, onlineAvailable, cashAvailable, reservation }) => {
+  const { total, paid, balance, settled, part } = ledger
+  const title = settled ? 'Paid in full' : part ? 'Seat reserved' : 'Payment pending'
+  const tone = settled ? { box: 'border-emerald-200 bg-emerald-50', chip: 'bg-emerald-600', text: 'text-emerald-800' }
+    : part ? { box: 'border-saffron/30 bg-saffron-50', chip: 'bg-saffron', text: 'text-saffron-dark' }
+      : { box: 'border-amber-200 bg-amber-50', chip: 'bg-amber-500', text: 'text-amber-800' }
+  const Icon = settled ? ShieldCheck : part ? CheckCircle2 : Clock3
+  const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0
+  const due = trip.balanceDueDate ? formatLong(trip.balanceDueDate) : ''
+  const how = [onlineAvailable && 'online', cashAvailable && 'in cash at the FOLK office'].filter(Boolean).join(' or ')
 
   return (
-    <div className={cn('user-text-box flex items-start gap-3 rounded-2xl border p-4', styles.box)}>
-      <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', styles.chip)}><Icon size={18} /></span>
-      <div className="min-w-0">
-        <p className={cn('user-text text-[15px] font-semibold', styles.text)}>{title}</p>
-        <p className="user-text mt-0.5 text-[14px] leading-snug text-ink-muted">{body}</p>
-        {isCashRegistration && !isCashCollected && contactPhone && (
-          <a href={telHref(contactPhone)} className={cn('mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold hover:underline', styles.text)}>
-            <Phone size={14} className="shrink-0" /> {contactPhone}
-          </a>
-        )}
+    <div className={cn('user-text-box rounded-2xl border p-4', tone.box)}>
+      <div className="flex items-start gap-3">
+        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', tone.chip)}><Icon size={18} /></span>
+        <div className="min-w-0">
+          <p className={cn('user-text text-[15px] font-semibold', tone.text)}>{title}</p>
+          <p className="user-text mt-0.5 text-[13.5px] leading-snug text-ink-muted">
+            {settled
+              ? 'Every rupee is received. See you on the yatra.'
+              : part
+                ? `Your seat is held with ${inr(paid)}. ${how ? `Pay the balance ${how}` : 'The team will arrange the balance with you'}${due ? `, by ${due}` : ', before departure'}.`
+                : reservation > 0 && reservation < total
+                  ? `Reserve your seat with ${inr(reservation)}${how ? `, ${how}` : ''}. The balance can follow later.`
+                  : 'The yatra team will confirm your seat and arrange payment with you.'}
+          </p>
+        </div>
       </div>
+      {total > 0 && (
+        <div className="mt-3.5 space-y-2.5 rounded-xl bg-white/80 p-3.5">
+          <div className="h-2 overflow-hidden rounded-full bg-ink/10" role="img" aria-label={`${pct}% paid`}>
+            <div className={cn('h-full rounded-full', settled ? 'bg-emerald-500' : 'bg-saffron')} style={{ width: `${pct}%` }} />
+          </div>
+          <Money label="Total fee" value={inr(total)} />
+          <Money label="Paid so far" value={inr(paid)} tone="text-emerald-700" />
+          <div className="border-t border-line pt-2.5"><Money label="Balance" value={inr(balance)} strong tone={balance > 0 ? 'text-saffron-dark' : 'text-emerald-700'} /></div>
+        </div>
+      )}
     </div>
   )
 }
 
 /** The signed-in devotee's booking: status, payment, travel details and the actions that apply. */
 const RegistrationSummary = ({
-  registration, trip, payment, isPaid, isCashRegistration, isCashCollected, isSettled, onlineAvailable, price, blockedReason,
+  registration, trip, ledger, reservation, onlineAvailable, cashAvailable, blockedReason,
   payingExisting, onPayExisting, onBookMore, cancelling, onCancel,
 }) => {
-  const pending = statusOf(registration) === 'pending'
+  const status = statusOf(registration)
+  const live = status === 'pending' || status === 'confirmed'
+  const balance = ledger.balance
+  // Mirrors the server: first payment is the reservation, after that the whole balance.
+  const next = ledger.paid < reservation ? reservation - ledger.paid : balance
+  const showFull = next < balance
   return (
     <div className="space-y-3">
       <StatusCard registration={registration} />
-      <PaymentCard
-        registration={registration} payment={payment} isPaid={isPaid} isCashRegistration={isCashRegistration}
-        isCashCollected={isCashCollected} isSettled={isSettled} onlineAvailable={onlineAvailable} contactPhone={trip.contactPhone}
-      />
-      <TravellerDetails registration={registration} tripTitle={trip.title} />
+      <PaymentCard ledger={ledger} trip={trip} onlineAvailable={onlineAvailable} cashAvailable={cashAvailable} reservation={reservation} />
 
-      {pending && (
-        <>
-          {!isSettled && !isCashRegistration && onlineAvailable && (
-            <Button size="lg" className="w-full" onClick={onPayExisting} loading={payingExisting}>
-              {!payingExisting && <CreditCard size={17} />}
-              {payingExisting ? 'Opening payment…' : `Pay ${inr(price * (parseInt(registration.seats, 10) || 1))} now`}
+      {live && balance > 0 && onlineAvailable && (
+        <div className="space-y-2">
+          <Button size="lg" className="w-full" onClick={() => onPayExisting(false)} loading={payingExisting}>
+            {!payingExisting && <CreditCard size={17} />}
+            {payingExisting ? 'Opening payment…' : ledger.paid > 0 ? `Pay balance ${inr(next)} online` : `Pay ${inr(next)} online`}
+          </Button>
+          {showFull && (
+            <Button variant="secondary" className="w-full" onClick={() => onPayExisting(true)} disabled={payingExisting}>
+              Pay the full {inr(balance)} now
             </Button>
           )}
-          {!isSettled && price > 0 && !blockedReason && (
+        </div>
+      )}
+      {live && balance > 0 && cashAvailable && (
+        <p className="user-text flex items-start gap-2 rounded-xl bg-paper p-3 text-[13.5px] leading-snug text-ink-muted">
+          <Banknote size={16} className="mt-0.5 shrink-0 text-emerald-600" />
+          <span>Prefer cash? Hand {inr(ledger.paid > 0 ? balance : next)} to the yatra team at the FOLK office and they will record it.
+            {trip.contactPhone && <> Call <a href={telHref(trip.contactPhone)} className="font-semibold text-ink underline">{trip.contactPhone}</a>.</>}</span>
+        </p>
+      )}
+
+      <TravellerDetails registration={registration} tripTitle={trip.title} />
+
+      {status === 'pending' && (
+        <>
+          {balance > 0 && !blockedReason && ledger.paid === 0 && (
             <Button variant="dark" size="lg" className="w-full" onClick={onBookMore}><CreditCard size={17} /> Book more seats</Button>
           )}
-          <Button variant="ghost" className="w-full text-red-600 hover:bg-red-50 hover:text-red-700" onClick={onCancel} loading={cancelling}>
-            {!cancelling && <X size={16} />}
-            {cancelling ? 'Cancelling…' : 'Cancel registration'}
-          </Button>
+          {ledger.paid === 0 && (
+            <Button variant="ghost" className="w-full text-red-600 hover:bg-red-50 hover:text-red-700" onClick={onCancel} loading={cancelling}>
+              {!cancelling && <X size={16} />}
+              {cancelling ? 'Cancelling…' : 'Cancel registration'}
+            </Button>
+          )}
+          {ledger.paid > 0 && <p className="text-center text-[13px] text-ink-muted">Paid seats are changed by the yatra team. Message them to cancel or change.</p>}
         </>
       )}
 

@@ -1,4 +1,5 @@
 import ResidenciesList from '../../landing/components/ResidenciesList';
+import WhyResidency from '../../landing/components/WhyResidency';
 import StaySection from '../../landing/components/StaySection';
 import DevotionBand from '../../landing/components/devotional/DevotionBand';
 import JoinCta from '../../landing/components/JoinCta';
@@ -14,6 +15,7 @@ const banner = {
 const ResidencyPage = ({ onLoginClick }) => (
   <PublicPage banner={banner}>
     <ResidenciesList />
+    <WhyResidency />
     <StaySection onLoginClick={onLoginClick} />
     <DevotionBand />
     <JoinCta onLoginClick={onLoginClick} />

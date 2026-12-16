@@ -40,8 +40,11 @@ const PricingSection = () => {
         <Field label="Actual cost (₹)" hint="Shown struck through">
           <NumberInput value={form.originalPrice} onChange={(v) => setField('originalPrice', v)} placeholder="1300" />
         </Field>
-        <Field label="Advance (₹)" hint="0 = full payment only" error={err('advanceAmount')}>
-          <NumberInput value={form.advanceAmount} onChange={(v) => setField('advanceAmount', v)} placeholder="2000" />
+        <Field label="Reservation amount (₹ per person)" hint="Pay this to hold a seat, e.g. 500 or 1000. The rest is paid later, online or in cash. 0 = full payment only." error={err('advanceAmount')}>
+          <NumberInput value={form.advanceAmount} onChange={(v) => setField('advanceAmount', v)} placeholder="1000" />
+        </Field>
+        <Field label="Balance due by" hint="Shown to travellers who have only reserved. Optional.">
+          <Input type="date" value={form.balanceDueDate} onChange={(e) => setField('balanceDueDate', e.target.value)} />
         </Field>
         <Field label="Capacity (seats)" error={err('capacity')}>
           <NumberInput value={form.capacity} onChange={(v) => setField('capacity', v)} placeholder="45" />

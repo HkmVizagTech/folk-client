@@ -34,11 +34,16 @@ const Hero = ({ onLoginClick }) => {
           </div>
 
           <div data-hero="art" className="lg:col-span-6">
-            <div className="relative mx-auto max-w-[440px] lg:ml-auto">
-              <Photo name="hero-main" fallback="/krishna_toy.png" alt="A brass lamp glowing among marigolds and lotus buds in a temple courtyard" priority className="aspect-[4/5] w-full rounded-[2.5rem] border-[6px] border-white shadow-premium-xl" position="center 72%" />
-              <div className="absolute -bottom-4 left-4 flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-premium-xl">
-                <span className="text-[12px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink-muted">Weekly FOLK class<br />Gita · kirtan · prasadam</span>
+            {/* Photo collage: every photo keeps its own 3:2 frame, so nothing is cropped away. */}
+            <div className="mx-auto grid w-full max-w-[560px] grid-cols-2 gap-3 sm:gap-4 lg:ml-auto">
+              <div className="relative col-span-2">
+                <Photo name="program-festivals" fallback="/krishna_toy.png" alt="Young devotees dancing and playing mridanga and karatalas at a temple festival" priority className="aspect-[3/2] w-full rounded-[2rem] border-[5px] border-white shadow-premium-xl" position="center" />
+                <div className="absolute bottom-3 left-3 rounded-2xl bg-white px-4 py-2.5 shadow-premium-xl sm:bottom-4 sm:left-4">
+                  <span className="text-[11.5px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink-muted">Weekly FOLK class<br />Gita · kirtan · prasadam</span>
+                </div>
               </div>
+              <Photo name="program-sadhana" fallback="/krishna_toy.png" alt="A young man chanting japa on a rooftop at sunrise" className="aspect-[3/2] w-full rounded-[1.75rem] border-[5px] border-white shadow-premium-xl" position="center" />
+              <Photo name="weekly-class" fallback="/krishna_toy.png" alt="Youth listening to a Bhagavad-gita class at the weekly FOLK session" className="mt-6 aspect-[3/2] w-full rounded-[1.75rem] border-[5px] border-white shadow-premium-xl" position="center" />
             </div>
           </div>
         </div>

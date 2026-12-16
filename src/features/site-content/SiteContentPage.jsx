@@ -3,6 +3,7 @@ import { CalendarDays, Compass, ExternalLink } from 'lucide-react'
 import { Page, PageHeader } from '../../components/common'
 import { Tabs } from '../../components/ui'
 import { PROGRAMS, GALLERY_TILES, STAY_INFO, ICONS } from '../landing/lib/content'
+import { YATRA_COPY } from '../trips/lib/copy'
 import SectionEditor from './SectionEditor'
 
 const iconKey = (Icon) => Object.keys(ICONS).find((k) => ICONS[k] === Icon) || ''
@@ -14,6 +15,8 @@ const D_RESIDENCY = { eyebrow: 'Accommodation', headline: 'Stay close to', accen
   body: 'Visiting for a festival, a camp or a weekend of seva? Members can request a temple stay in a couple of taps and track the approval in the app.',
   cardTitle: 'A simple room, a full morning program.', cardBody: 'Check rooms, facilities and availability, then send your request. Approvals come straight back to your phone.', ctaLabel: 'Request accommodation',
   cards: STAY_INFO.map((c) => ({ title: c.title, description: c.description, icon: iconKey(c.Icon), active: true })) }
+
+const D_YATRAS = { ...YATRA_COPY, items: YATRA_COPY.items.map((s) => ({ ...s, active: true })) }
 
 const Shortcut = ({ icon: Icon, title, body, onClick }) => (
   <button type="button" onClick={onClick} className="flex w-full items-center gap-4 rounded-3xl bg-saffron-100 p-5 text-left transition-transform hover:-translate-y-0.5">
@@ -43,6 +46,7 @@ const SiteContentPage = ({ setActiveTab }) => (
         <Tabs.Trigger value="programs">Programs</Tabs.Trigger>
         <Tabs.Trigger value="gallery">Gallery</Tabs.Trigger>
         <Tabs.Trigger value="residency">Residency</Tabs.Trigger>
+        <Tabs.Trigger value="yatras">Yatras page</Tabs.Trigger>
       </Tabs.List>
       <Tabs.Panel value="programs">
         <SectionEditor id="programs" heading="Programs page" defaults={D_PROGRAMS} items={{ key: 'items', keys: ['meta', 'description', 'icon', 'image'], noun: 'program', max: 12, fields: { meta: true, icon: true, image: true, text: 'description' } }} />
@@ -52,6 +56,21 @@ const SiteContentPage = ({ setActiveTab }) => (
       </Tabs.Panel>
       <Tabs.Panel value="residency">
         <SectionEditor id="residency" heading="Residency page" defaults={D_RESIDENCY} extra={{ eyebrow: true, feature: true }} items={{ key: 'cards', keys: ['description', 'icon'], noun: 'info card', max: 8, fields: { icon: true, text: 'description' } }} />
+      </Tabs.Panel>
+      <Tabs.Panel value="yatras">
+        <SectionEditor
+          id="yatras" heading="Yatras page wording (the upcoming list heading)" defaults={D_YATRAS}
+          extra={{ more: [
+            { key: 'stepsTitle', label: '"How it works" title', max: 100 },
+            { key: 'pastTitle', label: 'Past journeys title', max: 100 },
+            { key: 'pastBody', label: 'Past journeys text', max: 400, area: true },
+            { key: 'ctaTitle', label: 'Group yatra card title', max: 120 },
+            { key: 'ctaBody', label: 'Group yatra card text', max: 400, area: true },
+            { key: 'ctaLabel', label: 'Group yatra button label', max: 40 },
+          ] }}
+          items={{ key: 'items', keys: ['description'], noun: 'step', max: 8, fields: { text: 'description' } }}
+        />
+        <p className="mt-3 text-[13px] text-ink-muted">Yatra names, prices, photos, places and dates are edited per yatra under Yatras.</p>
       </Tabs.Panel>
     </Tabs>
   </Page>

@@ -56,13 +56,13 @@ export const summarizeRegistrations = (regs, resolve) => {
       confirmed += 1
       seats += toInt(r.seats) || 1
     }
-    if (pay.state === 'online_paid') {
-      online += pay.amount > 0 ? pay.amount : due
-    } else if (pay.state === 'cash_collected') {
-      cash += pay.amount > 0 ? pay.amount : due
-    } else if (status !== 'cancelled' && pay.state !== 'checking') {
-      pending += due
-      if (pay.state === 'cash_pending') cashToCollect += 1
+    // Money in hand counts whether it is a part payment or the lot; what is left counts as pending.
+    online += pay.onlineAmount || 0
+    cash += pay.cashAmount || 0
+    if (status !== 'cancelled' && pay.state !== 'checking') {
+      const left = pay.state === 'online_paid' || pay.state === 'cash_collected' ? 0 : Math.max(0, (pay.balance ?? due))
+      pending += left
+      if (pay.state === 'cash_pending' || pay.state === 'part_cash') cashToCollect += 1
     }
   })
   return { total: regs.length, confirmed, seats, collected: online + cash, online, cash, pending, cashToCollect }

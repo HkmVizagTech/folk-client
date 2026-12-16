@@ -297,10 +297,7 @@
 /* ---- Light, bright surfaces ---- */
 @layer components {
   .hero-light {
-    background:
-      radial-gradient(60% 55% at 88% 0%, rgb(var(--c-marigold) / 0.18), transparent 62%),
-      radial-gradient(55% 60% at 0% 100%, rgb(var(--c-saffron) / 0.07), transparent 62%),
-      linear-gradient(180deg, #FFFCF7 0%, #FBF4EA 100%);
+    background: rgb(var(--c-saffron-50));
   }
   .panel-soft {
     background:

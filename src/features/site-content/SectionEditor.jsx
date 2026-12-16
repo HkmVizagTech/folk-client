@@ -72,6 +72,17 @@ const SectionEditor = ({ id, defaults, heading, items: itemCfg, extra }) => {
           <Field label="Highlighted second line" hint="Shown in colour after the title"><Input value={state.accent || ''} maxLength={100} onChange={(e) => patch({ accent: e.target.value })} /></Field>
         </div>
         <Field label="Intro text"><Textarea value={state.body || ''} maxLength={400} className="min-h-[84px]" onChange={(e) => patch({ body: e.target.value })} /></Field>
+        {extra?.more?.length > 0 && (
+          <div className="space-y-4 border-t border-line pt-4">
+            {extra.more.map((f) => (
+              <Field key={f.key} label={f.label} hint={f.hint}>
+                {f.area
+                  ? <Textarea value={state[f.key] || ''} maxLength={f.max || 400} className="min-h-[72px]" onChange={(e) => patch({ [f.key]: e.target.value })} />
+                  : <Input value={state[f.key] || ''} maxLength={f.max || 100} onChange={(e) => patch({ [f.key]: e.target.value })} />}
+              </Field>
+            ))}
+          </div>
+        )}
         {extra?.feature && (
           <div className="space-y-4 border-t border-line pt-4">
             <p className="text-[12px] font-bold uppercase tracking-label text-ink-muted">Main card</p>

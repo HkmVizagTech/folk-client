@@ -6,5 +6,5 @@ export const MODAL_SECTIONS = [
   { key: 'media', label: 'Media', icon: ImageIcon },
   { key: 'itinerary', label: 'Itinerary', icon: ListOrdered },
   { key: 'locations', label: 'Locations', icon: MapPin },
-  { key: 'inclusions', label: 'Inclusions', icon: Layers },
+  { key: 'inclusions', label: 'Inclusions & FAQ', icon: Layers },
 ]

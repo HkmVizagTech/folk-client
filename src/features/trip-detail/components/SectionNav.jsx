@@ -34,15 +34,15 @@ const SectionNav = ({ items, topClass = 'top-4' }) => {
   }
 
   return (
-    <nav aria-label="On this page" className={cn('sticky z-30 -mx-4 border-b border-line bg-white px-4 sm:mx-0 sm:px-0', topClass)}>
-      <ul className="scrollbar-hide flex gap-6 overflow-x-auto sm:gap-8">
+    <nav aria-label="On this page" className={cn('sticky z-30 -mx-4 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0', topClass)}>
+      <ul className="scrollbar-hide flex gap-2 overflow-x-auto">
         {items.map((i) => (
           <li key={i.id} className="shrink-0">
             <a
               href={`#${i.id}`}
               onClick={(e) => go(e, i.id)}
               aria-current={active === i.id ? 'true' : undefined}
-              className={cn('relative inline-flex min-h-[48px] items-center text-[14.5px] font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors', active === i.id ? 'text-navy after:bg-navy' : 'text-ink-muted after:bg-transparent hover:text-ink')}
+              className={cn('inline-flex min-h-[44px] items-center rounded-full px-5 text-[14.5px] font-semibold transition-colors', active === i.id ? 'bg-navy text-white' : 'bg-sand text-ink-muted hover:text-ink')}
             >
               {i.label}
             </a>

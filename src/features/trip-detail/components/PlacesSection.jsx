@@ -37,7 +37,7 @@ const PlaceRow = ({ loc, i, tripTitle }) => {
       <div className={`flex min-w-0 flex-col justify-center p-5 sm:p-7 lg:col-span-5 lg:p-8 ${flip ? 'lg:order-1' : ''}`}>
         <div className="flex items-center gap-3">
           <Index i={i} className="shrink-0 text-[15px] font-semibold text-saffron-dark" />
-          <span className="h-px flex-1 bg-gradient-to-r from-marigold/70 to-transparent" aria-hidden="true" />
+          <span className="h-px flex-1 bg-line" aria-hidden="true" />
         </div>
         <h3 className="user-text mt-3 text-[24px] font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{loc.name || `Stop ${i + 1}`}</h3>
         {loc.description && <p className="user-text mt-3 whitespace-pre-line text-[15px] leading-[1.75] text-ink-muted">{loc.description}</p>}

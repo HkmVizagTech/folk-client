@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal } from '../../../components/ui';
 import { ArrowUpRight, Check, Phone, Users, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin } from 'lucide-react';
 import { callApi } from '../../../lib/api';
+import { photoUrl } from '../../../lib/media';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
@@ -23,7 +24,8 @@ const photosOf = (r) => [...new Set([r.coverImage, ...(r.gallery || [])].filter(
 
 /** The full story of one residency: a photo gallery, what the class is, where it is and when it next meets. */
 const Detail = ({ r, tone }) => {
-  const photos = photosOf(r);
+  const own = photosOf(r);
+  const photos = own.length ? own : [photoUrl('residency-room')];
   const [i, setI] = useState(0);
   const when = classWhen(r);
   const step = (d) => setI((x) => (x + d + photos.length) % photos.length);
@@ -113,6 +115,8 @@ const Card = ({ r, tone, onOpen }) => {
   const d = c ? new Date(c.startsAt) : null;
   const day = d ? new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: r.timezone }).format(d) : null;
   const time = d ? new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: r.timezone }).format(d) : null;
+  const cover = r.coverImage || photoUrl('residency-room');
+  const count = photosOf(r).length;
   return (
     <article
       data-reveal
@@ -121,21 +125,16 @@ const Card = ({ r, tone, onOpen }) => {
       aria-label={`${r.name}: view details`}
       onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
-      className="group flex cursor-pointer flex-col rounded-[2rem] border border-line bg-white p-3 transition-shadow hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-line bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
     >
-      <div className={`relative h-56 overflow-hidden rounded-3xl ${tone}`}>
-        {r.coverImage ? (
-          <img src={r.coverImage} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        ) : (
-          <Home size={88} strokeWidth={1.1} className="absolute inset-0 m-auto text-ink/15" aria-hidden="true" />
-        )}
-        {photosOf(r).length > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-premium-sm">{photosOf(r).length} photos</span>}
+      <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl ${tone}`}>
+        <img src={cover} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark shadow-premium-sm">Weekly class</span>
+        {count > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-premium-sm">{count} photos</span>}
       </div>
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-0 sm:px-5 sm:pb-5">
-        <span className="relative z-10 -mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-white ring-4 ring-white"><MapPin size={22} aria-hidden="true" /></span>
-        <h3 className="user-text mt-3 text-[21px] font-semibold leading-snug tracking-tight text-ink">{r.name}</h3>
-        {r.address && <p className="user-text mt-1.5 text-[14.5px] leading-6 text-ink-muted">{r.address}</p>}
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4 sm:pb-4">
+        <h3 className="user-text text-[21px] font-semibold leading-snug tracking-tight text-ink">{r.name}</h3>
+        {r.address && <p className="user-text mt-1.5 flex items-start gap-1.5 text-[14.5px] leading-6 text-ink-muted"><MapPin size={16} className="mt-1 shrink-0 text-saffron-dark" aria-hidden="true" />{r.address}</p>}
 
         {(r.rentFrom !== null || r.sharing) && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink">
@@ -144,30 +143,29 @@ const Card = ({ r, tone, onOpen }) => {
           </p>
         )}
         {r.amenities?.length > 0 && (
-          <p className="mt-3 text-[13.5px] leading-6 text-ink-muted">{r.amenities.slice(0, 3).join(' · ')}{r.amenities.length > 3 ? ` · +${r.amenities.length - 3} more` : ''}</p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {r.amenities.slice(0, 4).map((a) => <li key={a} className="rounded-full bg-paper px-2.5 py-1 text-[12.5px] font-medium text-ink-soft">{a}</li>)}
+            {r.amenities.length > 4 && <li className="rounded-full bg-paper px-2.5 py-1 text-[12.5px] font-medium text-ink-soft">+{r.amenities.length - 4}</li>}
+          </ul>
         )}
 
-        <div className={`mt-5 flex items-center gap-4 rounded-2xl p-4 ${tone}`}>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-navy"><CalendarClock size={20} aria-hidden="true" /></span>
-          {c ? (
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Next class</p>
-              <p className="text-[16px] font-semibold leading-tight text-ink">{day}</p>
-              <p className="text-[14px] font-medium text-ink-soft">{time}</p>
-            </div>
-          ) : (
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Next class</p>
-              <p className="text-[15px] font-semibold leading-snug text-ink">Day to be announced</p>
-            </div>
-          )}
+        <div className="flex-1" />
+        <div className={`mt-5 flex items-center gap-3.5 rounded-2xl p-3.5 ${tone}`}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-saffron-dark"><CalendarClock size={19} aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Next class</p>
+            <p className="text-[15px] font-semibold leading-snug text-ink">{c ? `${day}, ${time}` : 'Day to be announced'}</p>
+          </div>
         </div>
 
-        {r.mapUrl && (
-          <a href={r.mapUrl} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-navy px-6 text-[14.5px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]">
-            Get directions <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
-        )}
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <span className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full bg-saffron-100 px-4 text-[14px] font-semibold text-ink transition group-hover:bg-saffron/30">View details</span>
+          {r.mapUrl ? (
+            <a href={r.mapUrl} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]">
+              Directions <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ) : <span />}
+        </div>
       </div>
     </article>
   );

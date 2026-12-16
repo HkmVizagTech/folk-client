@@ -5,7 +5,7 @@ import { useSplitReveal } from '../../../hooks/useSplitReveal';
 import Photo from '../../../components/ui/Photo';
 import { PILLARS } from '../lib/content';
 
-const PILLAR_PHOTOS = ['program-sessions', 'program-youth', 'program-seva', 'program-yatras'];
+const PILLAR_PHOTOS = ['guide-mentor', 'program-sadhana', 'seva-meals', 'program-yatras'];
 
 /**
  * Four pillars as a pinned scroll story. On desktop the section holds the
@@ -59,43 +59,51 @@ const PillarsSection = ({ onLoginClick }) => {
             <p className="mt-5 max-w-md text-[16px] leading-relaxed text-ink-muted">
               Guidance, daily practice, service and the calendar. Each one holds the others up, which is why we do not run them separately.
             </p>
-            <div className="mt-10 hidden items-center gap-5 lg:flex" aria-hidden="true">
-              <div className="relative h-40 w-px bg-ink/10">
+            <div className="mt-10 hidden items-stretch gap-5 lg:flex" aria-hidden="true">
+              <div className="relative w-px self-stretch bg-ink/10">
                 <div data-fill className="absolute inset-x-0 top-0 h-full origin-top scale-y-[0.02] bg-saffron" />
               </div>
-              <div className="flex h-40 flex-col justify-between">
-                {PILLARS.map((p) => (
-                  <span key={p.title} data-tick className="block h-2.5 w-2.5 origin-left rounded-full bg-marigold opacity-35" />
+              <ul className="flex flex-col gap-4 py-0.5">
+                {PILLARS.map((p, i) => (
+                  <li key={p.title} className="flex items-center gap-3">
+                    <span data-tick className="block h-2.5 w-2.5 origin-left rounded-full bg-saffron opacity-35" />
+                    <span className="text-[14px] font-semibold text-ink-soft">0{i + 1} · {p.title}</span>
+                  </li>
                 ))}
-              </div>
-              <p className="font-display text-[44px] font-semibold leading-none text-ink">
+              </ul>
+              <p className="ml-auto self-end font-display text-[44px] font-semibold leading-none text-ink">
                 <span data-count>01</span><span className="text-[20px] text-ink/30"> / 0{PILLARS.length}</span>
               </p>
             </div>
           </div>
 
-          <div className="relative grid gap-5 lg:col-span-7 lg:block lg:h-[500px]">
+          <div className="relative grid gap-5 lg:col-span-7 lg:block lg:h-[540px]">
             {PILLARS.map(({ title, body, Icon }, i) => (
               <article
                 key={title}
                 data-pillar
-                className="relative overflow-hidden rounded-[2rem] border border-line bg-white p-5 shadow-premium-xl sm:p-6 lg:absolute lg:inset-0 lg:grid lg:grid-cols-[1fr_280px] lg:items-stretch lg:gap-8 lg:p-5"
+                className="relative overflow-hidden rounded-[2rem] border border-line bg-white p-4 shadow-premium-xl sm:p-5 lg:absolute lg:inset-0 lg:grid lg:grid-cols-[1fr_300px] lg:gap-6"
               >
-                <div className="relative z-10 flex flex-col justify-center px-2 py-4 sm:px-4 lg:py-6 lg:pl-8">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-navy">
-                  <Icon size={26} aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 font-display text-[clamp(1.6rem,2.8vw,2.3rem)] font-semibold text-ink">{title}</h3>
-                <p className="mt-3 max-w-xl text-[15.5px] leading-[1.7] text-ink-muted">{body}</p>
-                <button
-                  type="button"
-                  onClick={onLoginClick}
-                  className="mt-6 inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-navy px-6 text-[14px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]"
-                >
-                  Get started <ArrowUpRight size={17} aria-hidden="true" />
-                </button>
+                <div className="relative z-10 flex min-w-0 flex-col justify-between gap-6 px-2 pb-2 pt-3 sm:px-4 lg:py-5 lg:pl-6">
+                  <div>
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-navy">
+                      <Icon size={26} aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-5 font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.15] tracking-tight text-ink">{title}</h3>
+                    <p className="mt-3 text-[15px] leading-[1.7] text-ink-muted">{body}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onLoginClick}
+                    className="inline-flex min-h-[48px] w-fit items-center gap-2 rounded-full bg-navy px-6 text-[14px] font-semibold text-white transition hover:bg-navy-600 active:scale-[0.98]"
+                  >
+                    Get started <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
                 </div>
-                <Photo name={PILLAR_PHOTOS[i]} alt="" className="mt-4 aspect-[16/10] w-full rounded-3xl lg:mt-0 lg:aspect-auto lg:h-full" />
+                <div className="relative aspect-[16/10] w-full lg:aspect-auto lg:h-full">
+                  <Photo name={PILLAR_PHOTOS[i]} alt="" className="absolute inset-0 h-full w-full rounded-3xl" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink shadow-premium-sm">Pillar 0{i + 1}</span>
+                </div>
               </article>
             ))}
           </div>
