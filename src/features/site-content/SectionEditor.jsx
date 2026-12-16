@@ -63,7 +63,7 @@ const SectionEditor = ({ id, defaults, heading, items: itemCfg, extra }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-44 lg:pb-0">
       <Card className="space-y-4">
         <h3 className="font-display text-[18px] font-semibold">{heading}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -85,7 +85,7 @@ const SectionEditor = ({ id, defaults, heading, items: itemCfg, extra }) => {
 
       <ItemEditor items={list} onChange={(next) => patch({ [itemCfg.key]: next })} fields={itemCfg.fields} noun={itemCfg.noun} max={itemCfg.max} />
 
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-3xl border border-line bg-white p-4 shadow-premium-xl lg:bottom-4">
+      <div className="fixed inset-x-3 bottom-[84px] z-20 flex flex-wrap items-center gap-3 rounded-3xl border border-line bg-white p-4 shadow-premium-xl lg:sticky lg:inset-x-auto lg:bottom-4 lg:z-10">
         <Button onClick={save} loading={busy}><Check size={17} aria-hidden="true" /> Save changes</Button>
         {saved && <Button variant="ghost" onClick={reset} disabled={busy}><RotateCcw size={16} aria-hidden="true" /> Back to original</Button>}
         {msg.text && <p role="status" className={`text-[14px] font-semibold ${msg.type === 'ok' ? 'text-leaf-dark' : 'text-red-600'}`}>{msg.text}</p>}
