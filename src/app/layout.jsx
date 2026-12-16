@@ -15,7 +15,7 @@ export const metadata = {
   applicationName: SITE.name,
   manifest: '/manifest.json',
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
-  keywords: ['FOLK Vizag', 'Hare Krishna youth club Visakhapatnam', 'ISKCON Vizag youth', 'HKM Vizag', 'Bhagavad Gita classes Visakhapatnam', 'kirtan Visakhapatnam', 'spiritual youth community Vizag', 'Krishna yatra from Visakhapatnam'],
+  keywords: ['FOLK Vizag', 'Hare Krishna youth club Visakhapatnam', 'ISKCON Vizag youth', 'HKM Vizag', 'Bhagavad Gita classes Visakhapatnam', 'kirtan Visakhapatnam', 'spiritual youth community Vizag', 'Krishna yatra from Visakhapatnam', 'hostel in Visakhapatnam', 'residency in Vizag', 'student hostel Vizag', 'vegetarian hostel Vizag'],
   authors: [{ name: SITE.name, url: SITE_URL }],
   creator: SITE.name,
   publisher: SITE.parent,

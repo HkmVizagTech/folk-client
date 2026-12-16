@@ -1,14 +1,22 @@
 import PublicRoute from '../../app-shell/PublicRoute';
 import JsonLd from '../../components/seo/JsonLd';
-import { breadcrumbLd, webPageLd } from '../../lib/seo/site';
-import { buildMetadata } from '../../lib/seo/site';
+import { breadcrumbLd, buildMetadata, faqLd, fetchResidencies, residenciesLd, webPageLd } from '../../lib/seo/site';
 
-export const metadata = buildMetadata({ title: 'Temple residency for students & youth in Vizag', description: 'Comfortable, disciplined residency for students and working youth at the Hare Krishna Movement, Visakhapatnam.', path: '/residency' });
+export const revalidate = 600;
 
-export default function Page() {
+const TITLE = 'Hostel & Residency in Visakhapatnam (Vizag) for Students and Working Youth';
+const DESCRIPTION = 'Looking for a hostel or residency in Vizag? FOLK Vizag, the youth club of the Hare Krishna Movement, offers clean, vegetarian, devotional temple residencies for students and working youth in Visakhapatnam. Request your stay online.';
+
+export const metadata = {
+  ...buildMetadata({ title: TITLE, description: DESCRIPTION, path: '/residency' }),
+  keywords: ['hostel in Visakhapatnam', 'hostel in Vizag', 'residency in Vizag', 'student hostel Vizag', 'working youth hostel Visakhapatnam', 'vegetarian hostel Vizag', 'ISKCON temple stay Visakhapatnam', 'Hare Krishna residency Vizag', 'FOLK residency', 'PG in Vizag', 'accommodation near Gambhiram Visakhapatnam'],
+};
+
+export default async function Page() {
+  const residencies = await fetchResidencies();
   return (
     <>
-      <JsonLd data={[breadcrumbLd('Residency', '/residency'), webPageLd({ name: metadata.title, description: metadata.description, path: '/residency' })]} />
+      <JsonLd data={[breadcrumbLd('Residency', '/residency'), webPageLd({ name: TITLE, description: DESCRIPTION, path: '/residency' }), residenciesLd(residencies), faqLd()]} />
       <PublicRoute path="/residency" />
     </>
   );
