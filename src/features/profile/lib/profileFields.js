@@ -14,7 +14,6 @@ export const SECTIONS = [
     fields: [
       { name: 'email', label: 'Email address', icon: Mail, type: 'email' },
       { name: 'phone', label: 'Mobile number', icon: Phone, type: 'tel' },
-      { name: 'gender', label: 'Gender', icon: Users, options: ['Male', 'Female', 'Other'] },
       // Shown to everyone, editable only by staff: the server refuses a member's own write to `level`.
       { name: 'level', label: 'Level', icon: Award, options: LEVELS, staffOnly: true },
       { name: 'occupation', label: 'Occupation', icon: Briefcase },
@@ -43,7 +42,6 @@ export const formFromUser = (user) => ({
   name: user?.name || user?.displayName || '',
   email: user?.email || '',
   phone: user?.phone || '',
-  gender: user?.gender || '',
   level: user?.level || '',
   occupation: user?.occupation || '',
   qualification: user?.qualification || '',
@@ -57,7 +55,7 @@ export const formFromUser = (user) => ({
 })
 
 // `level` is assigned by staff, so counting it would park every devotee below 100%.
-const COMPLETION_FIELDS = [['name', 'name'], ['phone', 'mobile'], ['gender', 'gender'], ['occupation', 'occupation'], ['qualification', 'qualification'], ['city', 'city'], ['country', 'country'], ['fatherName', "father's name"]]
+const COMPLETION_FIELDS = [['name', 'name'], ['phone', 'mobile'], ['occupation', 'occupation'], ['qualification', 'qualification'], ['city', 'city'], ['country', 'country'], ['fatherName', "father's name"]]
 
 export const completion = (form) => {
   const missing = COMPLETION_FIELDS.filter(([f]) => !String(form[f] || '').trim()).map(([, label]) => label)

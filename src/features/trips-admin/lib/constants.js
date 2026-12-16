@@ -41,7 +41,7 @@ export const EMPTY_FORM = {
   advanceAmount: '',
   balanceDueDate: '',
   capacity: '',
-  // 'Boys only', 'Girls only', or blank when everybody is welcome.
+  // Optional free text such as 'College students'; blank means everyone.
   eligibility: '',
   status: 'draft',
   registrationOpen: false,
