@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Page } from '../../components/common'
 import { greeting } from '../../lib/dates'
 import { STAGES, stageLabel } from '../../content/journey'
@@ -13,10 +13,12 @@ import CheckInCard from './components/CheckInCard'
 import YatrasCard from './components/YatrasCard'
 import WeeklyCard from './components/WeeklyCard'
 import GettingStarted from './components/GettingStarted'
+import MyQrModal from './components/MyQrModal'
 
 const MemberHomePage = ({ setActiveTab }) => {
   const d = useHomeData()
   const go = (tab) => () => setActiveTab(tab)
+  const [qrOpen, setQrOpen] = useState(false)
 
   return (
     <Page className="space-y-5 sm:space-y-6">
@@ -32,7 +34,7 @@ const MemberHomePage = ({ setActiveTab }) => {
         loading={d.logLoading}
         hasLog={!!d.log}
         onLog={go('sadhana')}
-        onQR={go('profile')}
+        onQR={() => setQrOpen(true)}
       />
       <GettingStarted
         uid={d.user?.uid}
@@ -56,9 +58,10 @@ const MemberHomePage = ({ setActiveTab }) => {
         <WeeklyCard onAll={go('schedule')} />
         <GuideCard name={d.user?.guideName} phone={d.user?.guidePhone} />
         <JourneyCard stages={STAGES} stageIdx={d.stageIdx} />
-        <CheckInCard onOpen={go('profile')} />
+        <CheckInCard onOpen={() => setQrOpen(true)} />
         <YatrasCard trips={d.activeTrips} loading={d.tripsLoading} onBrowse={go('trips')} />
       </div>
+      <MyQrModal open={qrOpen} onClose={() => setQrOpen(false)} user={d.user} />
     </Page>
   )
 }
