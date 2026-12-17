@@ -7,6 +7,13 @@ import { downloadCsv } from '../../staff-common/lib/csv'
 import { dayLabel } from '../lib/format'
 
 const timeOf = (iso, tz) => (iso ? new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).format(new Date(iso)) : '')
+// "+91 98765 43210" whatever way it was saved (10 digits, 91..., +91...).
+const prettyPhone = (raw) => {
+  let d = String(raw || '').replace(/\D/g, '')
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2)
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
+  return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : String(raw || '')
+}
 const kindOf = (p) => (p.isVisitor ? 'Visitor' : p.source === 'new-member' ? 'New member' : 'Member')
 
 /**
@@ -58,7 +65,7 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
     const day = cls.date || new Date().toISOString().slice(0, 10)
     downloadCsv(`attendance_${(residencyName || 'class').replace(/\W+/g, '_')}_${day}.csv`, [
       ['No', 'Name', 'Mobile', 'Time in', 'Guide', 'Type'],
-      ...present.map((p, i) => [i + 1, p.name, p.phone, timeOf(p.markedAt, tz), p.guideName, kindOf(p)]),
+      ...present.map((p, i) => [i + 1, p.name, prettyPhone(p.phone), timeOf(p.markedAt, tz), p.guideName, kindOf(p)]),
     ], { bom: true })
   }
 
@@ -92,7 +99,7 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
                       <span className="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink-soft">{timeOf(p.markedAt, tz) || '·'}</span>
                     </div>
                     {p.phone ? (
-                      <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="mt-0.5 inline-flex items-center gap-1.5 text-[14px] text-navy hover:underline"><Phone size={13} aria-hidden="true" />{p.phone}</a>
+                      <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="mt-0.5 inline-flex items-center gap-1.5 text-[14px] text-navy hover:underline"><Phone size={13} aria-hidden="true" />{prettyPhone(p.phone)}</a>
                     ) : canManage && <p className="mt-0.5 text-[13.5px] text-ink-muted">No mobile number</p>}
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {p.guideName && <Badge tone="neutral" size="sm">Guide: {p.guideName}</Badge>}
@@ -109,7 +116,7 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
           {canManage && (
             <div className="mt-5 flex gap-2 border-t border-line/80 pt-4">
               <Select aria-label="Add a member" value={pick} onChange={(e) => setPick(e.target.value)}>
-                <option value="">Add someone the QR missed…</option>
+                <option value="">Add someone…</option>
                 {options.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </Select>
               <Button disabled={!pick} loading={busy} onClick={() => change('markClassAttendanceManual', pick)}><UserPlus size={16} aria-hidden="true" /> Add</Button>

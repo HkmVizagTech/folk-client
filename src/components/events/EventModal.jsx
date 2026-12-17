@@ -148,7 +148,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
       if (editing) {
         await updateDoc(doc(db, 'events', event.id), payload);
       } else {
-        await addDoc(collection(db, 'events'), {
+        const created = await addDoc(collection(db, 'events'), {
           ...payload,
           attendingCount: 0,
           declinedCount: 0,
@@ -157,6 +157,8 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
           groupId: auth.currentUser?.uid || 'system',
           createdAt: serverTimestamp(),
         });
+        // Tell the right members' phones (the Vaikuntham app): only FOLK members who have a guide, chosen by the server.
+        callApi('notifyEvent', { eventId: created.id }).catch(() => {});
         // Public events and a residency's own events go to the bell. Notices are readable by everyone
         // signed in unless they carry a residencyId, so a guide's private ('mine') program stays off it:
         // its title would show to the whole club. Scoped events appear

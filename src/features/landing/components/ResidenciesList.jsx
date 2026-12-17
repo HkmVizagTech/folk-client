@@ -172,9 +172,9 @@ const Card = ({ r, tone, onOpen }) => {
         <h3 className="user-text text-[21px] font-semibold leading-snug tracking-tight text-ink">{r.name}</h3>
         {r.address && <p className="user-text mt-1.5 flex items-start gap-1.5 text-[14.5px] leading-6 text-ink-muted"><MapPin size={16} className="mt-1 shrink-0 text-saffron-dark" aria-hidden="true" />{r.address}</p>}
 
-        {(r.rentFrom !== null || r.sharing || r.joinOpen === false) && (
+        {(r.rentFrom !== null || r.sharing || (r.kind !== 'classroom' && r.joinOpen === false)) && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink">
-            {r.joinOpen === false && <span className="rounded-full bg-blush px-3 py-1">Full right now</span>}
+            {r.kind !== 'classroom' && r.joinOpen === false && <span className="rounded-full bg-blush px-3 py-1">Full right now</span>}
             {r.rentFrom !== null && <span className="rounded-full bg-saffron-100 px-3 py-1">From ₹{Number(r.rentFrom).toLocaleString('en-IN')} / month</span>}
             {r.sharing && <span className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1"><Users size={13} aria-hidden="true" /> {r.sharing}</span>}
           </p>
