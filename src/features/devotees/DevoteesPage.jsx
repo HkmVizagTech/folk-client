@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { consumeOpen } from '../../lib/openOnce'
+import { guideLabel } from '../../lib/guideLabel'
 import { Download, Plus } from 'lucide-react'
 import { Page, PageHeader } from '../../components/common'
 import { Button } from '../../components/ui'
@@ -21,7 +22,7 @@ const DevoteesPage = () => {
   const { data: everyone, loading } = useFirestore('users')
   // A guide sees FOLK members only (their own people), never the team's accounts. An admin sees everyone.
   const devotees = useMemo(() => (isAdmin ? everyone : everyone.filter((u) => (u.role || 'devotee') === 'devotee')), [everyone, isAdmin])
-  const guides = useMemo(() => everyone.filter((u) => u.role === 'folks_head').map((u) => ({ id: u.id, name: u.name || u.displayName || 'Guide' })).sort((a, b) => a.name.localeCompare(b.name)), [everyone])
+  const guides = useMemo(() => everyone.filter((u) => u.role === 'folks_head').map((u) => ({ id: u.id, name: guideLabel(u) || 'Guide' })).sort((a, b) => a.name.localeCompare(b.name)), [everyone])
   const actions = useDevoteeActions({ isAdmin, user })
 
   const [search, setSearch] = useState('')

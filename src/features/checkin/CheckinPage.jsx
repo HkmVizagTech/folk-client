@@ -11,6 +11,7 @@ import KnownStep from './components/KnownStep'
 import ProfileForm from './components/ProfileForm'
 import DoneView from './components/DoneView'
 import UnavailableView from './components/UnavailableView'
+import GetAppView from './components/GetAppView'
 
 /** The page behind a residency's permanent QR code (/a/<slug>). Public: no login needed. */
 const CheckinPage = ({ slug }) => {
@@ -18,8 +19,14 @@ const CheckinPage = ({ slug }) => {
   const residency = c.ctx?.residency
   const tz = residency?.timezone
 
+  // A normal camera or browser scan sends people to the app (attendance is marked inside it). Guides can still open the
+  // old form with ?form=1 to help someone in person.
+  const webForm = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('form') === '1'
+  const toApp = !webForm && ['phone', 'otp', 'confirm', 'profile'].includes(c.phase)
+
   let body
-  switch (c.phase) {
+  if (toApp) body = <GetAppView />
+  else switch (c.phase) {
     case 'loading':
       body = <Panel><div className="flex justify-center py-8 text-navy"><Loader2 className="animate-spin" size={28} aria-label="Loading" /></div></Panel>
       break
