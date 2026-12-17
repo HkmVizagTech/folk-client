@@ -34,7 +34,7 @@ const FeaturedEvent = ({ event, registration, attendingCount, busy, onRsvp }) =>
           <TempleChip event={event} />
           <Badge className="border border-line bg-paper text-ink-soft">{event.category}</Badge>
         </div>
-        <h2 className="font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-[1.15] tracking-tight text-ink">{event.title}</h2>
+        <h2 className="user-text font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-[1.15] tracking-tight text-ink">{event.title}</h2>
         <div className="flex flex-col gap-4">
           <Fact icon={Calendar} label="Date & time">{parts ? `${parts.weekday}, ${parts.day} ${parts.month} · ${parts.time}` : event.date}</Fact>
           {event.location && <Fact icon={MapPin} label="Venue">{event.location}</Fact>}

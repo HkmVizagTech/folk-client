@@ -1,4 +1,4 @@
-import { AlertTriangle, Building2, Info, XCircle } from 'lucide-react'
+import { AlertTriangle, Building2, Info } from 'lucide-react'
 import { cn } from '../../../lib/utils'
 import { inr } from '../../trips/lib/format'
 import { isOnlineEnabled } from '../lib/pricing'
@@ -11,7 +11,7 @@ const Notice = ({ icon: Icon, className, iconClass, children, ...p }) => (
 )
 
 /** Says exactly what happens next, before the devotee commits. */
-const PaymentNotices = ({ trip, pricing, modes, razorpayReady, formError }) => {
+const PaymentNotices = ({ trip, pricing, modes, razorpayReady }) => {
   const { total, payNow } = pricing
   return (
     <>
@@ -39,7 +39,6 @@ const PaymentNotices = ({ trip, pricing, modes, razorpayReady, formError }) => {
         </Notice>
       )}
 
-      {formError && <Notice icon={XCircle} role="alert" className="border-red-200 bg-red-50 text-red-700" iconClass="text-red-500">{formError}</Notice>}
     </>
   )
 }

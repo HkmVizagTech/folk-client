@@ -12,7 +12,7 @@ const LifecycleSteps = () => {
   }, { scope: ref })
 
   return (
-    <Card ref={ref} className="bg-gradient-to-r from-white to-paper">
+    <Card ref={ref} className="bg-white">
       <h2 className="mb-8 text-center font-display text-[20px] font-semibold text-ink">Reservation lifecycle</h2>
       <ol className="relative mx-auto grid max-w-3xl gap-6 md:grid-cols-4 md:gap-0">
         <span className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-0.5 bg-line md:block" aria-hidden="true" />

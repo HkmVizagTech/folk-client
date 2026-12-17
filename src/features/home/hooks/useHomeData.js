@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { where } from '../../../lib/pgstore'
 import { useAuth } from '../../../hooks/useAuth'
 import { useFirestore } from '../../../hooks/useFirestore'
-import { todayIST, toDate } from '../../../lib/dates'
+import { todayIST, toDate, yesterdayIST } from '../../../lib/dates'
+import { streakState } from '../../sadhana/lib/streak'
 import { STAGES, stageOf, ROUNDS_TARGET } from '../../../content/journey'
 import { verseOfTheDay } from '../../../content/wisdom'
 
@@ -41,7 +42,7 @@ export const useHomeData = () => {
 
   return {
     user, verse, log, logLoading, next, going, eventsLoading, activeTrips, tripsLoading,
-    rounds, target, done: rounds >= target, streak: user?.streak || 0,
+    rounds, target, done: rounds >= target, streak: streakState(user || {}, todayIST(), yesterdayIST()).streak,
     stage, stageIdx: Math.max(0, STAGES.findIndex((s) => s.id === stage)),
   }
 }

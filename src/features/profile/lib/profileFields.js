@@ -12,6 +12,7 @@ export const SECTIONS = [
   {
     id: 'personal', title: 'Personal details', icon: Info,
     fields: [
+      { name: 'name', label: 'Full name', icon: User },
       { name: 'email', label: 'Email address', icon: Mail, type: 'email' },
       { name: 'phone', label: 'Mobile number', icon: Phone, type: 'tel' },
       // Shown to everyone, editable only by staff: the server refuses a member's own write to `level`.

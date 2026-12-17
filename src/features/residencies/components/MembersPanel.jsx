@@ -42,7 +42,7 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
       ) : (
         <ul className="divide-y divide-line/70">
           {members.map((m) => (
-            <li key={m.id} className="flex items-center gap-3 py-2.5">
+            <li key={m.id} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium text-ink">{canManage ? <Link href={`/members/${encodeURIComponent(m.id)}`} className="hover:text-saffron-dark hover:underline">{m.name}</Link> : m.name}</p>
                 {canManage && m.phone && <p className="text-[13px] text-ink-muted">{m.phone}{m.guideName ? ` · Guide: ${m.guideName}` : ''}</p>}
@@ -54,15 +54,15 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
                 )}
               </div>
               {canManage ? (
-                <>
+                <div className="flex items-center justify-between gap-3 sm:justify-end">
                   {isAdmin && (
-                    <label className="flex items-center gap-2 text-[13px] text-ink-muted">
+                    <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-ink-muted">
                       Can change schedule
                       <Switch checked={m.manages} disabled={busyId === m.id} onCheckedChange={(v) => assign([m.id], v, m.id)} aria-label={`${m.name} can change the schedule`} />
                     </label>
                   )}
                   <Button size="icon" variant="ghost" aria-label={`Remove ${m.name}`} disabled={busyId === m.id} onClick={() => remove(m)}><UserMinus size={16} /></Button>
-                </>
+                </div>
               ) : m.manages && <span className="text-[12px] font-semibold text-saffron-dark">Manages schedule</span>}
             </li>
           ))}

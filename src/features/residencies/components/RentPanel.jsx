@@ -46,6 +46,7 @@ const RentPanel = ({ residencyId }) => {
   }
   const savePayment = (f) => run('recordRentPayment', { billId: pay.bill.id, amount: f.amount, mode: f.mode, date: f.date, note: f.note }, () => setPay(null))
   const endStay = (stay) => { if (window.confirm(`End ${stay.name}'s stay? No more bills are made. Past bills are kept.`)) run('endStay', { stayId: stay.id }) }
+  const undoPayment = (bill) => { if (window.confirm(`Remove the last payment recorded for ${monthLabel(bill.month)}?`)) run('removeLastRentPayment', { billId: bill.id }) }
   const open = (reqs || []).filter((r) => r.status === 'new' || r.status === 'contacted')
 
   return (
@@ -101,7 +102,7 @@ const RentPanel = ({ residencyId }) => {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="user-text font-semibold text-ink">{stay.name}</p>
-                      <p className="text-[13px] text-ink-muted">{inr(stay.monthlyRent)} a month · due day {stay.dueDay}{overdueMonths > 1 ? ` · ${overdueMonths} months overdue` : ''}</p>
+                      <p className="text-[13px] text-ink-muted">{inr(stay.monthlyRent)} a month · due day {stay.dueDay}{overdueMonths > 0 ? ` · ${overdueMonths} ${overdueMonths === 1 ? 'month' : 'months'} overdue` : ''}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {bill ? <StatusBadge status={bill.status} /> : <Badge size="sm">No bill</Badge>}
@@ -114,8 +115,10 @@ const RentPanel = ({ residencyId }) => {
                       <a href={waHref(stay.phone, reminderText(stay.name, bill, stay.residencyName))} target="_blank" rel="noopener noreferrer" onClick={() => callApi('markReminded', { billId: bill.id }).catch(() => {})} className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full bg-sage px-4 text-[13px] font-semibold text-ink"><MessageCircle size={14} aria-hidden="true" /> Remind</a>
                     )}
                     <Button size="sm" variant="ghost" onClick={() => { setModalError(''); setPlan({ userId: stay.userId, name: stay.name, stay }) }}>Rent plan</Button>
+                    {bill && bill.payments.length > 0 && <Button size="sm" variant="ghost" onClick={() => undoPayment(bill)}>Undo last payment</Button>}
                     <Button size="sm" variant="ghost" onClick={() => endStay(stay)}>End stay</Button>
                   </div>
+                  {owed > (bill ? bill.balance : 0) && <p className="mt-1.5 text-[13px] font-semibold text-red-700">{inr(owed)} owed in all. Use the arrows to open the month and record it.</p>}
                   {bill && bill.lastReminderAt && owed > 0 && <p className="mt-1 text-[12px] text-ink-muted">Last reminded {dayLabel(bill.lastReminderAt.slice(0, 10))}</p>}
                 </li>
               ))}

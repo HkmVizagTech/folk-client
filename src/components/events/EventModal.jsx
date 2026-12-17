@@ -220,7 +220,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-700">{error}</p>}
 
         <Field label="Title">
-          <Input required value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Gita circle at the hostel" />
+          <Input required maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Gita circle at the hostel" />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -277,11 +277,11 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         </fieldset>
 
         <Field label="Location">
-          <Input value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Temple hall" />
+          <Input maxLength={150} value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Temple hall" />
         </Field>
 
         <Field label="Description">
-          <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What will happen, who it's for, what to bring" />
+          <Textarea maxLength={2000} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What will happen, who it's for, what to bring" />
         </Field>
 
         <div>

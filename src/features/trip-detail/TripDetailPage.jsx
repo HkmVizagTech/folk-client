@@ -36,7 +36,7 @@ import Lightbox from './components/Lightbox'
 import SectionNav from './components/SectionNav'
 
 // In-app the shell adds p-4 sm:p-6 md:p-10: cancel exactly that so the hero runs full-bleed.
-const BLEED = '-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 md:-mx-10 md:-mt-10'
+const BLEED = 'w-auto -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 md:-mx-10 md:-mt-10'
 
 /** Container: owns data, booking state and handlers; every section below is presentational. */
 const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicView = false }) => {

@@ -8,7 +8,7 @@ const PhonePreview = () => (
       <div className="min-h-[540px] rounded-[2.3rem] bg-paper p-5">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-marigold text-ink">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-saffron text-ink">
               <User size={20} aria-hidden="true" />
             </span>
             <span className="leading-tight">

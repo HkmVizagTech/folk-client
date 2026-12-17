@@ -32,7 +32,7 @@ const Item = ({ icon: Icon, label, name, value, editing, onChange, type = 'text'
               {options.map((o) => <option key={o} value={o}>{o}</option>)}
             </Select>
           ) : (
-            <Input id={id} type={type} value={value} onChange={(e) => onChange(name, e.target.value)} className="h-10" />
+            <Input id={id} type={type} maxLength={120} value={value} onChange={(e) => onChange(name, e.target.value)} className="h-10" />
           )
         ) : (
           <p id={id} className="user-text truncate text-[16px] font-semibold text-ink">{value || <span className="font-normal italic text-ink-muted/60">Not specified</span>}</p>

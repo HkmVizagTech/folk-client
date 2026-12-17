@@ -58,7 +58,7 @@ const DevoteesPage = () => {
       <DevoteeToolbar search={search} onSearch={setSearch} guide={guide} onGuide={setGuide} guides={isAdmin ? guides : null} shown={filtered.length} total={devotees.length} />
       <DevoteeGrid devotees={filtered} loading={loading} canDelete={isAdmin} onQr={setQrFor} onEdit={(devotee) => setForm({ devotee })} onDelete={handleDelete} />
 
-      {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} onSubmit={(values, guide) => actions.save(values, form.devotee, guide)} onClose={() => setForm(null)} />}
+      {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} existing={everyone} onSubmit={(values, guide) => actions.save(values, form.devotee, guide)} onClose={() => setForm(null)} />}
       <QrPassModal devotee={qrFor} onClose={() => setQrFor(null)} onGenerate={handleQr} />
     </Page>
   )

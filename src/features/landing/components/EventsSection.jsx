@@ -5,11 +5,11 @@ import TempleChip from '../../../components/events/TempleChip';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
-const TONES = ['from-saffron to-navy-700', 'from-navy-600 to-navy-900', 'from-marigold-dark to-navy-700'];
+const TONES = ['bg-navy-700', 'bg-navy-800', 'bg-navy-900'];
 
 const EventCard = ({ event, index, onAction }) => (
   <Card data-reveal hover padded={false} className="group flex flex-col overflow-hidden rounded-3xl">
-    <div className={`relative h-48 overflow-hidden bg-gradient-to-br ${TONES[index % TONES.length]}`}>
+    <div className={`relative h-48 overflow-hidden ${TONES[index % TONES.length]}`}>
       {event.img
         ? <img src={event.img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         : <Calendar size={44} strokeWidth={1.4} className="absolute inset-0 m-auto text-white/35" aria-hidden="true" />}

@@ -1,3 +1,4 @@
+import { todayIST } from '../../../lib/dates'
 import React from 'react'
 import { Send } from 'lucide-react'
 import { Button, Field, Input, Modal, Textarea } from '../../../components/ui'
@@ -21,7 +22,7 @@ const BookingModal = ({ dialog, submitting }) => {
     >
       <form id="booking-form" onSubmit={submit} className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Check-in"><Input required type="date" value={form.checkIn} onChange={set('checkIn')} /></Field>
+          <Field label="Check-in"><Input required type="date" min={todayIST()} value={form.checkIn} onChange={set('checkIn')} /></Field>
           <Field label="Check-out"><Input required type="date" min={form.checkIn || undefined} value={form.checkOut} onChange={set('checkOut')} /></Field>
         </div>
         <div>

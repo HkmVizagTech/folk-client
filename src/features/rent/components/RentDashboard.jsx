@@ -55,7 +55,7 @@ const RentDashboard = ({ rent }) => {
       </div>
 
       <Card padded={false} className="overflow-hidden rounded-3xl">
-        <h2 className="px-5 pb-2 pt-5 font-display text-[18px] font-semibold text-ink sm:px-6">Every month</h2>
+        <h2 className="px-5 pb-2 pt-5 font-display text-[18px] font-semibold text-ink sm:px-6">Rent history</h2>
         <ul className="divide-y divide-line">
           {bills.map((b) => (
             <li key={b.id} className="px-5 py-4 sm:px-6">

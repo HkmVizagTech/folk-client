@@ -10,7 +10,7 @@ const RULES = [
 ]
 
 const StayGuidelines = () => (
-  <Card className="border-marigold/30 bg-gradient-to-br from-saffron-50 to-marigold-light/30">
+  <Card className="border-marigold/30 bg-saffron-50">
     <h3 className="mb-4 flex items-center gap-3 font-display text-[18px] font-semibold text-navy">
       <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-saffron shadow-soft"><Info size={18} aria-hidden="true" /></span>
       Stay guidelines

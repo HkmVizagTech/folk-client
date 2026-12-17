@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { auth, db } from '../../../lib/firebase'
 // Postgres-backed shim, NOT the real Firebase SDK (see useFirestore).
 import { collection, addDoc, updateDoc, doc, serverTimestamp, where, orderBy } from '../../../lib/pgstore'
+import { todayIST } from '../../../lib/dates'
 import { callApi } from '../../../lib/api'
 import { useFirestore } from '../../../hooks/useFirestore'
 import { useOptimisticMutation } from '../../../hooks/useOptimistic'
@@ -50,6 +51,10 @@ export const useHostelBookings = (user, isStaff) => {
   /** Creates a pending request. Resolves true on success. */
   const create = useCallback(async (listing, form) => {
     if (!user) return false
+    if (form.checkIn < todayIST()) {
+      alert('Check-in cannot be in the past. Please pick today or a later date.')
+      return false
+    }
     // A stay that ends before it starts is never what the member meant.
     if (form.checkOut < form.checkIn) {
       alert('Check-out must be on or after the check-in date.')
