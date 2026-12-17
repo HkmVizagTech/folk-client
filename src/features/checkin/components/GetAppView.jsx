@@ -46,4 +46,25 @@ const GetAppView = () => {
   )
 }
 
+/** A short "get the app" card for the pages that say "not now": people still need the app to mark attendance. */
+export const AppLinks = () => {
+  const ios = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)
+  return (
+    <div className="mt-4 rounded-[2rem] border border-line bg-white p-5 shadow-premium-sm">
+      <div className="flex items-center gap-3.5">
+        <img src="/vaikuntham_app_icon.png" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl" />
+        <div className="min-w-0">
+          <p className="text-[16px] font-semibold leading-snug text-ink">Mark attendance in the app</p>
+          <p className="text-[13.5px] leading-snug text-ink-muted">Get the Vaikuntham app, sign in once, and scan this QR from inside it.</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-col gap-2.5">
+        {ios
+          ? <><StoreButton primary href={APP_STORE_URL} label="Get it on the App Store" /><StoreButton href={PLAY_STORE_URL} label="Get it on Google Play" /></>
+          : <><StoreButton primary href={PLAY_STORE_URL} label="Get it on Google Play" /><StoreButton href={APP_STORE_URL} label="Get it on the App Store" /></>}
+      </div>
+    </div>
+  )
+}
+
 export default GetAppView
