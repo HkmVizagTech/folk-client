@@ -44,9 +44,10 @@ const ShareLink = ({ name }) => {
 };
 
 // "Join this residency": a signed-in FOLK member asks from the Stay page (their guide calls them); others sign in first.
-const JoinLink = () => {
+const JoinLink = ({ open = true }) => {
   const { user } = useAuth() || {};
   if (user && (user.role === 'admin' || user.role === 'folks_head')) return null;
+  if (!open) return <p className="rounded-2xl bg-blush px-5 py-3.5 text-center text-[14.5px] font-semibold text-ink">This residency is full right now. Check the other residencies, or call to ask about a place.</p>;
   const href = user ? '/stay' : '/member';
   return (
     <a href={href} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron-dark active:scale-[0.98]">
@@ -127,7 +128,7 @@ export const Detail = ({ r, tone }) => {
       </div>
 
       <div className="flex flex-col gap-3">
-      <JoinLink />
+      <JoinLink open={r.joinOpen !== false} />
       {r.contactPhone && (
         <a href={`tel:${r.contactPhone.replace(/\s/g, '')}`} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron-100 px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron/30 active:scale-[0.98]">
           <Phone size={17} aria-hidden="true" /> Call {r.contactPhone}
@@ -170,8 +171,9 @@ const Card = ({ r, tone, onOpen }) => {
         <h3 className="user-text text-[21px] font-semibold leading-snug tracking-tight text-ink">{r.name}</h3>
         {r.address && <p className="user-text mt-1.5 flex items-start gap-1.5 text-[14.5px] leading-6 text-ink-muted"><MapPin size={16} className="mt-1 shrink-0 text-saffron-dark" aria-hidden="true" />{r.address}</p>}
 
-        {(r.rentFrom !== null || r.sharing) && (
+        {(r.rentFrom !== null || r.sharing || r.joinOpen === false) && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink">
+            {r.joinOpen === false && <span className="rounded-full bg-blush px-3 py-1">Full right now</span>}
             {r.rentFrom !== null && <span className="rounded-full bg-saffron-100 px-3 py-1">From ₹{Number(r.rentFrom).toLocaleString('en-IN')} / month</span>}
             {r.sharing && <span className="inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1"><Users size={13} aria-hidden="true" /> {r.sharing}</span>}
           </p>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { consumeOpen } from '../../lib/openOnce'
 import { CalendarDays, CalendarX, Plus, Ticket, Users } from 'lucide-react'
 import { Page, PageHeader, StatCard, EmptyState } from '../../components/common'
 import { Button, Tabs } from '../../components/ui'
@@ -21,6 +22,7 @@ const EventsPage = ({ initialView = 'list' }) => {
   const rsvp = useRsvp({ user, registrations })
   const [creating, setCreating] = useState(false)
   const [view, setView] = useState(initialView)
+  useEffect(() => { if (CAN_CREATE.includes(user?.role) && consumeOpen('event')) setCreating(true) }, [user?.role])
 
   // Opening /calendar while this page is already showing should still switch to it.
   useEffect(() => setView(initialView), [initialView])

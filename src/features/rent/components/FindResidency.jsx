@@ -59,6 +59,8 @@ const FindResidency = ({ requests, onChanged, currentResidencyId = '' }) => {
                     <p className="mt-0.5 text-ink-soft">Your FOLK guide will call you about the stay and the rent.</p>
                     <button type="button" onClick={() => cancel(req)} className="mt-0.5 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-ink-muted underline">Cancel request</button>
                   </div>
+                ) : r.joinOpen === false ? (
+                  <p className="rounded-2xl bg-white/80 p-3 text-center text-[14px] font-semibold text-ink">Full right now</p>
                 ) : (
                   <Button size="lg" className="w-full" onClick={() => { setError(''); setJoining(r) }}>{switching ? 'Request to switch here' : 'Request to join'}</Button>
                 )}

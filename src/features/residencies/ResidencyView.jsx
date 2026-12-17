@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowLeft, Loader2, MapPin, PauseCircle, Play } from 'lucide-react'
+import { ArrowLeft, Loader2, MapPin, PauseCircle, Play, Eye, EyeOff } from 'lucide-react'
 import { Badge, Button } from '../../components/ui'
 import { Page, PageHeader } from '../../components/common'
 import { Alert } from '../staff-common/components'
@@ -62,6 +62,7 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
   }
 
   const paused = !!data.residency.paused
+  const joinOpen = data.residency.joinOpen !== false // false = full: the website and Stay page hide its rent and join button
   const offByAdmin = !data.residency.active // the admin switched the whole residency off; only they can turn it back on
   const showQr = () => document.getElementById('residency-qr')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   return (
@@ -74,11 +75,16 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
       <PageHeader
         kicker={onBack ? 'Residency' : 'My residency'}
         title={data.residency.name}
-        description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}</span>}
+        description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}{!joinOpen && <Badge tone="danger" size="sm">Full · rent hidden</Badge>}</span>}
         actions={<>
           {data.canManage && !offByAdmin && (
             <Button variant={paused ? 'primary' : 'secondary'} loading={r.busy} onClick={() => r.act('setAttendancePaused', { residencyId, paused: !paused })}>
               {paused ? <><Play size={16} aria-hidden="true" /> Resume attendance</> : <><PauseCircle size={16} aria-hidden="true" /> Pause attendance</>}
+            </Button>
+          )}
+          {data.canManage && (
+            <Button variant="secondary" loading={r.busy} onClick={() => r.act('setJoinOpen', { residencyId, open: !joinOpen })}>
+              {joinOpen ? <><EyeOff size={16} aria-hidden="true" /> Mark as full</> : <><Eye size={16} aria-hidden="true" /> Open for joining</>}
             </Button>
           )}
           {onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
