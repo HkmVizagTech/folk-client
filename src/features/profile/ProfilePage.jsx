@@ -26,8 +26,8 @@ const ProfilePage = () => {
   const p = useProfileForm(user, isStaff)
 
   const mineQ = useMemo(() => [where('userId', '==', user?.uid || '')], [user?.uid])
-  const { data: attendance, loading: attendanceLoading } = useFirestore('attendance', mineQ)
-  const { data: payments, loading: paymentsLoading } = useFirestore('payments', mineQ)
+  const { data: attendance, loading: attendanceLoading } = useFirestore(isStaff ? '' : 'attendance', mineQ) // staff have no personal attendance or payments: nothing to fetch
+  const { data: payments, loading: paymentsLoading } = useFirestore(isStaff ? '' : 'payments', mineQ)
   const { percent, missing } = completion(p.form)
 
   return (
@@ -50,12 +50,13 @@ const ProfilePage = () => {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-start">
         <div className="order-2 min-w-0 lg:order-1">
-          <Tabs value={tab} onValueChange={setTab}>
-            <Tabs.List className="flex w-full" aria-label="Profile sections">
+          <Tabs value={isStaff ? 'profile' : tab} onValueChange={setTab}>
+            {/* Admins and devotees (guides) only have their details here: attendance and payments are a member's own history. */}
+            {!isStaff && <Tabs.List className="flex w-full" aria-label="Profile sections">
               {TABS.map(({ id, label, icon: Icon }) => (
                 <Tabs.Trigger key={id} value={id} className="flex flex-1 items-center justify-center gap-2 px-2 sm:px-4"><Icon size={16} aria-hidden="true" /> {label}</Tabs.Trigger>
               ))}
-            </Tabs.List>
+            </Tabs.List>}
 
             <Tabs.Panel value="profile" className="min-h-[320px]">
               <Card>
@@ -70,8 +71,8 @@ const ProfilePage = () => {
                 </Details>
               </Card>
             </Tabs.Panel>
-            <Tabs.Panel value="attendance" className="min-h-[320px]"><AttendancePanel items={attendance} loading={attendanceLoading} /></Tabs.Panel>
-            <Tabs.Panel value="payments" className="min-h-[320px]"><PaymentsPanel items={payments} loading={paymentsLoading} /></Tabs.Panel>
+            {!isStaff && <Tabs.Panel value="attendance" className="min-h-[320px]"><AttendancePanel items={attendance} loading={attendanceLoading} /></Tabs.Panel>}
+            {!isStaff && <Tabs.Panel value="payments" className="min-h-[320px]"><PaymentsPanel items={payments} loading={paymentsLoading} /></Tabs.Panel>}
           </Tabs>
         </div>
         <div className="order-1 lg:order-2 lg:sticky lg:top-24"><CompletionCard percent={percent} missing={missing} /></div>
