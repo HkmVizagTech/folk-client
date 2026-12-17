@@ -54,6 +54,12 @@ const RentPanel = ({ residencyId }) => {
       {error && <Alert className="mb-3" onDismiss={() => setError('')}>{error}</Alert>}
       {!data ? <Skeleton className="h-32 rounded-2xl" /> : (
         <div className="space-y-6">
+          {open.length === 0 && (
+            <section>
+              <h3 className="mb-2 text-[14px] font-semibold text-ink">Waiting to join (0)</h3>
+              <p className="rounded-2xl bg-sand p-4 text-[14px] text-ink-muted">No join requests yet. FOLK members ask from Stay &amp; rent, and you will also get a notification.</p>
+            </section>
+          )}
           {open.length > 0 && (
             <section>
               <h3 className="mb-2 text-[14px] font-semibold text-ink">Waiting to join ({open.length})</h3>
