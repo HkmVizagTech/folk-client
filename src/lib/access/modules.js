@@ -16,12 +16,13 @@ export const TIERS = {
   sadhana: 'default', events: 'default', seva: 'default', hostels: 'default',
   courses: 'grantable', trips: 'core', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
-  access: 'admin', residencies: 'admin', website: 'admin',
+  access: 'admin', messages: 'admin', residencies: 'admin', website: 'admin',
 };
 
 // Tabs that guard themselves (bootstrap / denial screens) or are pseudo-tabs of another module.
 const ALIAS = { 'trip-detail': 'trips', programs: 'about', residency: 'hostels', calendar: 'events' };
-const STAFF_HIDDEN = ['sadhana', 'donate', 'attendance'];
+// Admins and guides run the community: the public About and Contact pages are for visitors and members.
+const STAFF_HIDDEN = ['sadhana', 'donate', 'attendance', 'about', 'contact'];
 const SELF_GUARDED = ['admin', 'admin-setup'];
 
 /** Screens that explain access themselves (first-admin bootstrap, denial notice): no generic lock screen. */

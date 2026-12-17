@@ -25,11 +25,13 @@ const DevoteeCard = ({ devotee, canDelete, onQr, onEdit, onDelete }) => {
             <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-muted"><Phone size={14} aria-hidden="true" />{devotee.phone || 'No phone'}</p>
           </div>
         </div>
+        {devotee.role === 'devotee' && (
         <div className="mt-4 flex flex-wrap gap-2">
           <Stat icon={Flame} tone="bg-saffron-50 text-saffron-dark">{devotee.streak || 0}d streak</Stat>
           <Stat icon={Trophy} tone="bg-navy-50 text-navy">{devotee.longestStreak || 0}d best</Stat>
           <Stat icon={Star} tone="bg-marigold-light/40 text-marigold-dark">{devotee.score || 0} pts</Stat>
         </div>
+        )}
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-line/80 px-5 py-3">
         <div className="min-w-0 space-y-1 text-[13px] text-ink-muted">

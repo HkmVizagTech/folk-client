@@ -17,7 +17,7 @@ export const useMembers = () => {
       .map((u) => ({
         ...u,
         uid: u.uid || u.id,
-        displayName: (u.role === 'folks_head' && guideLabel(u)) || String(u.name || u.fullName || u.displayName || 'Unnamed').trim(),
+        displayName: ((u.role === 'folks_head' || (u.role === 'admin' && u.guideCode)) && guideLabel(u)) || String(u.name || u.fullName || u.displayName || 'Unnamed').trim(),
         stage: stageOf(u),
         isStaff: STAFF_ROLES.includes(u.role),
       }))

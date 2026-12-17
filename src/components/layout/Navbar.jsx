@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, CalendarDays, X, LogOut } from 'lucide-react';
+import { Bell, CalendarDays, Inbox, Landmark, X, LogOut } from 'lucide-react';
 import { orderBy, limit } from '../../lib/pgstore';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '../../hooks/useAuth';
 import { useFirestore } from '../../hooks/useFirestore';
 import { findNavItem } from './navConfig';
+import { requestOpen } from '../../lib/openOnce';
 
 const toDate = (value) => (value?.toDate ? value.toDate() : value ? new Date(value) : new Date());
 const timeAgo = (value) => {
@@ -18,9 +19,9 @@ const SEEN_KEY = 'notif_seen_at';
 const readSeen = () => { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { return 0; } };
 
 const NotificationRow = ({ n, onOpen }) => (
-  <button type="button" onClick={onOpen} className="w-full text-left p-4 border-b border-line last:border-0 hover:bg-paper flex gap-3">
+  <button type="button" onClick={() => onOpen(n)} className="w-full text-left p-4 border-b border-line last:border-0 hover:bg-paper flex gap-3">
     <span className="w-8 h-8 rounded-full bg-navy-50 text-navy inline-flex items-center justify-center shrink-0">
-      <CalendarDays size={15} />
+      {n.type === 'new_contact_message' ? <Inbox size={15} /> : n.type === 'new_join_request' ? <Landmark size={15} /> : <CalendarDays size={15} />}
     </span>
     <span className="min-w-0 break-words [overflow-wrap:anywhere]">
       <span className="block text-[15px] font-semibold text-ink user-text">{n.title}</span>
@@ -59,7 +60,7 @@ const AllNotifications = ({ onClose, onOpen }) => {
 
 /** Sticky white bar above every app screen: page title + notifications. */
 const Navbar = ({ activeTab, setActiveTab }) => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [seenAt, setSeenAt] = useState(readSeen);
@@ -83,7 +84,18 @@ const Navbar = ({ activeTab, setActiveTab }) => {
     setSeenAt(now);
   };
 
-  const goEvents = () => { setOpen(false); setShowAll(false); setActiveTab('events'); };
+  // A join request opens that residency's page (admin: Residencies; a guide: My residency); everything else opens Events.
+  const openNotice = (n) => {
+    setOpen(false); setShowAll(false);
+    if (n?.type === 'new_join_request' && n.joinResidencyId) {
+      requestOpen(`residency:${n.joinResidencyId}`);
+      setActiveTab(user?.role === 'admin' ? 'residencies' : 'my-residency');
+      window.dispatchEvent(new Event('folk:open-residency'));
+      return;
+    }
+    if (n?.type === 'new_contact_message') { setActiveTab('messages'); return; }
+    setActiveTab('events');
+  };
   const title = TITLES[activeTab] || findNavItem(activeTab)?.label || 'FOLK Vizag';
 
   return (
@@ -119,7 +131,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
                 </div>
                 <div className="max-h-[360px] overflow-y-auto">
                   {recent.length
-                    ? recent.map((n) => <NotificationRow key={n.id} n={n} onOpen={goEvents} />)
+                    ? recent.map((n) => <NotificationRow key={n.id} n={n} onOpen={openNotice} />)
                     : <p className="p-8 text-center text-ink-muted">You&apos;re all caught up</p>}
                 </div>
                 <button
@@ -146,7 +158,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
       </div>
 
       {/* Portalled to <body>: the header's backdrop blur would otherwise make this "fixed" dialog fit the 56px bar. */}
-      {showAll && createPortal(<AllNotifications onClose={() => setShowAll(false)} onOpen={goEvents} />, document.body)}
+      {showAll && createPortal(<AllNotifications onClose={() => setShowAll(false)} onOpen={openNotice} />, document.body)}
     </header>
   );
 };
