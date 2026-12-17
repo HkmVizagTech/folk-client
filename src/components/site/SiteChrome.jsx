@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { InstallButton } from '../layout/InstallPrompt';
 import { Menu, X, Phone, MessageCircle, MapPin, ArrowUpRight, ArrowRight, Instagram, Youtube, Facebook } from 'lucide-react';
 import { SITE, whatsappLink } from '../../content/site';
 import { gsap, prefersReducedMotion } from '../../lib/motion';
@@ -249,6 +250,7 @@ export const SiteFooter = () => {
         <div className="flex flex-col items-center gap-3 border-t border-line py-6 text-[13px] text-ink/40 sm:flex-row sm:justify-between">
           <span>© {year} {SITE.name} · {SITE.parent}</span>
           <span>Hare Krishna Hare Krishna Krishna Krishna Hare Hare</span>
+          <InstallButton variant="outline" size="sm" />
         </div>
       </div>
     </footer>

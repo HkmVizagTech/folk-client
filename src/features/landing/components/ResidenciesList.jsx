@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal } from '../../../components/ui';
 import { ArrowUpRight, Check, Link2, Phone, Users, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin } from 'lucide-react';
 import { callApi } from '../../../lib/api';
+import { useAuth } from '../../../hooks/useAuth';
 import { photoUrl } from '../../../lib/media';
 import { residencySlug } from '../../../lib/seo/site';
 import LandingSection from './LandingSection';
@@ -39,6 +40,18 @@ const ShareLink = ({ name }) => {
     <button type="button" onClick={share} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-sand px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron-100 active:scale-[0.98]">
       {done ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />} {done ? 'Link copied' : 'Share this residency'}
     </button>
+  );
+};
+
+// "Join this residency": a signed-in FOLK member asks from the Stay page (their guide calls them); others sign in first.
+const JoinLink = () => {
+  const { user } = useAuth() || {};
+  if (user && (user.role === 'admin' || user.role === 'folks_head')) return null;
+  const href = user ? '/stay' : '/member';
+  return (
+    <a href={href} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron-dark active:scale-[0.98]">
+      {user ? 'Request to join' : 'Sign in to request to join'}
+    </a>
   );
 };
 
@@ -114,6 +127,7 @@ export const Detail = ({ r, tone }) => {
       </div>
 
       <div className="flex flex-col gap-3">
+      <JoinLink />
       {r.contactPhone && (
         <a href={`tel:${r.contactPhone.replace(/\s/g, '')}`} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron-100 px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron/30 active:scale-[0.98]">
           <Phone size={17} aria-hidden="true" /> Call {r.contactPhone}

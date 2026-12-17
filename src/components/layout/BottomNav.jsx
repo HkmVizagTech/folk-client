@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { InstallButton } from './InstallPrompt';
 import { LayoutGrid, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { MOBILE_PRIMARY, STAFF, findNavItem, isGuide, visibleGroups } from './navConfig';
@@ -73,6 +74,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
               </button>
             </div>
             <div className="p-4 space-y-5">
+              <InstallButton variant="outline" className="w-full" />
               {visibleGroups(user).map((g) => (
                 <section key={g.title}>
                   <h3 className="px-1 mb-2 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{g.title}</h3>

@@ -1,6 +1,6 @@
 import {
   Home, Flame, CalendarDays, HandHeart, Compass, Building2, BedDouble, Gift, UserRound,
-  ShieldCheck, KeyRound, PanelsTopLeft, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark,
+  ShieldCheck, KeyRound, PanelsTopLeft, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark, Wallet,
 } from 'lucide-react';
 
 import { canAccess, isGuide, isResidencyOnlyGuide, residencyIdsOf, roleLabel as accessRoleLabel } from '../../lib/access/modules';
@@ -21,6 +21,8 @@ export const NAV_GROUPS = [
       { id: 'schedule', label: 'Weekly schedule', icon: CalendarClock },
       // Only for members an admin has placed in a FOLK residency.
       { id: 'my-residency', label: 'My residency', icon: Landmark, when: (user) => residencyIdsOf(user).length > 0 },
+      // Rent for residents; for everyone else, the residencies they can ask to join.
+      { id: 'stay', label: 'Stay & rent', icon: Wallet, when: (user) => !STAFF.includes(user?.role) },
       { id: 'seva', label: 'Volunteer', icon: HandHeart },
       { id: 'courses', label: 'Courses', icon: GraduationCap },
       { id: 'trips', label: 'Yatras', icon: Compass },

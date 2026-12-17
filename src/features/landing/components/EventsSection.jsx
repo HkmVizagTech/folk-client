@@ -1,6 +1,7 @@
 import { ArrowRight, Bell, Calendar, MapPin } from 'lucide-react';
 import { Badge, Button, Card, Skeleton } from '../../../components/ui';
 import { EmptyState } from '../../../components/common';
+import TempleChip from '../../../components/events/TempleChip';
 import LandingSection from './LandingSection';
 import SectionHeading from './SectionHeading';
 
@@ -22,6 +23,7 @@ const EventCard = ({ event, index, onAction }) => (
 
     <div className="flex flex-1 flex-col p-6 sm:p-7">
       <Card.Title className="user-text text-[20px] transition-colors group-hover:text-saffron-dark">{event.title}</Card.Title>
+      <TempleChip event={event} className="mt-3 self-start" />
       {event.location && (
         <p className="user-text mt-2.5 flex items-center gap-1.5 text-[14px] font-semibold text-ink-muted">
           <MapPin size={15} className="shrink-0 text-saffron" aria-hidden="true" /> {event.location}

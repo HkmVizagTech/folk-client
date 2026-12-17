@@ -4,6 +4,7 @@ import { Button, Skeleton } from '../../../components/ui'
 import { EmptyState } from '../../../components/common'
 import { formatDay, formatTime } from '../../../lib/dates'
 import { dayOf, monthOf } from '../lib/format'
+import TempleChip from '../../../components/events/TempleChip'
 import Panel from './Panel'
 
 const NextProgramCard = ({ event, going, loading, onAll, onRsvp }) => (
@@ -17,6 +18,7 @@ const NextProgramCard = ({ event, going, loading, onAll, onRsvp }) => (
           <div className="mt-1 text-[11px] font-bold uppercase tracking-label text-saffron-dark">{monthOf(event._d)}</div>
         </div>
         <div className="min-w-0 flex-1">
+          <TempleChip event={event} className="mb-1.5" />
           <h3 className="user-text font-display text-[20px] font-semibold leading-snug">{event.title}</h3>
           <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-ink-muted">
             <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" /> {formatDay(event._d)}, {formatTime(event._d)}</span>

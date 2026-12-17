@@ -1,4 +1,5 @@
 import React from 'react'
+import TempleChip from '../../../components/events/TempleChip'
 import { Calendar, MapPin, Users } from 'lucide-react'
 import { Badge, Card } from '../../../components/ui'
 import Photo from '../../../components/ui/Photo'
@@ -30,6 +31,7 @@ const FeaturedEvent = ({ event, registration, attendingCount, busy, onRsvp }) =>
       <div className="flex flex-col gap-5 p-6 sm:p-8">
         <div className="flex flex-wrap gap-2">
           <Badge className="bg-navy text-white">Next up</Badge>
+          <TempleChip event={event} />
           <Badge className="border border-line bg-paper text-ink-soft">{event.category}</Badge>
         </div>
         <h2 className="font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-[1.15] tracking-tight text-ink">{event.title}</h2>

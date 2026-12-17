@@ -2,6 +2,7 @@ import React from 'react'
 import { Calendar, ChevronRight, MapPin, Plus } from 'lucide-react'
 import { Badge, Button } from '../../../components/ui'
 import { EmptyState } from '../../../components/common'
+import TempleChip from '../../../components/events/TempleChip'
 import { PanelCard } from '../../staff-common/components'
 
 const EventRow = ({ event, onOpen }) => (
@@ -12,6 +13,7 @@ const EventRow = ({ event, onOpen }) => (
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
+          <TempleChip event={event} />
           {event.category && <Badge tone="saffron" size="sm">{event.category}</Badge>}
           <span className="text-[12px] font-semibold text-emerald-700">{event.attendingCount || 0} attending</span>
           <span className="text-[12px] font-semibold text-ink-muted">{event.declinedCount || 0} declined</span>

@@ -1,83 +1,62 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react'
+import { Download, Share, SquarePlus, X } from 'lucide-react'
+import { Button, Modal } from '../ui'
+import { useInstall } from '../../lib/pwa/install'
 
-const InstallPrompt = () => {
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isVisible, setIsVisible] = useState(false);
+const DISMISS_KEY = 'folk_install_dismissed'
+const DISMISS_DAYS = 14
 
-  useEffect(() => {
-    // Check if the app is already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      return;
-    }
+/** The "how to install on iPhone" steps, in a small popup. */
+export const IosSteps = ({ open, onClose }) => (
+  <Modal open={open} onClose={onClose} title="Install FOLK Vizag" size="sm" footer={<Button onClick={onClose}>Got it</Button>}>
+    <ol className="space-y-4 text-[15px] text-ink">
+      <li className="flex items-start gap-3"><span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-saffron-100"><Share size={17} aria-hidden="true" /></span><span>Tap the <strong>Share</strong> button at the bottom of Safari.</span></li>
+      <li className="flex items-start gap-3"><span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-saffron-100"><SquarePlus size={17} aria-hidden="true" /></span><span>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>
+    </ol>
+  </Modal>
+)
 
-    const handler = (e) => {
-      // Prevent Chrome 67 and earlier from automatically showing the prompt
-      e.preventDefault();
-      // Stash the event so it can be triggered later.
-      setDeferredPrompt(e);
-      // Update UI notify the user they can add to home screen
-      setIsVisible(true);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-    };
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    // Show the prompt
-    deferredPrompt.prompt();
-    // Wait for the user to respond to the prompt
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log(`User response to the install prompt: ${outcome}`);
-    // We've used the prompt, and can't use it again, throw it away
-    setDeferredPrompt(null);
-    setIsVisible(false);
-  };
-
+/** A button that installs the app (or shows the iPhone steps). Renders nothing when installing is not possible or already done. */
+export const InstallButton = ({ className = '', children = 'Install app', variant = 'secondary', size = 'md' }) => {
+  const { canInstall, isIos, install } = useInstall()
+  const [steps, setSteps] = useState(false)
+  if (!canInstall) return null
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -50, opacity: 0 }}
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[500] w-[95%] max-w-md px-4"
-        >
-          <div className="bg-white/90 backdrop-blur-xl border border-white/40 rounded-[2.5rem] p-1.5 pr-2 sm:pr-3 shadow-premium-xl flex items-center gap-2 sm:gap-4">
-             <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md border border-gray-100 overflow-hidden shrink-0">
-                <img src="/folk_mark.png" alt="FOLK Vizag" className="w-9 h-9 object-contain" />
-             </div>
-             <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 mb-1">
-                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shrink-0" />
-                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none truncate">Get Mobile App</p>
-                </div>
-                <p className="text-sm font-black text-gray-900 leading-none italic uppercase tracking-tight truncate">Open in app</p>
-             </div>
-             <button
-               onClick={handleInstallClick}
-               className="shrink-0 px-4 sm:px-5 min-h-[44px] bg-gradient-to-r from-saffron to-gold text-ink text-[10px] font-black uppercase tracking-[0.2em] rounded-full shadow-lg shadow-saffron/20 hover:scale-105 active:scale-95 transition-all"
-             >
-                Open
-             </button>
-             <button
-               onClick={() => setIsVisible(false)}
-               aria-label="Dismiss install prompt"
-               className="shrink-0 p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center text-gray-300 hover:text-gray-500 transition-colors"
-             >
-                <X size={18} />
-             </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-};
+    <>
+      <Button variant={variant} size={size} className={className} onClick={() => (isIos ? setSteps(true) : install())}><Download size={16} aria-hidden="true" /> {children}</Button>
+      <IosSteps open={steps} onClose={() => setSteps(false)} />
+    </>
+  )
+}
 
-export default InstallPrompt;
+const dismissedRecently = () => {
+  try { const t = Number(localStorage.getItem(DISMISS_KEY)); return t && Date.now() - t < DISMISS_DAYS * 86400000 } catch { return false }
+}
+
+/** A dismissible card at the bottom of the screen: "Install FOLK Vizag on your phone". Shown once per two weeks. */
+const InstallPrompt = () => {
+  const { canInstall, isIos, install } = useInstall()
+  const [hidden, setHidden] = useState(true)
+  const [steps, setSteps] = useState(false)
+  useEffect(() => { setHidden(dismissedRecently()) }, [])
+  if (!canInstall || hidden) return <IosSteps open={steps} onClose={() => setSteps(false)} />
+  const close = () => { try { localStorage.setItem(DISMISS_KEY, String(Date.now())) } catch { /* private mode */ } setHidden(true) }
+  return (
+    <>
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-[140] mx-auto max-w-md rounded-3xl border border-line bg-white p-4 shadow-soft lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0" role="region" aria-label="Install the app">
+        <div className="flex items-center gap-3">
+          <img src="/folk_icon_192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-2xl" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold leading-tight text-ink">Install FOLK Vizag</p>
+            <p className="text-[13px] leading-snug text-ink-muted">Open it like an app from your home screen.</p>
+          </div>
+          <Button size="sm" className="shrink-0 whitespace-nowrap" onClick={() => (isIos ? setSteps(true) : install().then((o) => o === 'accepted' && close()))}>Install</Button>
+          <button type="button" onClick={close} aria-label="Not now" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-paper"><X size={18} /></button>
+        </div>
+      </div>
+      <IosSteps open={steps} onClose={() => setSteps(false)} />
+    </>
+  )
+}
+
+export default InstallPrompt
