@@ -1,5 +1,5 @@
+import MemberLink from '../../member-profile/MemberLink'
 import React from 'react'
-import Link from 'next/link'
 import { Edit2, Flame, MapPin, Phone, QrCode, Shield, Star, Trash2, Trophy, UserRound } from 'lucide-react'
 import { Avatar, Badge, Button, Card } from '../../../components/ui'
 import { levelLabel, roleLabel, ROLE_TONE } from '../lib/levels'
@@ -20,7 +20,7 @@ const DevoteeCard = ({ devotee, canDelete, onQr, onEdit, onDelete }) => {
           <div className="min-w-0 flex-1">
             <Badge tone={ROLE_TONE[devotee.role] || 'saffron'} size="sm">{roleLabel(devotee.role)}</Badge>
             <h3 className="mt-1.5 truncate font-display text-[18px] font-semibold text-ink" title={devotee.name}>
-              {devotee.role === 'devotee' && devotee.id ? <Link href={`/members/${encodeURIComponent(devotee.id)}`} className="hover:text-saffron-dark hover:underline">{devotee.name || 'Unnamed'}</Link> : (devotee.name || 'Unnamed')}
+              {devotee.role === 'devotee' && devotee.id ? <MemberLink memberId={devotee.id} className="hover:text-saffron-dark hover:underline">{devotee.name || 'Unnamed'}</MemberLink> : (devotee.name || 'Unnamed')}
             </h3>
             <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-muted"><Phone size={14} aria-hidden="true" />{devotee.phone || 'No phone'}</p>
           </div>
@@ -39,7 +39,7 @@ const DevoteeCard = ({ devotee, canDelete, onQr, onEdit, onDelete }) => {
           <p className="flex items-center gap-1.5"><MapPin size={14} aria-hidden="true" /><span className="truncate">{devotee.address || 'Vizag'}</span></p>
         </div>
         <div className="flex shrink-0 gap-1">
-          {devotee.role === 'devotee' && devotee.id && <Link href={`/members/${encodeURIComponent(devotee.id)}`} aria-label={`Open ${name}'s full profile`} title="Full profile" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted hover:bg-paper-dark"><UserRound size={18} /></Link>}
+          {devotee.role === 'devotee' && devotee.id && <MemberLink memberId={devotee.id} aria-label={`Open ${name}'s full profile`} title="Full profile" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted hover:bg-paper-dark"><UserRound size={18} /></MemberLink>}
           <Button variant="ghost" size="icon" onClick={onQr} title="View Vaikuntha ID" aria-label={`View Vaikuntha ID for ${name}`}><QrCode size={18} /></Button>
           <Button variant="ghost" size="icon" onClick={onEdit} title="Edit member" aria-label={`Edit ${name}`}><Edit2 size={18} /></Button>
           {canDelete && <Button variant="ghost" size="icon" onClick={onDelete} title="Delete member" aria-label={`Delete ${name}`} className="text-red-600 hover:bg-red-50 hover:text-red-700"><Trash2 size={18} /></Button>}

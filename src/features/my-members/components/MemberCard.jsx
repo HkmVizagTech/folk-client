@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import MemberLink from '../../member-profile/MemberLink'
 import React from 'react'
 import { AlertTriangle, CalendarCheck, Flame, Landmark, History, MessageCircle, NotebookPen, Phone, UserCheck } from 'lucide-react'
 import { Avatar, Badge, Button, Card } from '../../../components/ui'
@@ -38,7 +38,7 @@ const MemberCard = ({ member: m, showReasons, onLog, onHistory }) => {
         <div className="flex items-start gap-3">
           <Avatar name={m.displayName} src={m.photo} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-[17px] font-semibold text-ink user-text"><Link href={`/members/${encodeURIComponent(m.id)}`} className="hover:text-saffron-dark hover:underline">{m.displayName}</Link></p>
+            <p className="truncate font-display text-[17px] font-semibold text-ink user-text"><MemberLink memberId={m.id} className="hover:text-saffron-dark hover:underline">{m.displayName}</MemberLink></p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
               <span>{formatPhone(m.phone) || 'No phone'}</span>
               <Badge tone="maroon" size="sm">{stageLabel(m.stage)}</Badge>
