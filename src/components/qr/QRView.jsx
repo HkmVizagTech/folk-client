@@ -1,11 +1,22 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+// The logo is inlined as a data URI. A QR saved through an <img> cannot load an external image, so a URL here
+// used to download with an empty white square in the middle.
+const LOGO_URL = '/folk_logo_blue.png';
+let logoData = null;
+const loadLogo = () => (logoData ? Promise.resolve(logoData) : fetch(LOGO_URL)
+  .then((r) => r.blob())
+  .then((b) => new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.onerror = reject; fr.readAsDataURL(b); }))
+  .then((d) => { logoData = d; return d; }));
+
 const QRView = ({ value, name = 'FOLK member', size = 200, caption = 'FOLK Vizag ID', label = 'Permanent Pass' }) => {
   const qrRef = useRef();
   const [error, setError] = useState('');
+  const [logo, setLogo] = useState(logoData);
+  useEffect(() => { if (!logoData) loadLogo().then(setLogo).catch(() => {}); }, []);
 
   const safeName = (name || 'FOLK member').trim() || 'FOLK member';
   const fileBase = `QR_${safeName.replace(/[^\w-]+/g, '_')}`;
@@ -36,23 +47,25 @@ const QRView = ({ value, name = 'FOLK member', size = 200, caption = 'FOLK Vizag
 
     img.onload = () => {
       try {
-        canvas.width = size + 40;
-        canvas.height = size + 100;
+        const k = 3; // 3x for a sharp print
+        canvas.width = (size + 40) * k;
+        canvas.height = (size + 100) * k;
+        ctx.scale(k, k);
         ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
 
         // Draw QR
-        ctx.drawImage(img, 20, 20);
+        ctx.drawImage(img, 20, 20, size, size);
 
         // Draw Text
         ctx.fillStyle = '#1f2937';
         ctx.font = 'bold 16px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(safeName, canvas.width / 2, size + 60);
+        ctx.fillText(safeName, (size + 40) / 2, size + 60);
 
         ctx.fillStyle = '#6b7280';
         ctx.font = '12px Inter, system-ui, sans-serif';
-        ctx.fillText(caption, canvas.width / 2, size + 80);
+        ctx.fillText(caption, (size + 40) / 2, size + 80);
 
         // The QR embeds the temple logo by URL. In some browsers that external
         // reference taints the canvas and toDataURL throws a SecurityError -
@@ -95,14 +108,14 @@ const QRView = ({ value, name = 'FOLK member', size = 200, caption = 'FOLK Vizag
           size={size}
           level="H"
           includeMargin={false}
-          imageSettings={{
-            src: "/folk_logo_blue.png",
+          imageSettings={logo ? {
+            src: logo,
             x: undefined,
             y: undefined,
             height: size * 0.2,
             width: size * 0.2,
             excavate: true,
-          }}
+          } : undefined}
         />
       </div>
 

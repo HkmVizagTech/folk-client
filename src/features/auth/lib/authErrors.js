@@ -9,6 +9,11 @@ export const PHONE_AUTH_ENABLED = true
 // Firebase surfaces these as raw strings like
 // "Firebase: Error (auth/billing-not-enabled)." - never show that to a
 // devotee. Map the ones that actually happen to plain language.
+const serverSentence = (err) => {
+  const m = typeof err?.message === 'string' ? err.message.trim() : ''
+  return m.length > 12 && m.length < 220 && !/firebase|failed to fetch|networkerror|load failed|api error|internal/i.test(m) ? m : null
+}
+
 export const phoneAuthErrorMessage = (err) => {
   switch (err?.code) {
     case 'auth/invalid-phone-number':
@@ -26,7 +31,8 @@ export const phoneAuthErrorMessage = (err) => {
     case 'auth/code-expired':
       return 'That OTP has expired. Request a new one.'
     default:
-      return null
+      // A plain sentence from our own server ("Admins sign in at /admin…", "That code is wrong") is for the person to read.
+      return serverSentence(err)
   }
 }
 
