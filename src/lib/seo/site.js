@@ -170,7 +170,7 @@ export const faqLd = (items = RESIDENCY_FAQ) => ({
 
 /** One Hostel entry per active residency, so search engines can show each of them as a local lodging result. */
 export const residenciesLd = (list) => {
-  const items = list.filter((r) => r.name).map((r) => ({
+  const items = list.filter((r) => r.name && r.kind !== 'classroom').map((r) => ({
     '@type': 'Hostel',
     name: r.name,
     description: r.about || `${r.name}: a devotional hostel and residency for students and working youth, run by FOLK Vizag in Visakhapatnam.`,

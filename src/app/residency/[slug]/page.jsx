@@ -13,8 +13,8 @@ export async function generateMetadata({ params }) {
   if (!r) return { title: 'Residency not found', robots: { index: false } };
   const rent = Number.isFinite(r.rentFrom) ? ` Rent from ₹${r.rentFrom.toLocaleString('en-IN')} a month.` : '';
   return buildMetadata({
-    title: `${r.name}: FOLK Residency in Visakhapatnam`,
-    description: `${(r.about || `A clean, vegetarian, devotional residency for students and working youth in Visakhapatnam.`).slice(0, 150)}${rent}`,
+    title: r.kind === 'classroom' ? `${r.name}: weekly FOLK class in Visakhapatnam` : `${r.name}: FOLK Residency in Visakhapatnam`,
+    description: `${(r.about || (r.kind === 'classroom' ? 'A weekly FOLK class for students and working youth in Visakhapatnam.' : `A clean, vegetarian, devotional residency for students and working youth in Visakhapatnam.`)).slice(0, 150)}${rent}`,
     path: `/residency/${slug}`,
     image: r.coverImage || (r.gallery && r.gallery[0]) || '/og_image.png',
   });
