@@ -29,6 +29,7 @@ const emptyForm = (role) => ({
   location: '',
   category: 'Weekly Program',
   description: '',
+  duration: '',
   img: '',
   audience: role === 'admin' ? 'all' : 'mine',
   residencyId: '',
@@ -88,6 +89,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         location: event.location || '',
         category: event.category || 'Weekly Program',
         description: event.description || '',
+        duration: event.duration ? String(event.duration) : '',
         img: event.img || '',
         audience: event.audience || 'all',
         residencyId: event.residencyId || '',
@@ -118,6 +120,10 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
     const when = new Date(form.date);
     if (!form.title.trim()) { setError('Give the program a title.'); return; }
     if (Number.isNaN(when.getTime())) { setError('Pick a date and time.'); return; }
+    const hours = Number(form.duration);
+    if (!form.location.trim()) { setError('Add the location. It is shown in the app.'); return; }
+    if (!form.description.trim()) { setError('Add a short description. It is shown in the app.'); return; }
+    if (!(hours >= 0.5 && hours <= 24)) { setError('Say how long it lasts, in hours (for example 1.5).'); return; }
     if (form.audience === 'residency' && !form.residencyId) { setError('Choose the residency this event is for.'); return; }
     setSaving(true);
     setError('');
@@ -130,6 +136,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         category: form.category,
         location: form.location.trim(),
         description: form.description.trim(),
+        duration: hours,
         img: form.img || '',
         date: label,
         dateISO: when.toISOString(),
@@ -224,8 +231,11 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Date & time">
+          <Field label="Start date & time" hint="Shown in the app as the start time.">
             <Input required type="datetime-local" value={form.date} onChange={(e) => set('date', e.target.value)} />
+          </Field>
+          <Field label="How long (hours)" hint="Shown in the app, for example 1.5.">
+            <Input required type="number" inputMode="decimal" min="0.5" max="24" step="0.5" value={form.duration} onChange={(e) => set('duration', e.target.value)} placeholder="e.g. 2" />
           </Field>
           <Field label="Category">
             <Select value={form.category} onChange={(e) => set('category', e.target.value)}>
@@ -276,16 +286,16 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
           )}
         </fieldset>
 
-        <Field label="Location">
-          <Input maxLength={150} value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Temple hall" />
+        <Field label="Location" hint="Shown in the app with a map button.">
+          <Input required maxLength={150} value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="e.g. Temple hall" />
         </Field>
 
-        <Field label="Description">
-          <Textarea maxLength={2000} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What will happen, who it's for, what to bring" />
+        <Field label="Description" hint="Shown in the app. The first few lines show on the card, so put the key details first.">
+          <Textarea required maxLength={2000} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What will happen, who it's for, what to bring" />
         </Field>
 
         <div>
-          <p className="mb-1.5 text-[14px] font-semibold text-ink">Photo</p>
+          <p className="mb-1.5 text-[14px] font-semibold text-ink">Photo <span className="font-normal text-ink-muted">(shown at the top of the event in the app)</span></p>
           <div className="flex flex-wrap items-center gap-3">
             <CropPicker aspect={16 / 9} label="The event photo" outWidth={1280} onCropped={onImage}>
               {({ open }) => <Button type="button" variant="secondary" size="sm" onClick={open}><ImagePlus size={17} aria-hidden="true" /> {form.img ? 'Change photo' : 'Choose photo'}</Button>}
@@ -293,7 +303,7 @@ const EventModal = ({ open, onClose, event = null, defaultDate = '', onSaved }) 
             {form.img && <img src={form.img} alt="Selected" className="aspect-video h-14 rounded-lg object-cover" />}
             {form.img && <Button type="button" variant="ghost" size="sm" onClick={() => set('img', '')}>Remove</Button>}
           </div>
-          <p className="mt-1 text-[13px] text-ink-muted">Optional. Wide 16:9. A real photo from a past program works best.</p>
+          <p className="mt-1 text-[13px] text-ink-muted">Wide, 16:9 (1280 × 720). Crop it so the faces are in the middle. A real photo from a past program works best.</p>
         </div>
       </form>
     </Modal>

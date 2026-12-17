@@ -17,7 +17,7 @@ import StayPanel from './components/StayPanel'
 import SetupChecklist from './components/SetupChecklist'
 import RuleModal from './components/RuleModal'
 import ClassActionModal from './components/ClassActionModal'
-import AttendanceModal from './components/AttendanceModal'
+import AttendanceView from './components/AttendanceView'
 import RentPanel from './components/RentPanel'
 
 /**
@@ -66,6 +66,13 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
   const joinOpen = data.residency.joinOpen !== false // false = full: the website and Stay page hide its rent and join button
   const offByAdmin = !data.residency.active // the admin switched the whole residency off; only they can turn it back on
   const showQr = () => document.getElementById('residency-qr')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  if (attendance) {
+    return (
+      <Page width="max-w-3xl" className="pb-10">
+        <AttendanceView cls={attendance} residencyId={residencyId} residencyName={data.residency.name} canManage={data.canManage} tz={tz} onClose={() => setAttendance(null)} onChanged={r.reload} />
+      </Page>
+    )
+  }
   return (
     <Page width="max-w-6xl" className="pb-10">
       {onBack && (
@@ -122,7 +129,6 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
 
       <RuleModal open={rule !== undefined} rule={rule} busy={r.busy} error={r.actionError} onClose={() => setRule(undefined)} onSave={saveRule} />
       <ClassActionModal action={action?.type} cls={action?.cls} tz={tz} busy={r.busy} error={r.actionError} onClose={() => setAction(null)} onSubmit={submitAction} />
-      {attendance && <AttendanceModal cls={attendance} residencyId={residencyId} canManage={data.canManage} tz={tz} onClose={() => setAttendance(null)} onChanged={r.reload} />}
     </Page>
   )
 }
