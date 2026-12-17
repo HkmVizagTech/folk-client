@@ -62,6 +62,7 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
   }
 
   const paused = !!data.residency.paused
+  const classroom = data.residency.kind === 'classroom'
   const joinOpen = data.residency.joinOpen !== false // false = full: the website and Stay page hide its rent and join button
   const offByAdmin = !data.residency.active // the admin switched the whole residency off; only they can turn it back on
   const showQr = () => document.getElementById('residency-qr')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -73,21 +74,21 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
         </button>
       )}
       <PageHeader
-        kicker={onBack ? 'Residency' : 'My residency'}
+        kicker={classroom ? 'Class room' : onBack ? 'Residency' : 'My residency'}
         title={data.residency.name}
-        description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}{!joinOpen && <Badge tone="danger" size="sm">Full · rent hidden</Badge>}</span>}
+        description={<span className="inline-flex flex-wrap items-center gap-2">{data.residency.address && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{data.residency.address}</span>}{paused ? <Badge tone="warning" size="sm">Attendance paused</Badge> : <Badge tone="success" size="sm" dot>Taking attendance</Badge>}{!classroom && !joinOpen && <Badge tone="danger" size="sm">Full · rent hidden</Badge>}</span>}
         actions={<>
           {data.canManage && !offByAdmin && (
             <Button variant={paused ? 'primary' : 'secondary'} loading={r.busy} onClick={() => r.act('setAttendancePaused', { residencyId, paused: !paused })}>
               {paused ? <><Play size={16} aria-hidden="true" /> Resume attendance</> : <><PauseCircle size={16} aria-hidden="true" /> Pause attendance</>}
             </Button>
           )}
-          {data.canManage && (
+          {data.canManage && !classroom && (
             <Button variant="secondary" loading={r.busy} onClick={() => r.act('setJoinOpen', { residencyId, open: !joinOpen })}>
               {joinOpen ? <><EyeOff size={16} aria-hidden="true" /> Mark as full</> : <><Eye size={16} aria-hidden="true" /> Open for joining</>}
             </Button>
           )}
-          {onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>Edit residency</Button>}
+          {onEdit && <Button variant="secondary" onClick={() => onEdit(data.residency)}>{classroom ? 'Edit class room' : 'Edit residency'}</Button>}
         </>}
       />
       {r.actionError && !rule && !action && <Alert className="mb-4" onDismiss={r.clearError}>{r.actionError}</Alert>}
@@ -109,7 +110,7 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
           <RecentClasses data={data} busy={r.busy} onOpen={setAttendance} onExport={exportCsv} />
           <AwayPanel away={data.away} />
           <EventsPanel events={data.events} canManage={data.canManage} tz={tz} />
-          {data.canManage && <RentPanel residencyId={residencyId} />}
+          {data.canManage && !classroom && <RentPanel residencyId={residencyId} />}
           {data.canManage && <StayPanel residencyId={residencyId} onOpenHostel={() => { window.location.href = '/hostels' }} />}
           {data.isAdmin && <GuidesPanel residencyId={residencyId} onChanged={r.reload} />}
           <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />

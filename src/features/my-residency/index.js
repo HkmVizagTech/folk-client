@@ -28,7 +28,7 @@ const MyResidency = ({ user }) => {
   return (
     <Page width="max-w-5xl" className="pb-10">
       <PageHeader kicker="Guide" title="My residencies" description="The residencies you run. Open one to see its members, their activity and its classes." />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 min-[1500px]:grid-cols-3">
         {(list || []).map((r) => (
           <Card key={r.id} interactive className="flex cursor-pointer flex-col gap-3" onClick={() => setOpenId(r.id)}>
             <div className="flex items-start justify-between gap-3">

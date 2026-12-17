@@ -61,7 +61,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
         ))}
       </nav>
 
-      <div className="px-3 pt-3"><InstallButton variant="outline" className="w-full" /></div>
+      <div className="px-3 pt-3"><InstallButton variant="tile" /></div>
       <div className="relative border-t border-line p-3 flex items-center gap-2">
         <button
           type="button"

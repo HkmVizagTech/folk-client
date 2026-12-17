@@ -21,7 +21,7 @@ const FindResidency = ({ requests, onChanged, currentResidencyId = '' }) => {
 
   useEffect(() => {
     let live = true
-    callApi('listPublicResidencies').then((r) => { if (live) setList((Array.isArray(r) ? r : []).filter((x) => x.id !== currentResidencyId)) }).catch(() => { if (live) setList([]) })
+    callApi('listPublicResidencies').then((r) => { if (live) setList((Array.isArray(r) ? r : []).filter((x) => x.id !== currentResidencyId && x.kind !== 'classroom')) }).catch(() => { if (live) setList([]) })
     return () => { live = false }
   }, [currentResidencyId])
 

@@ -27,8 +27,9 @@ export const useDevoteeActions = ({ isAdmin, user }) => {
 
   const save = async (form, editing, guide) => {
     // Residency, guide and "residencies they run" are placed through the server, which checks who may do what.
-    const { role, residencyId, guideId, managedResidencyIds, ...rest } = form
-    const payload = isAdmin ? { role, ...rest } : rest
+    const { role, residencyId, guideId, managedResidencyIds, phoneLogin, ...rest } = form
+    // Only an admin can let a guide sign in with their mobile number (the server refuses it from anyone else).
+    const payload = isAdmin ? { role, ...rest, ...(role === 'folks_head' ? { phoneLogin: phoneLogin === true } : {}) } : rest
     let uid = editing?.id
     if (editing) {
       await updateDoc(doc(db, 'users', editing.id), { ...payload, updatedAt: serverTimestamp() })

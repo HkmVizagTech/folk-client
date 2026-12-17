@@ -42,20 +42,21 @@ const ResidenciesPage = () => {
   return (
     <Page width="max-w-5xl" className="pb-10" revealKey={!!list}>
       <PageHeader
-        kicker="Team" title="Residencies"
+        kicker="Team" title="Residencies & class rooms"
         description="Each residency has one permanent attendance QR. Assign members, then they and you can follow class attendance."
-        actions={<Button onClick={() => { setFormError(''); setForm(null) }}><Plus size={18} aria-hidden="true" /> New residency</Button>}
+        actions={<Button onClick={() => { setFormError(''); setForm(null) }}><Plus size={18} aria-hidden="true" /> New residency or class room</Button>}
       />
       {error && <Alert className="mb-4" onDismiss={() => setError('')}>{error}</Alert>}
       {list && list.length === 0 && (
         <EmptyState icon={Landmark} title="No residencies yet" description="Create the first one to get its attendance QR." action={<Button onClick={() => setForm(null)}>New residency</Button>} />
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 min-[1500px]:grid-cols-3 min-[2000px]:grid-cols-4">
         {(list || []).map((r) => (
           <Card key={r.id} data-reveal interactive className="flex cursor-pointer flex-col gap-3" onClick={() => setOpenId(r.id)}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="truncate font-display text-[18px] font-semibold text-ink">{r.name}</h3>
+                {r.kind === 'classroom' && <Badge tone="saffron" size="sm" className="mt-1">Class room</Badge>}
                 {r.address && <p className="truncate text-[13px] text-ink-muted">{r.address}</p>}
               </div>
               {!r.active ? <Badge tone="warning" size="sm">Paused</Badge> : !r.nextClass ? <Badge tone="warning" size="sm">Needs a class day</Badge> : <Badge tone="success" size="sm" dot>Active</Badge>}

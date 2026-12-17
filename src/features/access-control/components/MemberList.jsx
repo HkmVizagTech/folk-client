@@ -49,7 +49,7 @@ const MemberList = ({ members, selectedId, onSelect, search, onSearch, filter, o
                 <span className="block text-[12.5px] text-ink-muted truncate">{roleLabel(m.role)}{m.phone ? ` · ${m.phone}` : ''}</span>
               </span>
               <Badge tone={staff ? 'maroon' : m.customised ? 'saffron' : 'neutral'} size="sm">
-                {staff ? 'Full' : `${m.granted.length} on`}
+                {staff ? 'Full' : `${m.granted.length} ${m.granted.length === 1 ? "section" : "sections"}`}
               </Badge>
             </button>
           </li>
