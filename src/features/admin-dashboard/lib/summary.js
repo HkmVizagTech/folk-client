@@ -31,4 +31,9 @@ export const roleBreakdown = (users) => [
   { label: 'Administrators', count: users.filter((u) => u.role === 'admin').length, tone: 'maroon' },
 ]
 
-export const topPerformers = (users, n = 20) => [...users].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, n)
+// Only FOLK members do daily japa, so only they are ranked. Admin sees every
+// member; a guide sees just the members under them (viewer.id === guideId).
+export const topPerformers = (users, viewer, n = 20) => users
+  .filter((u) => u.role === 'devotee' && (viewer?.role === 'admin' || !viewer || u.guideId === (viewer.uid || viewer.id)))
+  .sort((a, b) => (b.score || 0) - (a.score || 0))
+  .slice(0, n)

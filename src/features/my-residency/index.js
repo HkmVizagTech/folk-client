@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Landmark, MapPin, Users } from 'lucide-react'
 import { callApi } from '../../lib/api'
+import { consumeOpenId } from '../../lib/openOnce'
 import { residencyIdsOf } from '../../lib/access/modules'
 import { Badge, Card } from '../../components/ui'
 import { Page, PageHeader } from '../../components/common'
@@ -14,7 +15,13 @@ import { classWhen } from '../residencies/lib/format'
 const MyResidency = ({ user }) => {
   const ids = residencyIdsOf(user)
   const [list, setList] = useState(null)
-  const [openId, setOpenId] = useState(ids.length === 1 ? ids[0] : '')
+  const [openId, setOpenId] = useState(() => { const want = consumeOpenId('residency'); return want && ids.includes(want) ? want : ids.length === 1 ? ids[0] : '' })
+
+  useEffect(() => {
+    const h = () => { const id = consumeOpenId('residency'); if (id && ids.includes(id)) setOpenId(id) }
+    window.addEventListener('folk:open-residency', h)
+    return () => window.removeEventListener('folk:open-residency', h)
+  }, [ids])
 
   useEffect(() => {
     if (ids.length < 2) return undefined

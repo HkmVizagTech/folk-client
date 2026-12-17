@@ -83,7 +83,7 @@ const AdminDashboardPage = ({ setActiveTab }) => {
           </>}
         </div>
         <div className="min-w-0 space-y-6">
-          <TopPerformers users={topPerformers(data.users)} onViewAll={() => setActiveTab('devotees')} />
+          <TopPerformers users={topPerformers(data.users, user)} onViewAll={() => setActiveTab('devotees')} />
           {isAdmin && <CommunityPanel users={data.users} onExport={() => exportGrowthAudit(data.users)} />}
           {isAdmin && <AdminAccessCard canProvision={canProvisionAdmin} provisioning={provisioning} />}
         </div>

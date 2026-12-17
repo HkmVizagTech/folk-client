@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Landmark, Plus, QrCode, Users } from 'lucide-react'
 import { callApi } from '../../lib/api'
+import { consumeOpenId } from '../../lib/openOnce'
 import { Badge, Button, Card } from '../../components/ui'
 import { EmptyState, Page, PageHeader } from '../../components/common'
 import { Alert } from '../staff-common/components'
@@ -12,11 +13,18 @@ import { classWhen } from './lib/format'
 const ResidenciesPage = () => {
   const [list, setList] = useState(null)
   const [error, setError] = useState('')
-  const [openId, setOpenId] = useState('')
+  const [openId, setOpenId] = useState(() => consumeOpenId('residency'))
   const [form, setForm] = useState(undefined)        // undefined closed, null new, object editing
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [rev, setRev] = useState(0)                 // bumped after an edit so the open residency reloads
+
+  // Already on this page when a join-request notice is tapped: open that residency now.
+  useEffect(() => {
+    const h = () => { const id = consumeOpenId('residency'); if (id) setOpenId(id) }
+    window.addEventListener('folk:open-residency', h)
+    return () => window.removeEventListener('folk:open-residency', h)
+  }, [])
 
   const load = useCallback(() => callApi('listResidencies').then(setList).catch((e) => setError(e.message || 'Could not load residencies')), [])
   useEffect(() => { load() }, [load])

@@ -22,7 +22,7 @@ const DevoteesPage = () => {
   const { data: everyone, loading } = useFirestore('users')
   // A guide sees FOLK members only (their own people), never the team's accounts. An admin sees everyone.
   const devotees = useMemo(() => (isAdmin ? everyone : everyone.filter((u) => (u.role || 'devotee') === 'devotee')), [everyone, isAdmin])
-  const guides = useMemo(() => everyone.filter((u) => u.role === 'folks_head').map((u) => ({ id: u.id, name: guideLabel(u) || 'Guide' })).sort((a, b) => a.name.localeCompare(b.name)), [everyone])
+  const guides = useMemo(() => everyone.filter((u) => u.role === 'folks_head' || (u.role === 'admin' && u.guideCode)).map((u) => ({ id: u.id, name: guideLabel(u) || 'Guide' })).sort((a, b) => a.name.localeCompare(b.name)), [everyone])
   const actions = useDevoteeActions({ isAdmin, user })
 
   const [search, setSearch] = useState('')

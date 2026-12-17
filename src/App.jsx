@@ -32,6 +32,7 @@ const Contact = lazyPage(() => import('./features/contact'))
 const Donate = lazyPage(() => import('./features/donate'))
 const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
 const Residencies = lazyPage(() => import('./features/residencies'))
+const ContactRequests = lazyPage(() => import('./features/contact-requests'))
 const SiteContent = lazyPage(() => import('./features/site-content'))
 const MyResidency = lazyPage(() => import('./features/my-residency'))
 const Stay = lazyPage(() => import('./features/rent'))
@@ -301,6 +302,8 @@ function App() {
         return <WeeklySchedule />
       case 'website':
         return <UserRoleGuard allowedRoles={['admin']}><SiteContent setActiveTab={setActiveTab} /></UserRoleGuard>
+      case 'messages':
+        return <UserRoleGuard allowedRoles={['admin']}><ContactRequests /></UserRoleGuard>
       case 'residencies':
         return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
       case 'my-residency':

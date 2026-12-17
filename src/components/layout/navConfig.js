@@ -1,6 +1,6 @@
 import {
   Home, Flame, CalendarDays, HandHeart, Compass, Building2, BedDouble, Gift, UserRound,
-  ShieldCheck, KeyRound, PanelsTopLeft, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark, Wallet,
+  ShieldCheck, KeyRound, PanelsTopLeft, Users, QrCode, Map, Info, Images, Phone, HeartHandshake, GraduationCap, BarChart3, CalendarClock, Landmark, Wallet, Inbox,
 } from 'lucide-react';
 
 import { canAccess, isGuide, isResidencyOnlyGuide, residencyIdsOf, roleLabel as accessRoleLabel } from '../../lib/access/modules';
@@ -41,6 +41,7 @@ export const NAV_GROUPS = [
       { id: 'residencies', label: 'Residencies', icon: Landmark },
       { id: 'attendance', label: 'Check-in', icon: QrCode },
       { id: 'reports', label: 'Reports', icon: BarChart3 },
+      { id: 'messages', label: 'Contact requests', icon: Inbox },
       { id: 'trips-admin', label: 'Manage yatras', icon: Map },
       { id: 'website', label: 'Website content', icon: PanelsTopLeft },
       { id: 'access', label: 'Member access', icon: KeyRound },
