@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { MapPin, Phone, User } from 'lucide-react'
 import { callApi } from '../../../lib/api'
-import { Button, Field, Input, Modal, Select } from '../../../components/ui'
+import { Button, Field, Input, Modal, Select, Switch } from '../../../components/ui'
 import { Alert } from '../../staff-common/components'
 import { EMPTY_FORM, LEVELS, formFromDevotee, levelLabel, roleLabel } from '../lib/levels'
 import { errorText } from '../lib/errors'
@@ -92,6 +92,12 @@ const DevoteeFormModal = ({ devotee, isAdmin, existing = [], onSubmit, onClose }
             </Select>
           </Field>
         </div>
+        {runsResidencies && (
+          <label className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
+            <span><span className="block text-[14px] font-semibold text-ink">Sign in with mobile number</span><span className="block text-[13px] text-ink-muted">They get an SMS code on this number each time they sign in.</span></span>
+            <Switch checked={form.phoneLogin === true} onCheckedChange={(v) => setForm((f) => ({ ...f, phoneLogin: v }))} />
+          </label>
+        )}
         {runsResidencies ? (
           <Field label="Residencies this devotee runs" hint="They can see these residencies' members and activity, add members, and create events for them.">
             {residencies.length === 0 ? <p className="text-[14px] text-ink-muted">No residencies yet. Create one first.</p> : (

@@ -74,7 +74,7 @@ const BottomNav = ({ activeTab, setActiveTab }) => {
               </button>
             </div>
             <div className="p-4 space-y-5">
-              <InstallButton variant="outline" className="w-full" />
+              <InstallButton variant="tile" />
               {visibleGroups(user).map((g) => (
                 <section key={g.title}>
                   <h3 className="px-1 mb-2 font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{g.title}</h3>

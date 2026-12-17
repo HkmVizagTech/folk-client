@@ -13,7 +13,7 @@ export const roleLabel = (role) => (role === 'folks_head' ? 'Devotee' : role ===
 
 export const ROLE_TONE = { admin: 'maroon', folks_head: 'gold' }
 
-export const EMPTY_FORM = { name: '', phone: '', address: '', role: 'devotee', level: LEVELS[0], residencyId: '', guideId: '', managedResidencyIds: [] }
+export const EMPTY_FORM = { name: '', phone: '', address: '', role: 'devotee', level: LEVELS[0], residencyId: '', guideId: '', managedResidencyIds: [], phoneLogin: true }
 
 export const formFromDevotee = (d) => ({
   name: d.name || '',
@@ -24,4 +24,5 @@ export const formFromDevotee = (d) => ({
   residencyId: d.residencyId || '',
   guideId: d.guideId || '',
   managedResidencyIds: Array.isArray(d.managedResidencyIds) ? d.managedResidencyIds : [],
+  phoneLogin: d.phoneLogin === true,
 })

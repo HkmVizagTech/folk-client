@@ -9,7 +9,7 @@ import { useReveal } from '../../hooks/useReveal'
  */
 const Page = ({ className, width = 'max-w-6xl', children, revealKey }) => {
   const ref = useReveal({ deps: [revealKey] })
-  return <div ref={ref} className={cn('mx-auto w-full', width, className)}>{children}</div>
+  return <div ref={ref} className={cn('mx-auto w-full', width, 'min-[1500px]:w-[85%] min-[1500px]:max-w-none', className)}>{children}</div>
 }
 
 export default Page

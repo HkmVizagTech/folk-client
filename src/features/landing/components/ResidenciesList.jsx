@@ -25,7 +25,7 @@ const classWhen = (r) => {
 const photosOf = (r) => [...new Set([r.coverImage, ...(r.gallery || [])].filter(Boolean))];
 
 /** The full story of one residency: a photo gallery, what the class is, where it is and when it next meets. */
-const ShareLink = ({ name }) => {
+const ShareLink = ({ name, kindWord = 'residency' }) => {
   const [done, setDone] = useState(false);
   const share = async () => {
     const link = `${window.location.origin}/residency/${residencySlug(name)}`;
@@ -38,7 +38,7 @@ const ShareLink = ({ name }) => {
   };
   return (
     <button type="button" onClick={share} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-sand px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron-100 active:scale-[0.98]">
-      {done ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />} {done ? 'Link copied' : 'Share this residency'}
+      {done ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />} {done ? 'Link copied' : `Share this ${kindWord}`}
     </button>
   );
 };
@@ -61,6 +61,7 @@ export const Detail = ({ r, tone }) => {
   const photos = own.length ? own : [photoUrl('residency-room')];
   const [i, setI] = useState(0);
   const when = classWhen(r);
+  const room = r.kind === 'classroom';
   const step = (d) => setI((x) => (x + d + photos.length) % photos.length);
   return (
     <div className="space-y-6">
@@ -120,15 +121,15 @@ export const Detail = ({ r, tone }) => {
         </div>
       )}
 
-      <p className="text-[14px] leading-6 text-ink-soft"><span className="font-semibold text-ink">You pay the rent, leave the rest to us. </span>Maintenance, facilities and bills are managed by professionals.</p>
+      {!room && <p className="text-[14px] leading-6 text-ink-soft"><span className="font-semibold text-ink">You pay the rent, leave the rest to us. </span>Maintenance, facilities and bills are managed by professionals.</p>}
 
       <div className="rounded-2xl border border-line p-4 text-[14px] leading-6 text-ink-soft">
         <span className="font-semibold text-ink">Weekly class: </span>
-        the residency holds a FOLK class once a week. Turn up on the class day and scan the QR at the door to mark your attendance.
+        {room ? 'this class room holds a FOLK class once a week.' : 'the residency holds a FOLK class once a week.'} Turn up on the class day and scan the QR at the door to mark your attendance.
       </div>
 
       <div className="flex flex-col gap-3">
-      <JoinLink open={r.joinOpen !== false} />
+      {!room && <JoinLink open={r.joinOpen !== false} />}
       {r.contactPhone && (
         <a href={`tel:${r.contactPhone.replace(/\s/g, '')}`} className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-saffron-100 px-6 text-[15px] font-semibold text-ink transition hover:bg-saffron/30 active:scale-[0.98]">
           <Phone size={17} aria-hidden="true" /> Call {r.contactPhone}
@@ -139,7 +140,7 @@ export const Detail = ({ r, tone }) => {
           Get directions <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       )}
-      <ShareLink name={r.name} />
+      <ShareLink name={r.name} kindWord={room ? 'class room' : 'residency'} />
       </div>
     </div>
   );
@@ -164,7 +165,7 @@ const Card = ({ r, tone, onOpen }) => {
     >
       <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl ${tone}`}>
         <img src={cover} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-        <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark shadow-premium-sm">Weekly class</span>
+        <span className="absolute left-3 top-3 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark shadow-premium-sm">{r.kind === 'classroom' ? 'FOLK class room' : 'Weekly class'}</span>
         {count > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-premium-sm">{count} photos</span>}
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4 sm:pb-4">
@@ -220,20 +221,40 @@ const ResidenciesList = () => {
     return () => { alive = false; };
   }, []);
   if (!rows.length) return null;
+  const homes = rows.map((r, i) => [r, i]).filter(([r]) => r.kind !== 'classroom');
+  const rooms = rows.map((r, i) => [r, i]).filter(([r]) => r.kind === 'classroom');
+  const grid = (list) => (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      {list.map(([r, i]) => <Card key={r.name + i} r={r} tone={TONES[i % TONES.length]} onOpen={() => setOpen(i)} />)}
+    </div>
+  );
   return (
     <LandingSection id="centres" tone="white">
-      <SectionHeading
-        eyebrow="FOLK Residency"
-        title="Home away"
-        accent="from home."
-        body="Sattvic living provides all-round growth: eat healthy, live healthy, stay with gentle persons. Find out which residency is nearest to your college or workplace."
-      />
-      <ul className="mt-8 flex flex-wrap gap-2.5">
-        {BENEFITS.map((b) => <li key={b} className="rounded-full bg-sand px-4 py-2 text-[13.5px] font-medium text-ink-soft">{b}</li>)}
-      </ul>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {rows.map((r, i) => <Card key={r.name + i} r={r} tone={TONES[i % TONES.length]} onOpen={() => setOpen(i)} />)}
-      </div>
+      {homes.length > 0 && (
+        <>
+          <SectionHeading
+            eyebrow="FOLK Residency"
+            title="Home away"
+            accent="from home."
+            body="Sattvic living provides all-round growth: eat healthy, live healthy, stay with gentle persons. Find out which residency is nearest to your college or workplace."
+          />
+          <ul className="mt-8 flex flex-wrap gap-2.5">
+            {BENEFITS.map((b) => <li key={b} className="rounded-full bg-sand px-4 py-2 text-[13.5px] font-medium text-ink-soft">{b}</li>)}
+          </ul>
+          {grid(homes)}
+        </>
+      )}
+      {rooms.length > 0 && (
+        <div className={homes.length ? 'mt-16' : ''}>
+          <SectionHeading
+            eyebrow="FOLK Class room"
+            title="Join the weekly"
+            accent="FOLK class."
+            body="A class room is a place where the FOLK class meets every week. Nobody stays here: just come on the class day and scan the QR to mark your attendance."
+          />
+          {grid(rooms)}
+        </div>
+      )}
       <Modal open={open !== null} onClose={() => setOpen(null)} size="lg" title={open !== null ? rows[open].name : ''}>
         {open !== null && <Detail r={rows[open]} tone={TONES[open % TONES.length]} />}
       </Modal>

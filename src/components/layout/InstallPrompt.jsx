@@ -21,6 +21,22 @@ export const InstallButton = ({ className = '', children = 'Install app', varian
   const { canInstall, isIos, install } = useInstall()
   const [steps, setSteps] = useState(false)
   if (!canInstall) return null
+  const go = () => (isIos ? setSteps(true) : install())
+  if (variant === 'tile') {
+    // A soft pastel tile for the side menu / More sheet: icon chip, title and one line of help.
+    return (
+      <>
+        <button type="button" onClick={go} className={`group flex w-full items-center gap-3 rounded-2xl bg-saffron-50 p-3 text-left transition hover:bg-saffron-100 active:scale-[0.99] ${className}`}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-saffron-100 text-saffron-dark transition group-hover:bg-saffron"><Download size={18} aria-hidden="true" /></span>
+          <span className="min-w-0">
+            <span className="block whitespace-nowrap text-[14px] font-semibold leading-tight text-ink">{children}</span>
+            <span className="block whitespace-nowrap text-[12px] leading-tight text-ink-muted">Add to your home screen</span>
+          </span>
+        </button>
+        <IosSteps open={steps} onClose={() => setSteps(false)} />
+      </>
+    )
+  }
   return (
     <>
       <Button variant={variant} size={size} className={className} onClick={() => (isIos ? setSteps(true) : install())}><Download size={16} aria-hidden="true" /> {children}</Button>
