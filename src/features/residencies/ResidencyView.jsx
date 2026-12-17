@@ -118,7 +118,7 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
           <AwayPanel away={data.away} />
           <EventsPanel events={data.events} canManage={data.canManage} tz={tz} />
           {data.canManage && !classroom && <RentPanel residencyId={residencyId} />}
-          {data.canManage && <StayPanel residencyId={residencyId} onOpenHostel={() => { window.location.href = '/hostels' }} />}
+          {data.canManage && !classroom && <StayPanel residencyId={residencyId} onOpenHostel={() => { window.location.href = '/hostels' }} />}
           {data.isAdmin && <GuidesPanel residencyId={residencyId} onChanged={r.reload} />}
           <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />
         </div>
