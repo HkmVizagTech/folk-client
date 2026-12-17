@@ -7,7 +7,7 @@ import { adminAuthErrorMessage, toAdminEmail } from '../lib/authErrors'
  * for administrators who have no password. App.jsx routes by role after.
  */
 export const useAdminLogin = () => {
-  const { loginEmail, loginGoogle, resetPassword } = useAuth()
+  const { loginEmail, resetPassword } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -17,13 +17,6 @@ export const useAdminLogin = () => {
   const [submitted, setSubmitted] = useState(false)
 
   const clearNotices = () => { setError(''); setMessage('') }
-
-  const googleAuth = async () => {
-    setLoading(true); clearNotices()
-    try { await loginGoogle() }
-    catch (err) { setError(err.message || 'Google sign-in failed. Please try again.') }
-    finally { setLoading(false) }
-  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -52,5 +45,5 @@ export const useAdminLogin = () => {
   const openForgot = () => { setIsForgot(true); setSubmitted(false); clearNotices() }
   const closeForgot = () => { setIsForgot(false); clearNotices() }
 
-  return { email, setEmail, password, setPassword, loading, error, message, isForgot, submitted, openForgot, closeForgot, googleAuth, submit }
+  return { email, setEmail, password, setPassword, loading, error, message, isForgot, submitted, openForgot, closeForgot, submit }
 }

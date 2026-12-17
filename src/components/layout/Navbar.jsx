@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell, CalendarDays, X, LogOut } from 'lucide-react';
 import { orderBy, limit } from '../../lib/pgstore';
 import { formatDistanceToNow } from 'date-fns';
@@ -144,7 +145,8 @@ const Navbar = ({ activeTab, setActiveTab }) => {
         </div>
       </div>
 
-      {showAll && <AllNotifications onClose={() => setShowAll(false)} onOpen={goEvents} />}
+      {/* Portalled to <body>: the header's backdrop blur would otherwise make this "fixed" dialog fit the 56px bar. */}
+      {showAll && createPortal(<AllNotifications onClose={() => setShowAll(false)} onOpen={goEvents} />, document.body)}
     </header>
   );
 };
