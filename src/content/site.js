@@ -13,7 +13,7 @@ export const SITE = {
   contact: {
     phone: '+91 89777 61187',
     whatsapp: '918977761187',
-    email: 'social@hkmvizag.org',
+    email: 'mukunda@hkmvizag.org',
     address: 'Chaitanya Bhavan, Hare Krishna Vaikuntham Cultural Centre, IIM Rd, opp. Akshaya Patra Foundation, Gambhiram, Visakhapatnam, Andhra Pradesh 531163',
     mapsUrl: 'https://maps.app.goo.gl/Yg2imkSEDxuY5u2K9',
   },
