@@ -11,7 +11,7 @@ import KnownStep from './components/KnownStep'
 import ProfileForm from './components/ProfileForm'
 import DoneView from './components/DoneView'
 import UnavailableView from './components/UnavailableView'
-import GetAppView from './components/GetAppView'
+import GetAppView, { AppLinks } from './components/GetAppView'
 
 /** The page behind a residency's permanent QR code (/a/<slug>). Public: no login needed. */
 const CheckinPage = ({ slug }) => {
@@ -38,7 +38,7 @@ const CheckinPage = ({ slug }) => {
         </Panel>
       )
       break
-    case 'unavailable': body = <UnavailableView ctx={c.ctx} onRefresh={c.reload} />; break
+    case 'unavailable': body = <><UnavailableView ctx={c.ctx} onRefresh={c.reload} />{!webForm && !['NOT_FOUND', 'REPLACED'].includes(c.ctx?.state) && <AppLinks />}</>; break
     case 'known': body = <KnownStep ctx={c.ctx} busy={c.busy} error={c.error} onMark={c.markKnown} onNotMe={c.notMe} />; break
     case 'phone': body = <PhoneStep ctx={c.ctx} busy={c.busy} error={c.error} onSubmit={c.submitPhone} initial={c.phone} />; break
     case 'otp': body = <OtpStep phone={c.phone} devCode={c.otp.devCode} busy={c.busy} error={c.error} onSubmit={c.submitOtp} onResend={c.resendCode} onChangeNumber={c.changeNumber} />; break
