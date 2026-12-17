@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { consumeOpen } from '../../lib/openOnce'
 import { Download, Plus } from 'lucide-react'
 import { Page, PageHeader } from '../../components/common'
 import { Button } from '../../components/ui'
@@ -27,6 +28,7 @@ const DevoteesPage = () => {
   const [guide, setGuide] = useState('All')
   const [form, setForm] = useState(null) // null = closed, { devotee } = open (devotee null = new)
   const [qrFor, setQrFor] = useState(null)
+  useEffect(() => { if (consumeOpen('member')) setForm({ devotee: null }) }, [])
 
   const filtered = useMemo(() => filterDevotees(devotees, guide, search), [devotees, guide, search])
   const summary = useMemo(() => summarize(devotees), [devotees])

@@ -1,4 +1,5 @@
 import React from 'react'
+import { requestOpen } from '../../lib/openOnce'
 import { Page, PageHeader } from '../../components/common'
 import { Skeleton } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
@@ -42,7 +43,7 @@ const AdminDashboardPage = ({ setActiveTab }) => {
   const isAdmin = user?.role === 'admin'
   const canProvisionAdmin = isAdmin
   const createEvent = () => {
-    window.location.hash = '#new'
+    requestOpen('event')
     setActiveTab('events')
   }
 
