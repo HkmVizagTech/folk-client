@@ -4,6 +4,7 @@ import { Button, Card, Skeleton } from '../../../components/ui'
 import { EmptyState } from '../../../components/common'
 import { formatTime } from '../../../lib/dates'
 import { canManageEvent } from '../../../content/audiences'
+import TempleChip from '../../../components/events/TempleChip'
 import AudienceChip from './AudienceChip'
 
 const DayEvent = ({ event: e, user, onEdit }) => (
@@ -20,6 +21,7 @@ const DayEvent = ({ event: e, user, onEdit }) => (
       {(e.attendingCount || 0) > 0 && <span className="inline-flex items-center gap-1"><Users size={14} aria-hidden="true" /> {e.attendingCount} going</span>}
     </p>
     <p className="mt-2.5 flex flex-wrap items-center gap-2">
+      <TempleChip event={e} />
       <AudienceChip event={e} />
       {e.ownerName && e.audience && e.audience !== 'all' && <span className="user-text text-[12px] text-ink-muted">by {e.ownerId === user?.uid ? 'you' : e.ownerName}</span>}
     </p>

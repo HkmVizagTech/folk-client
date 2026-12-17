@@ -34,6 +34,7 @@ const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
 const Residencies = lazyPage(() => import('./features/residencies'))
 const SiteContent = lazyPage(() => import('./features/site-content'))
 const MyResidency = lazyPage(() => import('./features/my-residency'))
+const Stay = lazyPage(() => import('./features/rent'))
 import { PUBLIC_PAGES, PublicLayout } from './features/site'
 import { useAuth } from './hooks/useAuth'
 import UserRoleGuard from './components/auth/UserRoleGuard'
@@ -73,6 +74,7 @@ const TAB_TO_PATH = {
   residencies: '/residencies',
   website: '/website',
   'my-residency': '/my-residency',
+  stay: '/stay',
   home: '/home',
 };
 
@@ -303,6 +305,8 @@ function App() {
         return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
       case 'my-residency':
         return residencyIdsOf(user).length ? <MyResidency user={user} /> : <ModuleLocked tab="my-residency" setActiveTab={setActiveTab} />
+      case 'stay':
+        return <Stay />
       case 'member-profile':
         return <UserRoleGuard allowedRoles={['admin', 'folks_head']}><MemberProfile memberId={memberId} setActiveTab={setActiveTab} /></UserRoleGuard>
       case 'profile':

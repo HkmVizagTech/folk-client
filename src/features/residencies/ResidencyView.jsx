@@ -18,6 +18,7 @@ import SetupChecklist from './components/SetupChecklist'
 import RuleModal from './components/RuleModal'
 import ClassActionModal from './components/ClassActionModal'
 import AttendanceModal from './components/AttendanceModal'
+import RentPanel from './components/RentPanel'
 
 /**
  * One residency: classes, attendance, the weekly rule, the QR and members. Shared by the admin (any residency) and
@@ -102,6 +103,7 @@ const ResidencyView = ({ residencyId, onBack, onEdit }) => {
           <RecentClasses data={data} busy={r.busy} onOpen={setAttendance} onExport={exportCsv} />
           <AwayPanel away={data.away} />
           <EventsPanel events={data.events} canManage={data.canManage} tz={tz} />
+          {data.canManage && <RentPanel residencyId={residencyId} />}
           {data.canManage && <StayPanel residencyId={residencyId} onOpenHostel={() => { window.location.href = '/hostels' }} />}
           {data.isAdmin && <GuidesPanel residencyId={residencyId} onChanged={r.reload} />}
           <MembersPanel residencyId={residencyId} isAdmin={data.isAdmin} canManage={data.canManage} onChanged={r.reload} addRequest={addRequest} />

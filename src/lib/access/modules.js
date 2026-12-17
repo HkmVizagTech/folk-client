@@ -12,7 +12,7 @@
  * When it is missing the member simply gets the defaults.
  */
 export const TIERS = {
-  dashboard: 'core', schedule: 'core', 'my-residency': 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
+  dashboard: 'core', schedule: 'core', 'my-residency': 'core', stay: 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
   sadhana: 'default', events: 'default', seva: 'default', hostels: 'default',
   courses: 'grantable', trips: 'core', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',

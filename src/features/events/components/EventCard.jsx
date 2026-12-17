@@ -1,6 +1,7 @@
 import React from 'react'
 import { Clock, MapPin, Users } from 'lucide-react'
 import { Badge, Card } from '../../../components/ui'
+import TempleChip from '../../../components/events/TempleChip'
 import { audienceOf } from '../../../content/audiences'
 import { ATTENDING, dateParts } from '../lib/events'
 import DateBadge from './DateBadge'
@@ -21,6 +22,7 @@ const EventCard = ({ event, registration, attendingCount, busy, onRsvp }) => {
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <DateBadge parts={parts} />
           <div className="flex flex-wrap justify-end gap-1.5">
+            <TempleChip event={event} className="shadow-soft" />
             <Badge tone="neutral" className="bg-white/90 backdrop-blur">{event.category}</Badge>
             {audience.id !== 'all' && <Badge tone="maroon" className="bg-navy text-white">{audience.short}</Badge>}
           </div>
