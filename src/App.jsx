@@ -54,6 +54,7 @@ const TAB_TO_PATH = {
   'my-members': '/my-members',
   courses: '/courses',
   reports: '/reports',
+  messages: '/messages',
   events: '/events',
   dashboard: '/',
   sadhana: '/sadhana',
