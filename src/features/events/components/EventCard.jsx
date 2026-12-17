@@ -15,7 +15,7 @@ const EventCard = ({ event, registration, attendingCount, busy, onRsvp }) => {
   const audience = audienceOf(event)
   return (
     <Card data-card interactive padded={false} className="group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-saffron-50 to-marigold-light/40">
+      <div className="relative aspect-[16/9] overflow-hidden bg-saffron-50">
         {event.img && (
           <img src={event.img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         )}
@@ -30,7 +30,7 @@ const EventCard = ({ event, registration, attendingCount, busy, onRsvp }) => {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="font-display text-[19px] font-semibold leading-snug text-ink transition-colors group-hover:text-saffron-dark">{event.title}</h3>
+        <h3 className="user-text font-display text-[19px] font-semibold leading-snug text-ink transition-colors group-hover:text-saffron-dark">{event.title}</h3>
         <ul className="grid gap-1.5 text-[14px] text-ink-muted">
           <li className="flex items-center gap-2"><Clock size={15} className="shrink-0 text-saffron" aria-hidden="true" />{parts ? `${parts.weekday}, ${parts.time}` : event.date}</li>
           {event.location && <li className="flex items-center gap-2"><MapPin size={15} className="shrink-0 text-saffron" aria-hidden="true" /><span className="truncate">{event.location}</span></li>}

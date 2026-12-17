@@ -5,7 +5,7 @@ import { PHONE_AUTH_ENABLED, phoneAuthErrorMessage, emailAuthErrorMessage } from
 
 /** Owns every piece of state and handler behind the devotee sign-in screen. */
 export const useLoginFlow = () => {
-  const { loginGoogle, loginEmail, registerEmail, resetPassword, setupRecaptcha, sendOTP, verifyOTP, user, completeProfile } = useAuth()
+  const { loginGoogle, loginEmail, registerEmail, resetPassword, sendOTP, verifyOTP, user, completeProfile } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -29,13 +29,6 @@ export const useLoginFlow = () => {
   useEffect(() => {
     if (!PHONE_AUTH_ENABLED && authMethod === 'phone') setAuthMethod('email')
   }, [authMethod])
-
-  useEffect(() => {
-    if (PHONE_AUTH_ENABLED && authMethod === 'phone' && !otpSent && !isForgotPassword) {
-      const t = setTimeout(() => setupRecaptcha('recaptcha-container'), 500)
-      return () => clearTimeout(t)
-    }
-  }, [authMethod, otpSent, setupRecaptcha, isForgotPassword])
 
   const clearNotices = () => { setError(''); setMessage('') }
 

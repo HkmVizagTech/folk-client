@@ -7,7 +7,7 @@ import { useCountUp } from '../../../hooks/useCountUp'
 const CompletionCard = ({ percent, missing }) => {
   const shown = useCountUp(percent)
   return (
-    <Card data-reveal className="flex items-center gap-5 bg-gradient-to-br from-saffron-50 to-paper lg:flex-col lg:items-start">
+    <Card data-reveal className="flex items-center gap-5 bg-saffron-50 lg:flex-col lg:items-start">
       <ProgressRing value={percent} max={100} size={96} stroke={9} label={`Profile ${percent}% complete`}>
         <span className="font-display text-[24px] font-semibold text-saffron-dark">{shown}%</span>
       </ProgressRing>

@@ -6,6 +6,7 @@ import { openCheckout } from '../../../lib/razorpay'
 import { useOptimisticMutation } from '../../../hooks/useOptimistic'
 import { formatDateRange, inr } from '../../trips/lib/format'
 import { MAX_SEATS } from '../lib/pricing'
+import { isValidIndianPhone } from '../../../lib/phone'
 
 /**
  * Registering, paying and cancelling. Payment steps are never optimistic; only
@@ -76,6 +77,10 @@ export const useBookingActions = ({
     }
     if (seatsLeft !== null && seats > seatsLeft) {
       setFormError(`Only ${seatsLeft} seat${seatsLeft === 1 ? '' : 's'} left on this yatra.`)
+      return
+    }
+    if (!isValidIndianPhone(form.phone)) {
+      setFormError('Please enter a valid 10-digit mobile number so the yatra team can reach you.')
       return
     }
     setFormError('')

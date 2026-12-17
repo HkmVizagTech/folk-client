@@ -1,3 +1,4 @@
+import { isValidIndianPhone } from '../../../lib/phone'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { db } from '../../../lib/firebase'
 // Postgres-backed shim, NOT the real Firebase SDK.
@@ -57,7 +58,10 @@ export const useProfileForm = (user, isStaff) => {
   }
 
   const save = async () => {
-    if (!form.name || !form.phone) { show('Name and Phone are required', 'error'); return }
+    if (!String(form.name || '').trim() || !form.phone) { show('Name and Phone are required', 'error'); return }
+    if (!isValidIndianPhone(form.phone)) { show('Please enter a valid 10-digit mobile number', 'error'); return }
+    if (form.fatherPhone && !isValidIndianPhone(form.fatherPhone)) { show("Please enter a valid 10-digit mobile number for your father", 'error'); return }
+    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { show('Please enter a valid email address', 'error'); return }
     // One staff-managed key in the payload, even unchanged, costs the entire save.
     const payload = { ...form }
     if (!isStaff) STAFF_MANAGED_FIELDS.forEach((f) => delete payload[f])

@@ -11,7 +11,7 @@ const Bar = ({ day, scale }) => {
     <li className="flex min-w-0 flex-1 flex-col items-center gap-2" title={`${day.label}: ${day.rounds}${day.target ? ` of ${day.target}` : ''} rounds`}>
       <span className={cn('text-[12px] font-bold tabular-nums', day.logged ? 'text-ink' : 'text-ink-muted/50')}>{day.logged ? day.rounds : '·'}</span>
       <div className="relative h-36 w-full max-w-[40px] rounded-xl bg-paper-dark sm:h-44">
-        <div data-bar style={{ height: `${pct}%` }} className={cn('absolute inset-x-0 bottom-0 origin-bottom rounded-xl transition-[height] duration-500 ease-out', day.done ? 'bg-gradient-to-t from-saffron to-marigold' : 'bg-saffron-light/60')} />
+        <div data-bar style={{ height: `${pct}%` }} className={cn('absolute inset-x-0 bottom-0 origin-bottom rounded-xl transition-[height] duration-500 ease-out', day.done ? 'bg-saffron' : 'bg-saffron-light/60')} />
         {tick !== null && <span style={{ bottom: `${tick}%` }} className="absolute inset-x-[-3px] border-t-2 border-dashed border-navy/40" aria-hidden="true" />}
       </div>
       <span className={cn('inline-flex h-6 w-6 items-center justify-center rounded-full', day.done ? 'bg-saffron text-ink' : 'bg-transparent')} aria-hidden="true">

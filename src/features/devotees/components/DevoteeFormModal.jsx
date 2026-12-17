@@ -5,6 +5,7 @@ import { Button, Field, Input, Modal, Select } from '../../../components/ui'
 import { Alert } from '../../staff-common/components'
 import { EMPTY_FORM, LEVELS, formFromDevotee, levelLabel, roleLabel } from '../lib/levels'
 import { errorText } from '../lib/errors'
+import { isValidIndianPhone, normalizePhone } from '../../../lib/phone'
 
 const IconInput = ({ icon: Icon, ...props }) => (
   <div className="relative">
@@ -14,7 +15,7 @@ const IconInput = ({ icon: Icon, ...props }) => (
 )
 
 /** Mounted only while open, so its form state always starts from the devotee being edited. */
-const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
+const DevoteeFormModal = ({ devotee, isAdmin, existing = [], onSubmit, onClose }) => {
   const [form, setForm] = useState(devotee ? formFromDevotee(devotee) : EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -28,12 +29,22 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
     if (isAdmin) callApi('listGuides').then((r) => { if (live && Array.isArray(r)) setGuides(r) }).catch(() => {})
     return () => { live = false }
   }, [isAdmin])
+  // The error sits at the top of a scrolling form: bring it into view when it appears.
+  useEffect(() => { if (error) document.getElementById('devotee-form')?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [error])
   const toggleRun = (id) => setForm((f) => ({ ...f, managedResidencyIds: f.managedResidencyIds.includes(id) ? f.managedResidencyIds.filter((x) => x !== id) : [...f.managedResidencyIds, id] }))
   const runsResidencies = isAdmin && form.role === 'folks_head'
 
   const submit = async (e) => {
     e.preventDefault()
     if (saving) return
+    const name = (form.name || '').trim()
+    if (!name) return setError('Please enter a name.')
+    if (name.length > 80) return setError('Name is too long. Please keep it under 80 characters.')
+    if (!isValidIndianPhone(form.phone)) return setError('Please enter a valid 10-digit mobile number.')
+    if ((form.address || '').length > 120) return setError('Address is too long. Please keep it under 120 characters.')
+    const phone = normalizePhone(form.phone)
+    const dup = existing.find((u) => u.id !== devotee?.id && u.phone && normalizePhone(u.phone) === phone)
+    if (dup) return setError(`This phone number already belongs to ${dup.name || 'another member'}.`)
     setSaving(true)
     setError('')
     try {
@@ -58,9 +69,9 @@ const DevoteeFormModal = ({ devotee, isAdmin, onSubmit, onClose }) => {
     >
       <form id="devotee-form" onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
-        <Field label="Full name"><IconInput icon={User} required value={form.name} onChange={set('name')} placeholder="e.g. Rahul Sharma" /></Field>
-        <Field label="Phone number"><IconInput icon={Phone} required type="tel" value={form.phone} onChange={set('phone')} placeholder="e.g. +91 9876543210" /></Field>
-        <Field label="Address (town / city)"><IconInput icon={MapPin} value={form.address} onChange={set('address')} placeholder="e.g. Visakhapatnam" /></Field>
+        <Field label="Full name"><IconInput icon={User} required maxLength={80} value={form.name} onChange={set('name')} placeholder="e.g. Rahul Sharma" /></Field>
+        <Field label="Phone number"><IconInput icon={Phone} required type="tel" maxLength={20} value={form.phone} onChange={set('phone')} placeholder="e.g. +91 9876543210" /></Field>
+        <Field label="Address (town / city)"><IconInput icon={MapPin} maxLength={120} value={form.address} onChange={set('address')} placeholder="e.g. Visakhapatnam" /></Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Role" hint={isAdmin ? undefined : 'Only an admin can change roles'}>
             {isAdmin ? (

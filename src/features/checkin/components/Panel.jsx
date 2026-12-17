@@ -9,7 +9,7 @@ const Panel = ({ icon: Icon, tone = 'maroon', title, children, className }) => (
         <Icon size={24} aria-hidden="true" />
       </span>
     )}
-    {title && <h2 className="text-center font-display text-[19px] font-semibold text-ink">{title}</h2>}
+    {title && <h2 className="text-center font-display text-[19px] font-semibold text-ink [overflow-wrap:anywhere]">{title}</h2>}
     <div className={cn(title && 'mt-3')}>{children}</div>
   </section>
 )

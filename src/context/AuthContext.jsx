@@ -85,13 +85,13 @@ const DevPreviewProvider = ({ devRole, children }) => {
   useEffect(() => {
     if (!devUid) return undefined;
     let live = true;
-    getDoc(doc(db, 'users', devUid)).then((snap) => { setReal(live && snap.exists() ? snap.data() : {}); }).catch(() => { if (live) setReal({}); });
+    getDoc(doc(db, 'users', devUid)).then((snap) => { if (live) setReal(snap.exists() ? snap.data() : {}); }).catch(() => { if (live) setReal({}); });
     return () => { live = false; };
   }, [devUid]);
   if (devUid && !real) return null; // wait for the profile so the menu does not flash the wrong role
   const base = devPreviewUser(devRole);
   const user = real ? {
-    ...base,
+    ...base, ...real,
     name: real.name || base.name, phone: real.phone || base.phone, role: real.role || base.role,
     residencyId: real.residencyId || base.residencyId, residencyManage: real.residencyManage === true || base.residencyManage,
     guideId: real.guideId, modules: real.modules,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from '../../../lib/firebase'
 // Postgres-backed shim, NOT the real Firebase SDK (see useFirestore).
 import { collection, addDoc, serverTimestamp } from '../../../lib/pgstore'
+import { todayIST } from '../../../lib/dates'
 import { emptyRequest } from '../lib/accommodation'
 
 export const useRequestForm = (user) => {
@@ -22,8 +23,12 @@ export const useRequestForm = (user) => {
     setSent(false)
 
     const guestCount = parseInt(form.guestCount, 10)
-    if (!Number.isInteger(guestCount) || guestCount < 1) {
-      setError('Please enter how many guests are coming (at least 1).')
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 50) {
+      setError('Please enter how many guests are coming (between 1 and 50).')
+      return
+    }
+    if (form.arrivalDate < todayIST()) {
+      setError('The arrival date cannot be in the past. Please pick today or a later date.')
       return
     }
     // A stay that ends before it starts is always a typo.

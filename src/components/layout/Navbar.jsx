@@ -21,7 +21,7 @@ const NotificationRow = ({ n, onOpen }) => (
     <span className="w-8 h-8 rounded-full bg-navy-50 text-navy inline-flex items-center justify-center shrink-0">
       <CalendarDays size={15} />
     </span>
-    <span className="min-w-0">
+    <span className="min-w-0 break-words [overflow-wrap:anywhere]">
       <span className="block text-[15px] font-semibold text-ink user-text">{n.title}</span>
       {n.message && <span className="block text-[14px] text-ink-muted mt-0.5 user-text">{n.message}</span>}
       <span className="block text-[12px] text-ink-muted/80 mt-1">{timeAgo(n.createdAt)}</span>
@@ -112,7 +112,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
               )}
             </button>
             {open && (
-              <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm bg-white rounded-xl border border-line shadow-premium-xl overflow-hidden z-50">
+              <div className="fixed inset-x-4 top-[60px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-xl border border-line shadow-premium-xl overflow-hidden z-50">
                 <div className="px-4 h-12 border-b border-line flex items-center justify-between">
                   <h2 className="font-display text-[15px] font-bold">Notifications</h2>
                 </div>

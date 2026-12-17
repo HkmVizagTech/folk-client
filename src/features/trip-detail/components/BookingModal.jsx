@@ -34,6 +34,7 @@ const BookingModal = ({
       description={trip.title}
       footer={(
         <div className="w-full space-y-3">
+          {formError && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-2.5 text-center text-[13px] font-medium text-red-700">{formError}</p>}
           <Button type="submit" form="booking-form" size="lg" className="w-full" loading={!!submitting}>
             {!submitting && <SubmitIcon size={17} className="shrink-0" />}
             {submitting === 'pay' ? 'Opening checkout…' : submitting ? 'Reserving…' : Submit.label(pricing.payNow)}
@@ -54,7 +55,7 @@ const BookingModal = ({
         </Field>
 
         <PriceBreakdown pricing={pricing} modes={modes} />
-        <PaymentNotices trip={trip} pricing={pricing} modes={modes} razorpayReady={razorpayReady} formError={formError} />
+        <PaymentNotices trip={trip} pricing={pricing} modes={modes} razorpayReady={razorpayReady} />
       </form>
     </Modal>
   )

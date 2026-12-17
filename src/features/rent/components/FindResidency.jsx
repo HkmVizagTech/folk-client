@@ -57,7 +57,7 @@ const FindResidency = ({ requests, onChanged, currentResidencyId = '' }) => {
                   <div className="rounded-2xl bg-white/80 p-3 text-[14px] text-ink">
                     <p className="flex items-center gap-1.5 font-semibold"><Check size={16} aria-hidden="true" /> Request sent {req.status === 'contacted' && <Badge tone="success" size="sm">Guide called</Badge>}</p>
                     <p className="mt-0.5 text-ink-soft">Your FOLK guide will call you about the stay and the rent.</p>
-                    <button type="button" onClick={() => cancel(req)} className="mt-1.5 text-[13px] font-semibold text-ink-muted underline">Cancel request</button>
+                    <button type="button" onClick={() => cancel(req)} className="mt-0.5 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-ink-muted underline">Cancel request</button>
                   </div>
                 ) : (
                   <Button size="lg" className="w-full" onClick={() => { setError(''); setJoining(r) }}>{switching ? 'Request to switch here' : 'Request to join'}</Button>
