@@ -137,13 +137,13 @@ export const eventsLd = (events) => {
 };
 
 /** Public, cached list of the active FOLK residencies (name, address, rent, amenities, photos). */
-export const fetchResidencies = async () => {
+export const fetchResidencies = async ({ fresh = false } = {}) => {
   try {
     const res = await fetch(`${BACKEND}/listPublicResidencies`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data: {} }),
-      next: { revalidate: 600 },
+      ...(fresh ? { cache: 'no-store' } : { next: { revalidate: 600 } }),
     });
     if (!res.ok) return [];
     const body = await res.json();

@@ -5,7 +5,12 @@ import { breadcrumbLd, buildMetadata, fetchResidencies, residenciesLd, residency
 
 export const revalidate = 600;
 
-const find = async (slug) => (await fetchResidencies()).find((r) => residencySlug(r.name) === slug);
+// The list is cached for ten minutes. A residency switched on a moment ago is not in it yet, so look again without the
+// cache before giving a 404 (otherwise a brand-new residency 404s, and the 404 is cached too).
+const find = async (slug) => {
+  const match = (list) => list.find((r) => residencySlug(r.name) === slug);
+  return match(await fetchResidencies()) || match(await fetchResidencies({ fresh: true }));
+};
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
