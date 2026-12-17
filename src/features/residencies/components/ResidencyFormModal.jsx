@@ -98,7 +98,7 @@ const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) =
         <Field label="Map link (optional)"><Input value={f.mapUrl} onChange={set('mapUrl')} maxLength={300} placeholder="https://maps.google.com/…" /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Check-in opens" hint="minutes before class (default 60)"><Input type="number" min="0" max="720" value={f.checkinOpensMin} onChange={set('checkinOpensMin')} /></Field>
-          <Field label="Check-in closes" hint="minutes after start (default 120)"><Input type="number" min="0" max="720" value={f.checkinClosesMin} onChange={set('checkinClosesMin')} /></Field>
+          <Field label="Check-in closes" hint="minutes after start. Leave empty: closes at the class end time, or 1 AM if there is none"><Input type="number" min="0" max="720" value={f.checkinClosesMin} onChange={set('checkinClosesMin')} /></Field>
         </div>
         <fieldset className="space-y-3 rounded-xl border border-line px-4 py-3">
           <legend className="px-1 text-[13px] font-semibold text-ink">Extra checks (optional)</legend>
