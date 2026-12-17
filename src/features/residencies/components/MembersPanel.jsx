@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import MemberLink from '../../member-profile/MemberLink'
 import React, { useCallback, useEffect, useState } from 'react'
 import { UserMinus, UserPlus, Users } from 'lucide-react'
 import { callApi } from '../../../lib/api'
@@ -44,7 +44,7 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
           {members.map((m) => (
             <li key={m.id} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium text-ink">{canManage ? <Link href={`/members/${encodeURIComponent(m.id)}`} className="hover:text-saffron-dark hover:underline">{m.name}</Link> : m.name}</p>
+                <p className="truncate text-[15px] font-medium text-ink">{canManage ? <MemberLink memberId={m.id} className="hover:text-saffron-dark hover:underline">{m.name}</MemberLink> : m.name}</p>
                 {canManage && m.phone && <p className="text-[13px] text-ink-muted">{m.phone}{m.guideName ? ` · Guide: ${m.guideName}` : ''}</p>}
                 {canManage && (
                   <p className="mt-0.5 flex flex-wrap gap-x-3 text-[12.5px] text-ink-soft">

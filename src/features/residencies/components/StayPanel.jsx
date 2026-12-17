@@ -1,5 +1,5 @@
+import MemberLink from '../../member-profile/MemberLink'
 import React, { useMemo } from 'react'
-import Link from 'next/link'
 import { BedDouble } from 'lucide-react'
 import { useFirestore } from '../../../hooks/useFirestore'
 import { Badge } from '../../../components/ui'
@@ -27,7 +27,7 @@ const StayPanel = ({ residencyId, onOpenHostel }) => {
 
   const Row = ({ b }) => (
     <li className="flex items-center justify-between gap-3 py-2 text-[14px]">
-      <span className="min-w-0 truncate"><Link href={`/members/${encodeURIComponent(b.userId)}`} className="font-medium text-ink hover:text-saffron-dark hover:underline">{b.userName || 'Member'}</Link> <span className="text-ink-muted">· {b.listingName}</span></span>
+      <span className="min-w-0 truncate"><MemberLink memberId={b.userId} className="font-medium text-ink hover:text-saffron-dark hover:underline">{b.userName || 'Member'}</MemberLink> <span className="text-ink-muted">· {b.listingName}</span></span>
       <span className="shrink-0 text-ink-muted">{b.checkIn} → {b.checkOut} ({daysLabel(b)})</span>
     </li>
   )

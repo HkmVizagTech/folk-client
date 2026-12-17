@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
-  ArrowLeft, Briefcase, CalendarCheck, CalendarDays, Flame, GraduationCap, HeartHandshake, Landmark, MapPin, MessageCircle, Phone, Trophy, UserRound, Users,
+  ArrowLeft, Briefcase, CalendarCheck, CalendarDays, Flame, Compass, GraduationCap, HeartHandshake, Landmark, MapPin, MessageCircle, Phone, Trophy, UserRound, Users,
 } from 'lucide-react'
 import { callApi } from '../../lib/api'
 import { Avatar, Badge, Button, Card } from '../../components/ui'
@@ -37,30 +37,27 @@ const Facts = ({ title, icon: Icon, children }) => (
 
 const Empty = ({ children }) => <p className="text-[14px] text-ink-muted">{children}</p>
 
-const MemberProfilePage = ({ memberId, setActiveTab }) => {
+export const useMemberProfile = (memberId) => {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-
   useEffect(() => {
     let live = true
     setData(null); setError('')
     callApi('getMemberProfile', { memberId }).then((r) => { if (live) setData(r) }).catch((e) => { if (live) setError(e.message || 'Could not load this member') })
     return () => { live = false }
   }, [memberId])
+  return { data, error }
+}
 
-  const back = <Button variant="secondary" size="sm" onClick={() => (window.history.length > 1 ? window.history.back() : setActiveTab('devotees'))}><ArrowLeft size={16} aria-hidden="true" /> Back</Button>
-
-  if (error) return <Page><div className="mb-4">{back}</div><EmptyState icon={UserRound} title="Can't open this profile" description={error} /></Page>
-  if (!data) return <Page><div className="mb-4">{back}</div><p className="text-[15px] text-ink-muted">Loading profile…</p></Page>
-
+const MemberProfileView = ({ data }) => {
   const { member: m, japa, classes, events, yatras, followUps } = data
+  const sevas = data.sevas || []
+  const stays = data.stays || []
   const place = [m.city, m.state, m.country].filter(Boolean).join(', ')
   const phoneDigits = (m.phone || '').replace(/\D/g, '')
 
   return (
-    <Page>
-      <div className="mb-4">{back}</div>
-
+    <div>
       <Card className="mb-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="h-28 w-28 shrink-0 overflow-hidden rounded-[2rem] bg-saffron-100 sm:h-32 sm:w-32">
@@ -90,11 +87,13 @@ const MemberProfilePage = ({ memberId, setActiveTab }) => {
         </div>
       </Card>
 
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat icon={Flame} label="Japa streak (days)" value={japa.streak} tone="bg-saffron-50" />
         <Stat icon={Trophy} label="Best streak (days)" value={japa.longestStreak} tone="bg-marigold-light/40" />
-        <Stat icon={CalendarCheck} label="Classes in 8 weeks" value={classes.last8Weeks} tone="bg-leaf-50" />
+        <Stat icon={Flame} label={`Japa days logged · ${japa.totalRounds || 0} rounds`} value={japa.totalDays || 0} tone="bg-saffron-50" />
+        <Stat icon={CalendarCheck} label={`FOLK classes · ${classes.last8Weeks} in 8 weeks`} value={classes.total} tone="bg-leaf-50" />
         <Stat icon={CalendarDays} label="Events attended" value={events.total} tone="bg-navy-50" />
+        <Stat icon={Compass} label="Yatras registered" value={yatras.length} tone="bg-marigold-light/40" />
       </div>
 
       <div className="mb-8 grid gap-5 lg:grid-cols-2">
@@ -185,6 +184,34 @@ const MemberProfilePage = ({ memberId, setActiveTab }) => {
             )}
           </Card>
         </Section>
+        <Section title="Volunteer seva" description={`${sevas.length} registration${sevas.length === 1 ? '' : 's'}`}>
+          <Card>
+            {sevas.length === 0 ? <Empty>No volunteer registrations.</Empty> : (
+              <ul className="divide-y divide-line/70">
+                {sevas.map((v, i) => (
+                  <li key={`${v.title}-${i}`} className="flex items-center justify-between gap-3 py-2 text-[14px]">
+                    <span className="min-w-0 truncate text-ink">{v.title}</span>
+                    <Badge tone={v.status === 'completed' ? 'success' : v.status === 'cancelled' ? 'neutral' : 'saffron'} size="sm">{v.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </Section>
+        <Section title="Stay & rent">
+          <Card>
+            {stays.length === 0 ? <Empty>No residency stay.</Empty> : (
+              <ul className="divide-y divide-line/70">
+                {stays.map((st, i) => (
+                  <li key={i} className="flex items-center justify-between gap-3 py-2 text-[14px]">
+                    <span className="min-w-0"><span className="block truncate text-ink">{st.residency}</span><span className="text-[12.5px] text-ink-soft">{fmtDate(st.startDate)}{st.endDate ? ` – ${fmtDate(st.endDate)}` : ' – now'} · ₹{st.monthlyRent}/month</span></span>
+                    <Badge tone={st.status === 'active' ? 'success' : 'neutral'} size="sm">{st.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </Section>
         <Section title="Follow-ups" description={data.nextFollowUpDate ? `Next on ${fmtDate(data.nextFollowUpDate)}` : undefined}>
           <Card>
             {followUps.length === 0 ? <Empty>No follow-up notes yet.</Empty> : (
@@ -200,8 +227,20 @@ const MemberProfilePage = ({ memberId, setActiveTab }) => {
           </Card>
         </Section>
       </div>
-    </Page>
+    </div>
   )
+}
+
+
+export { MemberProfileView }
+
+const MemberProfilePage = ({ memberId, setActiveTab }) => {
+  const { data, error } = useMemberProfile(memberId)
+  const back = <Button variant="secondary" size="sm" onClick={() => (window.history.length > 1 ? window.history.back() : setActiveTab('devotees'))}><ArrowLeft size={16} aria-hidden="true" /> Back</Button>
+
+  if (error) return <Page><div className="mb-4">{back}</div><EmptyState icon={UserRound} title="Can't open this profile" description={error} /></Page>
+  if (!data) return <Page><div className="mb-4">{back}</div><p className="text-[15px] text-ink-muted">Loading profile…</p></Page>
+  return <Page><div className="mb-4">{back}</div><MemberProfileView data={data} /></Page>
 }
 
 export default MemberProfilePage

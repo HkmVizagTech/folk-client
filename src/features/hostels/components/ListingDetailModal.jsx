@@ -1,5 +1,5 @@
+import MemberLink from '../../member-profile/MemberLink'
 import React, { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 import { Users } from 'lucide-react'
 import { Badge, Button, Modal } from '../../../components/ui'
 import { daysLabel, listingImages, normalize } from '../lib/hostels'
@@ -10,7 +10,7 @@ const fmt = (d) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { 
 const Stay = ({ b }) => (
   <li className="flex items-center justify-between gap-3 py-2 text-[14px]">
     <span className="min-w-0 truncate font-medium text-ink">
-      {b.userId ? <Link href={`/members/${encodeURIComponent(b.userId)}`} className="hover:text-saffron-dark hover:underline">{b.userName || 'Member'}</Link> : (b.userName || 'Member')}
+      {b.userId ? <MemberLink memberId={b.userId} className="hover:text-saffron-dark hover:underline">{b.userName || 'Member'}</MemberLink> : (b.userName || 'Member')}
       {b.guestCount > 1 && <span className="ml-1.5 font-normal text-ink-muted">+{b.guestCount - 1}</span>}
     </span>
     <span className="shrink-0 text-ink-muted">{fmt(b.checkIn)} – {fmt(b.checkOut)} · {daysLabel(b)}</span>

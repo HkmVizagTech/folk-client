@@ -1,5 +1,5 @@
+import MemberLink from '../../../member-profile/MemberLink'
 import React, { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 import { callApi } from '../../../../lib/api'
 import Modal from '../../../../components/ui/Modal'
@@ -61,7 +61,7 @@ const TripDuesModal = ({ trip, onClose }) => {
                   <li key={r.registrationId} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-semibold text-ink">
-                        {r.userId ? <Link href={`/members/${encodeURIComponent(r.userId)}`} className="hover:text-saffron-dark hover:underline">{r.name}</Link> : r.name}
+                        {r.userId ? <MemberLink memberId={r.userId} className="hover:text-saffron-dark hover:underline">{r.name}</MemberLink> : r.name}
                         <span className="ml-1.5 font-normal text-ink-muted">· {r.seats} seat{r.seats > 1 ? 's' : ''}</span>
                       </p>
                       <p className="text-[13px] text-ink-muted">Paid {formatINR(r.paid)} of {formatINR(r.total)}{r.guideName && data.scope === 'all' ? ` · Devotee: ${r.guideName}` : ''}</p>
