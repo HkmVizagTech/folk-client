@@ -5,15 +5,14 @@ import { useAdminLogin } from './hooks/useAdminLogin'
 import AuthShell from './components/AuthShell'
 import AuthAlert from './components/AuthAlert'
 import IconInput from './components/IconInput'
-import GoogleButton from './components/GoogleButton'
 
 /**
  * Dedicated sign-in screen for administrators at /admin. Email/username +
- * password (or Google). Non-admin credentials still sign in at the Firebase
+ * password (no Google: that is for members only). Non-admin credentials still sign in at the Firebase
  * level; App.jsx then shows the access notice instead of the dashboard.
  */
 const AdminLogin = () => {
-  const { email, setEmail, password, setPassword, loading, error, message, isForgot, submitted, openForgot, closeForgot, googleAuth, submit } = useAdminLogin()
+  const { email, setEmail, password, setPassword, loading, error, message, isForgot, submitted, openForgot, closeForgot, submit } = useAdminLogin()
 
   return (
     <AuthShell
@@ -50,7 +49,6 @@ const AdminLogin = () => {
         </Button>
         {isForgot && <Button type="button" variant="ghost" className="w-full" onClick={closeForgot}>Back to sign in</Button>}
       </form>
-      {!isForgot && <GoogleButton onClick={googleAuth} disabled={loading} />}
     </AuthShell>
   )
 }

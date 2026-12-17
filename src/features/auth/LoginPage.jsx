@@ -23,7 +23,7 @@ const MODES = [
 
 /**
  * `variant="devotee"` is the sign-in for FOLK devotees (guides): an admin creates their account, so there is no
- * sign-up and no Google button (which would create a new member profile). They sign in with the number or email the
+ * sign-up and no Google button (which would create a new member profile). Google is for members only. They sign in with the number or email the
  * admin registered.
  */
 const Login = ({ variant = 'member' }) => {
@@ -32,6 +32,8 @@ const Login = ({ variant = 'member' }) => {
   const devotee = variant === 'devotee'
   useEffect(() => {
     if (devotee) { flow.setMode(false); if (PHONE_AUTH_ENABLED) flow.selectMethod('phone') }
+    // Members start on "phone number + SMS code" (sign up or log in); email and password, and Google, are the other ways in.
+    else if (PHONE_AUTH_ENABLED) flow.selectMethod('phone')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [devotee])
   const { user, error, message, authMethod, selectMethod, isSignUp, setMode, isForgotPassword, otpSent, loading, googleAuth } = flow
