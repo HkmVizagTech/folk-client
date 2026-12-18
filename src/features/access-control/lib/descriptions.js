@@ -25,7 +25,7 @@ export const GRANTABLE_IDS = Object.keys(TIERS).filter((id) => TIERS[id] === 'gr
 
 export const PRESETS = [
   { key: 'standard', label: 'Standard', modules: DEFAULT_IDS },
-  { key: 'extended', label: 'Standard + yatras & courses', modules: [...DEFAULT_IDS, 'trips', 'courses'] },
+  { key: 'extended', label: 'Standard + courses', modules: [...DEFAULT_IDS, 'courses'] },
   { key: 'full', label: 'Everything', modules: [...DEFAULT_IDS, ...GRANTABLE_IDS] },
   { key: 'minimal', label: 'Minimal', modules: [] },
 ];

@@ -4,7 +4,7 @@ import { db } from '../../../lib/firebase'
 import { updateDoc, doc, serverTimestamp } from '../../../lib/pgstore'
 import { useAuth } from '../../../hooks/useAuth'
 import { useFirestore } from '../../../hooks/useFirestore'
-import { grantedModules } from '../../../lib/access/modules'
+import { grantedModules, NO_TRIPS } from '../../../lib/access/modules'
 import { DEFAULT_IDS } from '../lib/descriptions'
 
 const DEMO = [
@@ -55,7 +55,10 @@ export const useAccessGrants = () => {
     }
   }
 
-  const setModules = (member, next) => write(member, [...new Set(next)], 'Could not save. Please try again.')
+  const setModules = (member, next) => {
+    const list = [...new Set(next)].filter((id) => id !== NO_TRIPS)
+    write(member, list.includes('trips') ? list : [...list, NO_TRIPS], 'Could not save. Please try again.')
+  }
   // Back to role defaults: the field is cleared, not set to the default list.
   const reset = (member) => write(member, null, 'Could not reset. Please try again.')
 

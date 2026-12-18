@@ -13,12 +13,12 @@ const RegistrationsSummary = ({ summary }) => (
     <StatCard
       label="Collected" tone="green" icon={Wallet}
       value={formatINR(summary.collected)}
-      sub={`${formatINR(summary.online)} online · ${formatINR(summary.cash)} cash`}
+      sub={`${formatINR(summary.online)} online · ${formatINR(summary.cash)} offline`}
     />
     <StatCard
       label="Pending" tone="gold" icon={Hourglass}
       value={formatINR(summary.pending)}
-      sub={summary.cashToCollect > 0 ? `${summary.cashToCollect} awaiting cash` : 'not yet paid'}
+      sub={summary.cashToCollect > 0 ? `${summary.cashToCollect} awaiting payment` : 'not yet paid'}
     />
   </div>
 )

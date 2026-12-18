@@ -11,13 +11,13 @@ const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash, 
     <>
       {/* Cash actions only for a declared-cash seat, or to undo one staff already recorded. */}
       {status !== 'cancelled' && pay.balance > 0 && (
-        <Button size="sm" disabled={busy} onClick={() => cash.askRecord(reg)} aria-label={`Record cash received from ${who}`} className="min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700">
-          <Banknote size={14} /> {pay.cashDone ? 'Add cash' : 'Record cash'}
+        <Button size="sm" disabled={busy} onClick={() => cash.askRecord(reg)} aria-label={`Record a payment received from ${who}`} className="min-h-[44px] rounded-xl bg-teal-600 hover:bg-teal-700">
+          <Banknote size={14} /> {pay.cashDone ? 'Add payment' : 'Record payment'}
         </Button>
       )}
       {pay.cashDone && (
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => cash.askUndo(reg)} aria-label={`Undo the cash record for ${who}`} className="min-h-[44px] rounded-xl text-teal-700">
-          <Undo2 size={14} /> Undo last cash
+          <Undo2 size={14} /> Undo last payment
         </Button>
       )}
       <Button size="sm" disabled={busy || status === 'confirmed'} onClick={() => actions.setStatus(reg, 'confirmed')} aria-label={`Confirm ${name}`} title="Confirm" className="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700">

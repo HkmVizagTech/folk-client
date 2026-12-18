@@ -31,7 +31,7 @@ const MemberList = ({ members, selectedId, onSelect, search, onSearch, filter, o
         </button>
       ))}
     </div>
-    <ul className="mt-3 -mx-2 max-h-[60vh] overflow-y-auto scrollbar-hide space-y-0.5" aria-label="Members">
+    <ul className="mt-3 -mx-2 max-h-[60vh] overflow-y-auto scrollbar-hide space-y-0.5 px-2 py-1" aria-label="Members">
       {members.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-ink-muted">No members match.</li>}
       {members.map((m) => {
         const staff = m.role === 'admin' || m.role === 'folks_head'

@@ -53,7 +53,7 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                   <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-ink">{formatINR(pay.total)}</td>
                   <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-emerald-700">
                     {formatINR(pay.paid)}
-                    <span className="mt-1 block text-[11px] font-medium text-ink-muted">{pay.onlineAmount > 0 ? `${formatINR(pay.onlineAmount)} online` : ''}{pay.onlineAmount > 0 && pay.cashAmount > 0 ? ' · ' : ''}{pay.cashAmount > 0 ? `${formatINR(pay.cashAmount)} cash` : ''}</span>
+                    <span className="mt-1 block text-[11px] font-medium text-ink-muted">{pay.onlineAmount > 0 ? `${formatINR(pay.onlineAmount)} online` : ''}{pay.onlineAmount > 0 && pay.cashAmount > 0 ? ' · ' : ''}{pay.cashAmount > 0 ? `${formatINR(pay.cashAmount)} offline` : ''}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-4 text-right">
                     <span className={cn('text-[15px] font-semibold', pay.balance > 0 ? 'text-orange-600' : 'text-ink-muted')}>{pay.balance > 0 ? formatINR(pay.balance) : '—'}</span>

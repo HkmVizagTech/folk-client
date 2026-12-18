@@ -14,7 +14,7 @@
 export const TIERS = {
   dashboard: 'core', schedule: 'core', 'my-residency': 'core', stay: 'core', profile: 'core', about: 'core', contact: 'core', gallery: 'core',
   sadhana: 'default', events: 'default', seva: 'default', hostels: 'default',
-  courses: 'grantable', trips: 'core', accommodation: 'grantable', donate: 'grantable',
+  courses: 'grantable', trips: 'default', accommodation: 'grantable', donate: 'grantable',
   admin: 'staff', 'my-members': 'staff', devotees: 'staff', attendance: 'staff', reports: 'staff', 'trips-admin': 'staff',
   access: 'admin', messages: 'admin', activity: 'admin', 'edit-history': 'admin', residencies: 'admin', website: 'admin',
 };
@@ -38,13 +38,21 @@ export const isResidencyOnlyGuide = (user) => !isStaffRole(user) && user?.reside
 
 export const MEMBER_ROLES = ['devotee', 'volunteer'];
 
+/** Saved in `user.modules` when an admin switches Yatras off for one member. */
+export const NO_TRIPS = '!trips';
+
 export const defaultModules = () => Object.keys(TIERS).filter((id) => TIERS[id] === 'default');
 export const grantableIds = () => Object.keys(TIERS).filter((id) => ['default', 'grantable'].includes(TIERS[id]));
 
 /** The sections a member currently has (before core), honouring an admin's explicit list. */
 export const grantedModules = (user) => {
-  const list = Array.isArray(user?.modules) ? user.modules : defaultModules();
-  return list.filter((id) => grantableIds().includes(id));
+  const explicit = Array.isArray(user?.modules);
+  const list = explicit ? user.modules : defaultModules();
+  const granted = list.filter((id) => grantableIds().includes(id));
+  // Yatras used to be open to every member, so an older explicit list never named it. It stays on until an admin
+  // switches it off, which is saved as the marker NO_TRIPS (a normal list cannot say "off" for something it never held).
+  if (explicit && !list.includes(NO_TRIPS) && !granted.includes('trips')) granted.push('trips');
+  return granted;
 };
 
 export const canAccess = (user, tab) => {
