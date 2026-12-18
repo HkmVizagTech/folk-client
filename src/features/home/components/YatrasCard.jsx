@@ -23,7 +23,27 @@ const YatrasCard = ({ trips, loading, onBrowse }) => {
       {loading ? <Skeleton className="h-14" /> : trips.length ? (
         <>
           {dues?.totalDue > 0 && (
-            <p className="mb-3 rounded-2xl bg-saffron-50 px-4 py-3 text-[14px] font-semibold text-saffron-dark">You have {inr(dues.totalDue)} still to pay for your yatras.</p>
+            <div className="mb-4 rounded-3xl border border-saffron/40 bg-saffron-50 p-4">
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-saffron-dark">Pending payment</p>
+              <p className="mt-0.5 text-[28px] font-semibold leading-tight text-ink">{inr(dues.totalDue)}</p>
+              <ul className="mt-3 space-y-3">
+                {dues.items.filter((x) => x.due > 0).map((x) => (
+                  <li key={x.registrationId} className="rounded-2xl bg-white p-3.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-[14px] font-semibold text-ink">{x.title}</span>
+                      <span className="shrink-0 whitespace-nowrap text-[14px] font-semibold text-saffron-dark">{inr(x.due)} due</span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10" role="img" aria-label={`${Math.round((x.paid / (x.total || 1)) * 100)}% paid`}>
+                      <div className="h-full rounded-full bg-saffron" style={{ width: `${Math.min(100, Math.round((x.paid / (x.total || 1)) * 100))}%` }} />
+                    </div>
+                    <p className="mt-1.5 text-[12.5px] text-ink-muted">Paid {inr(x.paid)} of {inr(x.total)}{x.balanceDueDate ? ` · pay by ${x.balanceDueDate}` : ''}</p>
+                    {x.onlineEnabled && (
+                      <Link href={`/trip/${encodeURIComponent(x.tripSlug || '')}`} className="mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-full bg-saffron px-4 text-[14px] font-semibold text-ink">Pay now</Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <ul className="divide-y divide-line">
             {trips.slice(0, 4).map((t) => {
