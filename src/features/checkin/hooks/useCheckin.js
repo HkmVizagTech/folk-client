@@ -8,7 +8,7 @@ import { getPosition } from '../lib/geo'
  * The scan page as a small state machine.
  *   loading -> unavailable        (no class / cancelled / closed / not found ...: just a message)
  *           -> known              (this phone is remembered: one tap)
- *           -> phone [-> otp]     (the centre may ask for a WhatsApp code to prove the number)
+ *           -> phone [-> otp]     (the centre may ask for a SMS code to prove the number)
  *                -> confirm       (number is a known member: "Is this you, Ravi K.?")
  *                    -> profile   (number is new: the short form)
  *           -> done               (marked present, or already marked)
@@ -92,7 +92,7 @@ export const useCheckin = (slug) => {
   }
   const resendCode = () => run(() => sendCode(phone))
 
-  /** The 6-digit code from WhatsApp. */
+  /** The 6-digit code from the SMS. */
   const submitOtp = (code) => run(async () => {
     const r = await callApi('verifyCheckinOtp', { slug, phone, otp: String(code || '').trim() })
     setOtp((o) => ({ ...o, proof: r.otpProof }))

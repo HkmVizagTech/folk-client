@@ -30,8 +30,9 @@ const PilgrimPath = ({ routes, kicker = 'The route' }) => {
   const [pts, setPts] = useState([])
   const [pick, setPick] = useState(null)
   const route = routes.find((r) => r.id === pick) || routes[0]
-  const stops = route ? [route.origin, ...route.names.slice(0, 7)] : []
+  const stops = route ? [route.origin, ...route.names] : []
   const key = stops.join('|')
+  const dense = stops.length > 8 // too many pins for one curve: lay the stops out as a grid on wide screens
 
   // Place the pins evenly along the curve.
   useEffect(() => {
@@ -83,7 +84,7 @@ const PilgrimPath = ({ routes, kicker = 'The route' }) => {
       )}
 
       {/* Desktop and tablet: the route drawn out, pins on top. */}
-      <div className="relative mt-8 hidden rounded-[2rem] border border-line bg-white sm:block">
+      <div className={cn('relative mt-8 hidden rounded-[2rem] border border-line bg-white', !dense && 'sm:block')}>
         <div className="relative mx-auto" style={{ aspectRatio: `${VB.w} / ${VB.h}`, maxWidth: 1200 }}>
           <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
             <path d={PATH} style={{ stroke: 'rgb(var(--c-saffron))' }} strokeOpacity="0.25" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
@@ -110,15 +111,21 @@ const PilgrimPath = ({ routes, kicker = 'The route' }) => {
         </div>
       </div>
 
-      {/* Phones: the same route as a vertical list. */}
-      <ol className="relative mt-6 space-y-5 border-l-2 border-dashed border-saffron/40 pl-6 sm:hidden">
-        {stops.map((s, i) => (
-          <li key={`${route.id}-${i}`} className="relative">
-            <span className={`absolute -left-[2.15rem] top-0 flex h-7 w-7 items-center justify-center rounded-full text-white ${i === 0 ? 'bg-ink-soft' : 'bg-navy'}`}><MapPin size={14} aria-hidden="true" /></span>
-            <p className="user-text text-[17px] font-semibold text-ink">{s}</p>
-            <p className="text-[13px] text-ink-muted">{i === 0 ? 'Departure' : `Stop ${i}`}</p>
-          </li>
-        ))}
+      {/* Phones (and any wide screen with many stops): the route as a list; on phones one column joined by a line. */}
+      <ol className={cn('mt-6 sm:mt-8', dense ? 'sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-3' : 'sm:hidden')}>
+        {stops.map((s, i) => {
+          const last = i === stops.length - 1
+          return (
+            <li key={`${route.id}-${i}`} className={cn('relative flex items-start gap-3.5 pb-6 sm:pb-0', dense && 'sm:items-center sm:rounded-2xl sm:border sm:border-line sm:bg-white sm:p-4')}>
+              {!last && <span className={cn('absolute left-[15px] top-9 bottom-1 border-l-2 border-dashed border-saffron/50', dense && 'sm:hidden')} aria-hidden="true" />}
+              <span className={cn('relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white', i === 0 ? 'bg-ink-soft' : 'bg-navy')}><MapPin size={15} aria-hidden="true" /></span>
+              <div className="min-w-0 pt-0.5 sm:pt-0">
+                <p className="user-text text-[16px] font-semibold leading-snug text-ink">{s}</p>
+                <p className="text-[13px] text-ink-muted">{i === 0 ? 'Departure' : `Stop ${i}`}</p>
+              </div>
+            </li>
+          )
+        })}
       </ol>
     </section>
   )

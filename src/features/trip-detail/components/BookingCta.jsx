@@ -21,7 +21,7 @@ const BookingCta = ({ user, registration, blockedReason, modes, advance, onBook,
     {!user && !blockedReason ? (
       <>
         <Button size="lg" className="w-full" onClick={onBook}><Ticket size={17} /> Book with your mobile</Button>
-        <Hint>We send a code on WhatsApp: no password, and it takes a moment.</Hint>
+        <Hint>We send a code by SMS: no password, and it takes a moment.</Hint>
       </>
     ) : isLive(registration) ? (
       <RegistrationSummary registration={registration} {...summaryProps} />

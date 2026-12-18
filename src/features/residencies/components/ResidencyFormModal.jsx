@@ -118,7 +118,7 @@ const ResidencyFormModal = ({ open, residency, busy, error, onClose, onSave }) =
             <Button type="button" variant="secondary" loading={locating} onClick={useHere}>Use my location</Button>
           </div>
           <label className="flex items-center justify-between gap-3 pt-1">
-            <span><span className="block text-[14px] font-semibold text-ink">WhatsApp code</span><span className="block text-[13px] text-ink-muted">People prove their number with a code before checking in. Stops someone marking a friend present.</span></span>
+            <span><span className="block text-[14px] font-semibold text-ink">SMS code</span><span className="block text-[13px] text-ink-muted">People prove their number with a code before checking in. Stops someone marking a friend present.</span></span>
             <Switch checked={f.requireOtp} onCheckedChange={(v) => setF((s) => ({ ...s, requireOtp: v }))} />
           </label>
         </fieldset>
