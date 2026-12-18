@@ -5,7 +5,7 @@ import { usePagination } from '../../../hooks/usePagination'
 import { EmptyState } from '../../../components/common'
 import { stageLabel } from '../../../content/journey'
 import { formatDay, toDate } from '../../../lib/dates'
-import { telUrl, whatsappUrl } from '../../../lib/phone'
+import { formatPhone, telUrl, whatsappUrl } from '../../../lib/phone'
 
 const joinedText = (m) => {
   const d = toDate(m.createdAt)
@@ -22,6 +22,7 @@ const WaitingCard = ({ m, busy, onClaim, canClaim, isAdmin, options, defaultGuid
         <Avatar name={m.displayName} src={m.photo} />
         <div className="min-w-0 flex-1">
           <p className="user-text break-words font-display text-[17px] font-semibold leading-snug text-ink">{m.displayName}</p>
+          {m.phone && <a href={telUrl(m.phone)} className="mt-1 inline-flex min-h-[28px] items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-ink-soft hover:text-saffron-dark"><Phone size={13} className="shrink-0" aria-hidden="true" />{formatPhone(m.phone)}</a>}
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
             <Badge tone="leaf" size="sm">{stageLabel(m.stage)}</Badge>
             {joinedText(m) && <span>{joinedText(m)}</span>}
