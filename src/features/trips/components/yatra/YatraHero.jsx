@@ -1,3 +1,4 @@
+import { fromPrice, hasTiers } from '../../lib/tiers'
 import { useMemo } from 'react'
 import { ArrowRight, Compass, Settings } from 'lucide-react'
 import { Button } from '../../../../components/ui'
@@ -113,7 +114,7 @@ const YatraHero = ({ featured, seatsLeft, stats, isStaff, onManage, onOpen }) =>
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               {Number(featured.price) > 0 ? (
                 <p className="text-right">
-                  <span className="block text-[22px] font-semibold leading-none tracking-tight text-ink">{inr(featured.price)}</span>
+                  <span className="block text-[22px] font-semibold leading-none tracking-tight text-ink">{hasTiers(featured) && <span className="mr-1 text-[13px] font-medium text-ink-muted">From</span>}{inr(fromPrice(featured))}</span>
                   <span className="text-[12px] text-ink-muted">{hasOffer && <s className="mr-1">{inr(featured.originalPrice)}</s>}per person</span>
                 </p>
               ) : <p className="text-[15px] font-semibold text-emerald-700">Free / by seva</p>}

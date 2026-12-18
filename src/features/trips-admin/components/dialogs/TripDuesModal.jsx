@@ -32,6 +32,12 @@ const TripDuesModal = ({ trip, onClose }) => {
     return () => { live = false }
   }, [trip])
 
+  const reload = () => callApi('getTripDues', { tripId: trip.id }).then(setData).catch(() => {})
+  const changeTier = async (row, tier) => {
+    if (tier === row.tierId) return
+    try { await callApi('setTripTier', { registrationId: row.registrationId, tier }); await reload() } catch (e) { setError(e.message || 'Could not change the category') }
+  }
+
   const s = data?.summary
   return (
     <Modal open={!!trip} onClose={onClose} size="lg" title={trip ? `Payments: ${trip.title || 'Yatra'}` : 'Payments'}
@@ -49,7 +55,7 @@ const TripDuesModal = ({ trip, onClose }) => {
             <Tile label="Collected" value={formatINR(s.collected)} />
             <Tile label="Still to collect" value={formatINR(s.outstanding)} tone="bg-saffron-50" />
           </div>
-          {data.trip.advanceAmount > 0 && <p className="text-[13px] text-ink-muted">Fee {formatINR(data.trip.price)} per seat. Reserve a seat with {formatINR(data.trip.advanceAmount)}, balance later{data.trip.balanceDueDate ? ` (by ${data.trip.balanceDueDate})` : ''}.</p>}
+          {data.trip.advanceAmount > 0 && <p className="text-[13px] text-ink-muted">{data.trip.priceTiers?.length > 1 ? `Fees: ${data.trip.priceTiers.map((t) => `${t.label} ${formatINR(t.price)}`).join(', ')}.` : `Fee ${formatINR(data.trip.price)} per seat.`} Reserve a seat with {formatINR(data.trip.advanceAmount)}, balance later{data.trip.balanceDueDate ? ` (by ${data.trip.balanceDueDate})` : ''}.</p>}
           {data.rows.length === 0 ? (
             <p className="text-[14px] text-ink-muted">{data.scope === 'all' ? 'Nobody has registered yet.' : 'None of the members you guide have registered for this yatra.'}</p>
           ) : (
@@ -62,12 +68,17 @@ const TripDuesModal = ({ trip, onClose }) => {
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-semibold text-ink">
                         {r.userId ? <MemberLink memberId={r.userId} className="hover:text-saffron-dark hover:underline">{r.name}</MemberLink> : r.name}
-                        <span className="ml-1.5 font-normal text-ink-muted">· {r.seats} seat{r.seats > 1 ? 's' : ''}</span>
+                        <span className="ml-1.5 font-normal text-ink-muted">· {r.seats} seat{r.seats > 1 ? 's' : ''}{r.tier && data.trip.priceTiers?.length > 1 ? ` · ${r.tier}` : ''}</span>
                       </p>
                       <p className="text-[13px] text-ink-muted">Paid {formatINR(r.paid)} of {formatINR(r.total)}{r.guideName && data.scope === 'all' ? ` · Devotee: ${r.guideName}` : ''}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Badge tone={tone} size="sm">{label}</Badge>
+                      {data.scope === 'all' && data.trip.priceTiers?.length > 1 && (
+                        <select aria-label={`Category for ${r.name}`} value={r.tierId} onChange={(e) => changeTier(r, e.target.value)} className="h-10 max-w-[150px] rounded-full border border-line bg-white px-3 text-[13px] text-ink">
+                          {data.trip.priceTiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                        </select>
+                      )}
                       {r.due > 0 && <span className="whitespace-nowrap text-[15px] font-semibold text-saffron-dark">{formatINR(r.due)} due</span>}
                       {r.due > 0 && d.length >= 10 && (
                         <>

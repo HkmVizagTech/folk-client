@@ -18,6 +18,7 @@ export const formFromTrip = (trip) => ({
   endDate: trip.endDate || '',
   durationLabel: trip.durationLabel || '',
   price: trip.price ?? '',
+  priceTiers: Array.isArray(trip.priceTiers) ? trip.priceTiers.map((t) => ({ id: String(t.id || ''), label: t.label || '', price: t.price ?? '' })) : [],
   originalPrice: trip.originalPrice ?? '',
   advanceAmount: trip.advanceAmount ?? '',
   balanceDueDate: trip.balanceDueDate || '',
@@ -83,7 +84,11 @@ export const buildPayload = (f) => ({
   startDate: f.startDate || '',
   endDate: f.endDate || '',
   durationLabel: (f.durationLabel || '').trim(),
-  price: toNumber(f.price),
+  ...(() => {
+    const priceTiers = cleanTiers(f.priceTiers)
+    // With categories the card price is the lowest one, so "From ₹X" is always true.
+    return { priceTiers, price: priceTiers.length ? Math.min(...priceTiers.map((t) => t.price)) : toNumber(f.price) }
+  })(),
   originalPrice: toNumber(f.originalPrice),
   advanceAmount: toNumber(f.advanceAmount),
   balanceDueDate: f.balanceDueDate || '',
@@ -133,8 +138,12 @@ export const validateTrip = (form, trips, editingId) => {
     e.endDate = 'End date cannot be before the start date'
   }
   if (form.price !== '' && toNumber(form.price) < 0) e.price = 'Price cannot be negative'
+  const tiers = Array.isArray(form.priceTiers) ? form.priceTiers : []
+  if (tiers.some((t) => !String(t.label || '').trim() || t.price === '' || toNumber(t.price) < 0)) e.priceTiers = 'Each category needs a name and a price'
+  else if (tiers.length === 1) e.priceTiers = 'Add a second category, or remove this one to use a single price'
+  const lowest = tiers.length > 1 ? Math.min(...tiers.map((t) => toNumber(t.price))) : null
   if (form.advanceAmount !== '' && toNumber(form.advanceAmount) < 0) e.advanceAmount = 'Advance cannot be negative'
-  if (form.advanceAmount !== '' && form.price !== '' && toNumber(form.advanceAmount) > toNumber(form.price)) {
+  if (form.advanceAmount !== '' && (form.price !== '' || lowest !== null) && toNumber(form.advanceAmount) > (lowest ?? toNumber(form.price))) {
     e.advanceAmount = 'Advance cannot exceed the full price'
   }
   if (form.capacity !== '' && toInt(form.capacity) < 0) e.capacity = 'Capacity cannot be negative'
@@ -143,7 +152,7 @@ export const validateTrip = (form, trips, editingId) => {
 
 export const sectionHasErrors = (errors) => ({
   basics: !!(errors.title || errors.slug),
-  dates: !!(errors.startDate || errors.endDate || errors.price || errors.advanceAmount || errors.capacity),
+  dates: !!(errors.startDate || errors.endDate || errors.price || errors.priceTiers || errors.advanceAmount || errors.capacity),
   media: false,
   itinerary: false,
   locations: false,
@@ -151,3 +160,17 @@ export const sectionHasErrors = (errors) => ({
 })
 
 export { EMPTY_FORM }
+
+/** Category list for the payload: named, priced, with a stable id made from the name (so a rename never moves anyone). */
+function cleanTiers(list) {
+  const out = []
+  ;(Array.isArray(list) ? list : []).forEach((t) => {
+    const label = String(t.label || '').trim()
+    if (!label || t.price === '' || t.price == null) return
+    const base = String(t.id || '').trim() || label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category'
+    let id = base; let n = 2
+    while (out.some((x) => x.id === id)) { id = `${base}-${n}`; n += 1 }
+    out.push({ id, label: label.slice(0, 40), price: toNumber(t.price) })
+  })
+  return out.length > 1 ? out : []
+}

@@ -2,6 +2,7 @@ import { Banknote, Clock3, CreditCard } from 'lucide-react'
 import { Button, Field, Input, Modal } from '../../../components/ui'
 import { inr } from '../../trips/lib/format'
 import SeatStepper from './SeatStepper'
+import TierPicker from './TierPicker'
 import PaymentMethodPicker from './PaymentMethodPicker'
 import PriceBreakdown from './PriceBreakdown'
 import PaymentNotices from './PaymentNotices'
@@ -44,6 +45,7 @@ const BookingModal = ({
       )}
     >
       <form id="booking-form" onSubmit={(e) => { e.preventDefault(); onSubmit(submitMode) }} className="space-y-5">
+        <TierPicker tiers={pricing.tiers} value={pricing.tier?.id} onChange={(id) => onField('tier', id)} />
         <SeatStepper seats={pricing.seats} seatsLeft={seatsLeft} onAdjust={onAdjustSeats} />
         {bothAvailable && <PaymentMethodPicker value={payMethod} onChange={onPayMethod} payNow={pricing.payNow} />}
 

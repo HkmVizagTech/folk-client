@@ -1,3 +1,4 @@
+import { fromPrice, hasTiers } from '../lib/tiers'
 import { useMemo } from 'react'
 import { ArrowRight, Calendar, Clock, Compass, MapPin } from 'lucide-react'
 import { Badge } from '../../../components/ui'
@@ -20,7 +21,7 @@ const Price = ({ trip }) => {
   const hasOffer = Number(trip.originalPrice) > Number(trip.price)
   return (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <p className="user-text font-display text-[24px] font-semibold leading-none text-ink">{inr(trip.price)}</p>
+      <p className="user-text font-display text-[24px] font-semibold leading-none text-ink">{hasTiers(trip) && <span className="mr-1 text-[13px] font-medium text-ink-muted">From</span>}{inr(fromPrice(trip))}</p>
       {hasOffer && <p className="text-[13px] text-ink-muted line-through">{inr(trip.originalPrice)}</p>}
       <p className="text-[12px] text-ink-muted">per person</p>
     </div>
