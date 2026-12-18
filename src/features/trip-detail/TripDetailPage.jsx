@@ -95,7 +95,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
     trip, payment: data.myPayment, isPaid: data.isPaid, isCashRegistration: data.isCashRegistration,
     isCashCollected: data.isCashCollected, isSettled: data.isSettled, onlineAvailable: modes.onlineAvailable,
     price: pricing.price, blockedReason, ledger: data.myLedger, reservation: reservationOf(trip, myRegistration), cashAvailable: modes.cashAvailable,
-    payingExisting: actions.payingExisting, onPayExisting: (full) => actions.payExisting(full === true),
+    payingExisting: actions.payingExisting, onPayExisting: (full, amount) => actions.payExisting(full === true, amount),
     onBookMore: () => setModalOpen(true),
     cancelling: actions.cancelling, onCancel: actions.cancelRegistration,
   }

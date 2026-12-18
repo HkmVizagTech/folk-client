@@ -5,6 +5,7 @@ import { formatLong, inr, plural } from '../../trips/lib/format'
 import { statusOf } from '../lib/registration'
 import { telHref } from '../lib/content'
 import TravellerDetails from './TravellerDetails'
+import PayAmountPicker from './PayAmountPicker'
 
 const REG_STATUS = {
   pending: { label: 'Pending confirmation', cls: 'border-saffron/30 bg-saffron-50 text-saffron-dark', icon: Clock3 },
@@ -85,26 +86,14 @@ const RegistrationSummary = ({
   const status = statusOf(registration)
   const live = status === 'pending' || status === 'confirmed'
   const balance = ledger.balance
-  // Mirrors the server: first payment is the reservation, after that the whole balance.
   const next = ledger.paid < reservation ? reservation - ledger.paid : balance
-  const showFull = next < balance
   return (
     <div className="space-y-3">
       <StatusCard registration={registration} />
       <PaymentCard ledger={ledger} trip={trip} onlineAvailable={onlineAvailable} cashAvailable={cashAvailable} reservation={reservation} />
 
       {live && balance > 0 && onlineAvailable && (
-        <div className="space-y-2">
-          <Button size="lg" className="w-full" onClick={() => onPayExisting(false)} loading={payingExisting}>
-            {!payingExisting && <CreditCard size={17} />}
-            {payingExisting ? 'Opening payment…' : ledger.paid > 0 ? `Pay balance ${inr(next)} online` : `Pay ${inr(next)} online`}
-          </Button>
-          {showFull && (
-            <Button variant="secondary" className="w-full" onClick={() => onPayExisting(true)} disabled={payingExisting}>
-              Pay the full {inr(balance)} now
-            </Button>
-          )}
-        </div>
+        <PayAmountPicker paid={ledger.paid} balance={balance} reservation={reservation} busy={payingExisting} onPay={(amount, full) => onPayExisting(full, amount)} />
       )}
       {live && balance > 0 && cashAvailable && (
         <p className="user-text flex items-start gap-2 rounded-xl bg-paper p-3 text-[13.5px] leading-snug text-ink-muted">

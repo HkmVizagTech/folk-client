@@ -390,6 +390,9 @@ const refetch = (cols) => {
 // After our own writes: refresh listeners on those collections right away.
 const touch = (cols) => { pollMs = POLL_MIN_MS; refetch([...new Set(cols)]); };
 
+/** Pull the latest rows for these collections now (e.g. after the server settled a payment), instead of waiting for the next poll. */
+export const refreshCollections = (cols) => touch(cols);
+
 const pollFeed = async () => {
   feedTimer = null;
   if (!listeners.size) return;

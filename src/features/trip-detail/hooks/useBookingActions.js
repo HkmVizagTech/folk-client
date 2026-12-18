@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from '../../../lib/pgstore'
 import { auth, db } from '../../../lib/firebase'
 import { callApi } from '../../../lib/api'
-import { openCheckout } from '../../../lib/razorpay'
+import { forgetPending, openCheckout, pendingPayment, preloadCheckout, reconcileTrip } from '../../../lib/razorpay'
 import { useOptimisticMutation } from '../../../hooks/useOptimistic'
 import { formatDateRange, inr } from '../../trips/lib/format'
 import { MAX_SEATS } from '../lib/pricing'
@@ -22,6 +22,23 @@ export const useBookingActions = ({
   const cancel = useOptimisticMutation()
 
   useEffect(() => { if (modalOpen) setFormError('') }, [modalOpen])
+
+  // Get checkout ready before the tap, so it opens straight away (phones block a window that opens late).
+  useEffect(() => { if (user) preloadCheckout() }, [user])
+
+  // A payment that never reported back (closed tab, UPI app, lost network) is settled when the member returns.
+  const regId = myRegistration?.id
+  useEffect(() => {
+    const pending = pendingPayment()
+    if (!regId || !pending || pending.registrationId !== regId) return undefined
+    let live = true
+    reconcileTrip(regId).then((r) => {
+      if (!live) return
+      if (r?.settled) setNotice({ tone: 'success', text: 'Your payment was confirmed. Hare Krishna!' })
+      forgetPending()
+    }).catch(() => {})
+    return () => { live = false }
+  }, [regId, setNotice])
 
   // Shape matched to the deployed rules. No `cashCollected` / paid flag is
   // written here: staff own those fields, so setting them would forge a payment.
@@ -48,11 +65,12 @@ export const useBookingActions = ({
   })
 
   /** Opens Razorpay; the server confirms both the payment and the seat. */
-  const runCheckout = async (order, seatCount) => {
+  const runCheckout = async (order, seatCount, registrationId) => {
     // What the payment window shows next to the amount: which yatra, when, how many seats, advance or full.
     const advance = pricing.advance > 0 && pricing.payNow < pricing.total
     const outcome = await openCheckout({
       order,
+      registrationId,
       description: `${advance ? 'Advance · ' : ''}${trip.title || 'Yatra'} · ${formatDateRange(trip.startDate, trip.endDate)} · ${seatCount} seat${seatCount === 1 ? '' : 's'}`,
       prefill: {
         name: user.fullName || user.name || auth.currentUser?.displayName || '',
@@ -61,6 +79,7 @@ export const useBookingActions = ({
       },
       onVerifying: () => setNotice({ tone: 'info', text: 'Confirming your payment…' }),
     })
+    if (outcome === 'redirected') return
     if (outcome === 'paid') {
       setNotice({ tone: 'success', text: 'Payment received and your seat is confirmed. Hare Krishna! Any balance can be paid from this page, online or in cash at the FOLK office.' })
     } else {
@@ -119,10 +138,13 @@ export const useBookingActions = ({
       await updateDoc(regRef, { paymentOrderId: order.id, updatedAt: serverTimestamp() })
 
       closeModal()
-      await runCheckout(order, seats)
+      await runCheckout(order, seats, regRef.id)
     } catch (error) {
       console.error('Trip registration error:', error)
-      if (regRef) {
+      if (error?.name === 'PaymentConfirmError') {
+        closeModal()
+        setNotice({ tone: 'warn', text: error.message })
+      } else if (regRef) {
         closeModal()
         setNotice({ tone: 'warn', text: `Your seat is reserved, but the payment could not start: ${error.message} You can pay from this page later.` })
       } else {
@@ -137,14 +159,14 @@ export const useBookingActions = ({
   }
 
   /** Finish paying for a seat that was booked but never paid for. */
-  const payExisting = async (full = false) => {
+  const payExisting = async (full = false, amount) => {
     if (!myRegistration || payingExisting) return
     setPayingExisting(true)
     setNotice(null)
     try {
-      const order = await callApi('createOrder', { tripRegistrationId: myRegistration.id, full: full === true })
+      const order = await callApi('createOrder', { tripRegistrationId: myRegistration.id, full: full === true, ...(full !== true && Number.isInteger(amount) ? { amount } : {}) })
       if (!order?.id) throw new Error('The payment could not be started. Please try again.')
-      await runCheckout(order, parseInt(myRegistration.seats, 10) || 1)
+      await runCheckout(order, parseInt(myRegistration.seats, 10) || 1, myRegistration.id)
     } catch (error) {
       setNotice({ tone: 'warn', text: error.message || 'The payment could not be started. Please try again.' })
     } finally {
