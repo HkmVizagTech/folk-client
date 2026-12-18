@@ -3,7 +3,7 @@ import { MessageCircle } from 'lucide-react'
 import { Button, Field, Input } from '../../../components/ui'
 import Panel from './Panel'
 
-/** The centre asks for a WhatsApp code to prove the number is yours. */
+/** The centre asks for a SMS code to prove the number is yours. */
 const OtpStep = ({ phone, devCode, busy, error, onSubmit, onResend, onChangeNumber }) => {
   const [code, setCode] = useState('')
   return (

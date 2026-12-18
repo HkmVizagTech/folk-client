@@ -48,7 +48,7 @@ export const useQuickLogin = ({ open, onClose, onSignedIn }) => {
       const r = await sendOTP(`+91${digits}`)
       if (r && r.sent === false) throw new Error('The code could not be sent just now. Please try again in a moment.')
       setStep('code')
-      setNote('Code sent on WhatsApp.')
+      setNote('Code sent by SMS.')
     } catch (err) {
       setError(err.message || 'The code could not be sent. Please try again.')
     } finally {

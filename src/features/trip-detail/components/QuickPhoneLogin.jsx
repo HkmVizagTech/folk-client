@@ -19,7 +19,7 @@ const QuickPhoneLogin = ({ open, onClose, onSignedIn, tripTitle }) => {
       <div className="space-y-4">
         <p className="text-[15px] leading-relaxed text-ink-muted">
           {s.step === 'phone' && <>To hold your seat for <b className="user-text text-ink">{tripTitle || 'this yatra'}</b>, we just need your mobile number.</>}
-          {s.step === 'code' && <>We sent a 6-digit code on WhatsApp to <b className="text-ink">+91 {s.shownPhone}</b>.</>}
+          {s.step === 'code' && <>We sent a 6-digit code by SMS to <b className="text-ink">+91 {s.shownPhone}</b>.</>}
           {s.step === 'name' && 'Last thing: what should we call you?'}
         </p>
 
@@ -33,7 +33,7 @@ const QuickPhoneLogin = ({ open, onClose, onSignedIn, tripTitle }) => {
         {s.step === 'phone' && (
           <form onSubmit={s.send} className="space-y-4">
             <IconInput icon={Phone} type="tel" inputMode="numeric" autoComplete="tel" value={s.phone} onChange={(e) => s.setPhone(e.target.value)} placeholder="98765 43210" aria-label="Mobile number" />
-            <Button type="submit" size="lg" className="w-full" loading={s.busy}>Send code on WhatsApp <ArrowRight size={17} /></Button>
+            <Button type="submit" size="lg" className="w-full" loading={s.busy}>Send code by SMS <ArrowRight size={17} /></Button>
           </form>
         )}
 

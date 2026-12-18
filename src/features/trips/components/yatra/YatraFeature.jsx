@@ -1,6 +1,6 @@
 import { fromPrice, hasTiers } from '../../lib/tiers'
 import { useMemo } from 'react'
-import { ArrowRight, Calendar, Clock, Compass, MapPin } from 'lucide-react'
+import { ArrowRight, Calendar, Check, Clock, Compass, MapPin, Train } from 'lucide-react'
 import { Button } from '../../../../components/ui'
 import { cn } from '../../../../lib/utils'
 import Photo from '../Photo'
@@ -19,6 +19,7 @@ const Fact = ({ icon: Icon, children }) => (
 const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
   const status = (trip.status || 'upcoming').toLowerCase()
   const places = useMemo(() => normaliseLocations(trip.locations).map((l) => l.name).filter(Boolean), [trip.locations])
+  const highlights = (Array.isArray(trip.highlights) ? trip.highlights : []).map((h) => (typeof h === 'string' ? h : h?.title || h?.text || '')).filter(Boolean).slice(0, 4)
   const href = trip.slug ? `/trip/${encodeURIComponent(trip.slug)}` : undefined
   const capacity = parseInt(trip.capacity, 10) || 0
   const taken = capacity > 0 && typeof seatsLeft === 'number' ? capacity - seatsLeft : null
@@ -85,8 +86,22 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
           <Fact icon={Calendar}>{formatDateRange(trip.startDate, trip.endDate)}</Fact>
           {trip.durationLabel && <Fact icon={Clock}>{trip.durationLabel}</Fact>}
           {trip.location && <Fact icon={MapPin}>{trip.location}</Fact>}
+          {trip.departFrom && <Fact icon={Train}>Departs from {trip.departFrom}</Fact>}
         </ul>
 
+        {highlights.length > 0 && (
+          <div className="mt-6">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-ink-muted">Highlights</p>
+            <ul className="mt-3 grid gap-2.5">
+              {highlights.map((h) => (
+                <li key={h} className="flex items-start gap-3 text-[15px] leading-snug text-ink-soft">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-leaf-50 text-leaf-dark"><Check size={12} strokeWidth={3} aria-hidden="true" /></span>
+                  <span className="user-text min-w-0">{h}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         </div>
         {places.length > 0 && (
           <div className="mt-4">
