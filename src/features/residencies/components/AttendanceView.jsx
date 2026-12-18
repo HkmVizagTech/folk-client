@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Download, Phone, Trash2, UserPlus } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Download, Phone, Trash2 } from 'lucide-react'
 import { callApi } from '../../../lib/api'
-import { Badge, Button, Card, Select, Skeleton } from '../../../components/ui'
+import { Badge, Button, Card, Skeleton } from '../../../components/ui'
 import { Alert } from '../../staff-common/components'
 import { downloadCsv } from '../../staff-common/lib/csv'
 import { dayLabel } from '../lib/format'
@@ -22,11 +22,10 @@ const kindOf = (p) => (p.isVisitor ? 'Visitor' : p.source === 'new-member' ? 'Ne
  */
 const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClose, onChanged }) => {
   const [list, setList] = useState(null)
-  const [members, setMembers] = useState([])
-  const [pick, setPick] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [sessionId, setSessionId] = useState(cls.persisted ? cls.id : null)
+  const livePhase = useRef('live')
 
   const load = useCallback(async (id) => {
     try {
@@ -42,10 +41,9 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
     window.scrollTo?.({ top: 0 })
     const id = sessionId || cls.id
     load(id)
-    const t = setInterval(() => { if (!document.hidden) load(id) }, 5000)
+    const t = setInterval(() => { if (!document.hidden && livePhase.current !== 'closed') load(id) }, 5000)
     return () => clearInterval(t)
   }, [sessionId, cls.id, load])
-  useEffect(() => { if (canManage) callApi('getResidencyMembers', { residencyId }).then(setMembers).catch(() => {}) }, [canManage, residencyId])
 
   const change = async (fn, userId) => {
     setBusy(true); setError('')
@@ -53,13 +51,19 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
       let id = sessionId
       if (!id) { id = (await callApi('ensureClassSession', { residencyId, date: cls.date, slot: cls.slot })).sessionId; setSessionId(id) }
       await callApi(fn, { sessionId: id, userId })
-      await load(id); onChanged?.(); setPick('')
+      await load(id); onChanged?.()
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
 
+  // Live only while the QR is taking attendance; once the window is over the list is final.
+  const phase = (() => {
+    const w = list?.checkin
+    if (!w) return 'closed'
+    const now = Date.now()
+    return now < new Date(w.opensAt).getTime() ? 'soon' : now <= new Date(w.closesAt).getTime() ? 'live' : 'closed'
+  })()
+  livePhase.current = phase
   const present = [...(list?.present || [])].sort((a, b) => String(a.markedAt || '').localeCompare(String(b.markedAt || '')))
-  const here = new Set(present.map((p) => p.userId))
-  const options = members.filter((m) => !here.has(m.id))
 
   const exportCsv = () => {
     const day = cls.date || new Date().toISOString().slice(0, 10)
@@ -86,7 +90,7 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
         <Card>
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-[13px] font-semibold uppercase tracking-label text-ink-muted">{present.length} present</p>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-[12px] font-semibold text-ink-soft">Live</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${phase === 'live' ? 'bg-sage text-ink-soft' : 'bg-paper-dark text-ink-muted'}`}>{phase === 'live' ? 'Live · check-in open' : phase === 'soon' ? 'Check-in not open yet' : 'Check-in closed'}</span>
           </div>
           {present.length === 0 ? <p className="py-4 text-[14.5px] text-ink-muted">Nobody has been marked present yet.</p> : (
             <ul className="divide-y divide-line/70">
@@ -112,15 +116,6 @@ const AttendanceView = ({ cls, residencyId, residencyName, canManage, tz, onClos
                 </li>
               ))}
             </ul>
-          )}
-          {canManage && (
-            <div className="mt-5 flex gap-2 border-t border-line/80 pt-4">
-              <Select aria-label="Add a member" value={pick} onChange={(e) => setPick(e.target.value)}>
-                <option value="">Add someone…</option>
-                {options.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </Select>
-              <Button disabled={!pick} loading={busy} onClick={() => change('markClassAttendanceManual', pick)}><UserPlus size={16} aria-hidden="true" /> Add</Button>
-            </div>
           )}
         </Card>
       )}
