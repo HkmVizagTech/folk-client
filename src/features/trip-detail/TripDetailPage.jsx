@@ -96,6 +96,13 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   const otherTrips = pickOtherTrips(data.allTrips, trip, data.isStaff)
   const startBooking = () => (user ? setModalOpen(true) : setLoginOpen(true))
   const showMobileBar = isPublicView && !blockedReason && !isLive(myRegistration)
+  const payBalance = Number(data.myLedger?.balance) || 0
+  const goToPayment = () => {
+    const el = document.getElementById('my-booking')
+    if (!el) return
+    if (window.__lenis) window.__lenis.scrollTo(el, { offset: -140 })
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   const canBookNow = !blockedReason && !isLive(myRegistration)
   const bookText = user ? bookLabel(modes, 'Book & pay') : 'Reserve a seat'
   topAction = isPublicView && canBookNow ? <QuickBookButton label={bookText} onBook={startBooking} className="h-10 px-4 sm:h-11 sm:px-5" /> : null
@@ -123,6 +130,9 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
     <Page width="max-w-none" className={isPublicView ? '' : BLEED} revealKey={trip.id}>
       <YatraStyles />
       {!isPublicView && canBookNow && <TopBookBar title={trip.title} priceLabel={pricing.price > 0 ? `${hasTiers(trip) ? 'From ' : ''}${inr(fromPrice(trip) || pricing.price)} per person` : 'By seva'} label={bookText} onBook={startBooking} />}
+      {!isPublicView && isLive(myRegistration) && payBalance > 0 && modes.onlineAvailable && !blockedReason && (
+        <TopBookBar title={trip.title} priceLabel={`Balance ${inr(payBalance)} · paid ${inr(data.myLedger.paid)}`} label={`Pay ${inr(payBalance)}`} onBook={goToPayment} spin={false} />
+      )}
       <TripHero
         trip={trip} status={status} pricing={pricing} placeCount={content.locations.length}
         registrationClosed={registrationClosed} photos={photos.slice(0, 5)} photoCount={photos.length} onOpenPhoto={lightbox.open}

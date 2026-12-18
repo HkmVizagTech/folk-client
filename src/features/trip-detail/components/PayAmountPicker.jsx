@@ -27,16 +27,16 @@ const PayAmountPicker = ({ paid, balance, reservation, busy, onPay }) => {
     ? (custom > balance ? `You owe ${inr(balance)} at most.` : `Enter ${inr(min)} to ${inr(balance)}.`) : ''
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
-      <p className="text-[14px] font-semibold text-ink">How much would you like to pay?</p>
-      <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-3">
+    <div className="space-y-2.5 rounded-2xl border border-line bg-white p-4">
+      <p className="text-[14px] font-semibold text-ink">Choose an amount</p>
+      <div className="grid grid-cols-1 gap-2">
         {chips.map((c) => (
           <button
             key={c.id} type="button" onClick={() => setMode(c.id)} aria-pressed={active === c.id}
-            className={cn('min-h-[52px] rounded-2xl border px-3 text-left transition-colors', active === c.id ? 'border-saffron bg-saffron-50' : 'border-line bg-paper hover:bg-paper-dark')}
+            className={cn('flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border px-4 text-left transition-colors', active === c.id ? 'border-saffron bg-saffron-50' : 'border-line bg-paper hover:bg-paper-dark')}
           >
-            <span className="block whitespace-nowrap text-[12px] text-ink-muted">{c.label}</span>
-            <span className="block whitespace-nowrap text-[15px] font-semibold text-ink">{c.amount ? inr(c.amount) : 'Your choice'}</span>
+            <span className="flex items-center gap-2.5 whitespace-nowrap text-[14px] text-ink-soft"><span className={cn('h-4 w-4 shrink-0 rounded-full border-2', active === c.id ? 'border-saffron bg-saffron' : 'border-line bg-white')} aria-hidden="true" />{c.label}</span>
+            <span className="whitespace-nowrap text-[15px] font-semibold text-ink">{c.amount ? inr(c.amount) : 'Custom'}</span>
           </button>
         ))}
       </div>
