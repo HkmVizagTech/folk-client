@@ -1,6 +1,5 @@
 import { Map as MapIcon, MapPin } from 'lucide-react'
 import Photo from '../../trips/components/Photo'
-import ScrollRow from '../../trips/components/ScrollRow'
 import { plural } from '../../trips/lib/format'
 import { surfaceFor } from '../../trips/lib/locations'
 import { SectionHeading } from './DetailSection'
@@ -8,27 +7,25 @@ import { SectionHeading } from './DetailSection'
 const altFor = (loc, tripTitle) => (loc.name ? `${loc.name}${tripTitle ? ` - ${tripTitle}` : ''}` : '')
 const Index = ({ i, className }) => <span className={className}>{String(i + 1).padStart(2, '0')}</span>
 
+/** Every stop as a numbered chip that wraps onto as many lines as it needs: nothing is clipped or hidden behind a scroll. */
 const RouteStrip = ({ locations }) => (
-  <ScrollRow outerClassName="-mx-1 mb-6 sm:mb-8" className="px-1 py-0.5">
-    <ol className="flex min-w-min items-center">
-      {locations.map((loc, i) => (
-        <li key={loc.id} className="flex shrink-0 items-center">
-          {i > 0 && <span className="h-px w-5 shrink-0 bg-marigold/60 sm:w-8" aria-hidden="true" />}
-          <span className="inline-flex items-center gap-2 rounded-full bg-sand py-1.5 pl-1.5 pr-3.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-[12px] font-semibold text-white">{i + 1}</span>
-            <span className="user-text max-w-[11rem] truncate text-[13px] font-semibold text-ink-soft">{loc.name || `Stop ${i + 1}`}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  </ScrollRow>
+  <ol className="mb-6 flex flex-wrap gap-2 sm:mb-8">
+    {locations.map((loc, i) => (
+      <li key={loc.id}>
+        <a href={`#place-${i}`} className="inline-flex items-center gap-2 rounded-full bg-sand py-1.5 pl-1.5 pr-3.5 transition-colors hover:bg-saffron-100">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-[12px] font-semibold text-white">{i + 1}</span>
+          <span className="user-text text-[13px] font-semibold leading-tight text-ink-soft">{loc.name || `Stop ${i + 1}`}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
 )
 
 /** Editorial row: a large photograph against its prose, alternating sides. */
 const PlaceRow = ({ loc, i, tripTitle }) => {
   const flip = i % 2 === 1
   return (
-    <article className="user-text-box group grid grid-cols-1 overflow-hidden rounded-3xl border border-line bg-white lg:grid-cols-12">
+    <article id={`place-${i}`} className="user-text-box group scroll-mt-40 grid grid-cols-1 overflow-hidden rounded-3xl border border-line bg-white lg:grid-cols-12">
       <Photo
         src={loc.image} alt={altFor(loc, tripTitle)} tone={surfaceFor(loc.name || loc.id)} icon={<MapPin size={34} strokeWidth={1.5} />}
         className={`aspect-[16/10] w-full lg:col-span-7 lg:aspect-auto lg:min-h-[300px] ${flip ? 'lg:order-2' : ''}`}

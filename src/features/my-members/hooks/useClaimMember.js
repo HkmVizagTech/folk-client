@@ -23,15 +23,17 @@ export const useClaimMember = (guideId, staff = []) => {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const claim = async (member) => {
-    const named = me?.role === 'admin' ? guideNamed(member.spiritualGuideName, staff) : null   // only an admin may hand a member to another guide
-    const guide = named?.id || guideId || me?.uid
+  const claim = async (member, chosenId) => {
+    const isAdmin = me?.role === 'admin'
+    const picked = isAdmin && chosenId ? (staff.find((s) => s.id === chosenId) || (chosenId === me?.uid ? { id: me.uid } : null)) : null   // an admin picks the guide on the card
+    const named = !picked && isAdmin ? guideNamed(member.spiritualGuideName, staff) : null   // only an admin may hand a member to another guide
+    const guide = picked?.id || named?.id || guideId || me?.uid
     if (!guide) return
     setError(''); setNotice('')
     setBusy(member.id)
     try {
       const own = guide === me?.uid
-      const target = named || staff.find((s) => s.id === guide)
+      const target = picked || named || staff.find((s) => s.id === guide)
       await updateDoc(doc(db, 'users', member.id), {
         guideId: guide,
         guideName: own ? (me.name || me.displayName || 'Guide') : (target?.displayName || ''),

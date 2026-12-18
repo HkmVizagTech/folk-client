@@ -11,12 +11,13 @@ import { inr } from '../../trips/lib/format'
 const PayAmountPicker = ({ paid, balance, reservation, busy, onPay }) => {
   const first = paid < reservation
   const min = first ? reservation - paid : Math.min(balance, reservation)
-  const [mode, setMode] = useState('min')
+  const [mode, setMode] = useState(first ? 'min' : 'full')
   const [text, setText] = useState('')
   const custom = Number(text)
   const customOk = Number.isInteger(custom) && custom >= min && custom <= balance
   const chips = [
-    ...(min < balance ? [{ id: 'min', label: first ? 'Reserve' : 'Minimum', amount: min }] : []),
+    // The reserve amount is only offered until the seat is reserved; after that only the balance or a custom part.
+    ...(first && min < balance ? [{ id: 'min', label: 'Reserve', amount: min }] : []),
     { id: 'full', label: 'Full balance', amount: balance },
     ...(min < balance ? [{ id: 'other', label: 'Other amount' }] : []),
   ]
