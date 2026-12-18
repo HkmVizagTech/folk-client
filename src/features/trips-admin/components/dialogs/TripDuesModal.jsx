@@ -5,6 +5,8 @@ import { callApi } from '../../../../lib/api'
 import Modal from '../../../../components/ui/Modal'
 import Button from '../../../../components/ui/Button'
 import Badge from '../../../../components/ui/Badge'
+import Pagination from '../../../../components/ui/Pagination'
+import { usePagination } from '../../../../hooks/usePagination'
 import { formatINR } from '../../lib/format'
 
 const STATE = { paid: ['success', 'Paid in full'], part: ['warning', 'Part paid'], unpaid: ['danger', 'Not paid'] }
@@ -24,6 +26,7 @@ const digits = (p) => String(p || '').replace(/\D/g, '')
 const TripDuesModal = ({ trip, onClose }) => {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const pager = usePagination(data?.rows || [], { pageSize: 25, resetKey: trip?.id || '' })
 
   useEffect(() => {
     if (!trip) return undefined
@@ -65,7 +68,7 @@ const TripDuesModal = ({ trip, onClose }) => {
                 <span>Member</span><span>Category</span><span className="text-right">Total</span><span className="text-right">Paid</span><span className="text-right">Pending</span><span>Status</span><span className="text-right">Contact</span>
               </div>
               <ul className="divide-y divide-line/70">
-                {data.rows.map((r) => {
+                {pager.pageItems.map((r) => {
                   const [tone, label] = STATE[r.state]
                   const d = digits(r.phone)
                   const tiers = data.trip.priceTiers?.length > 1
@@ -104,6 +107,7 @@ const TripDuesModal = ({ trip, onClose }) => {
                   )
                 })}
               </ul>
+              <Pagination pager={pager} label="members" sizes={[10, 25, 50]} className="mt-4" />
             </div>
           )}
         </div>

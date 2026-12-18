@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import AppRoute from '../../../app-shell/AppRoute';
 import { SITE } from '../../../content/site';
 import JsonLd from '../../../components/seo/JsonLd';
+import CrawlFallback from '../../../components/seo/CrawlFallback';
 import { SITE_URL, buildMetadata, fetchTrips, jsonLd } from '../../../lib/seo/site';
 
 export const revalidate = 300;
@@ -41,7 +42,8 @@ export default async function TripRoute({ params }) {
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />}
       {trip && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL }, { '@type': 'ListItem', position: 2, name: 'Yatras', item: `${SITE_URL}/trips` }, { '@type': 'ListItem', position: 3, name: trip.title, item: `${SITE_URL}/trip/${slug}` }] }} />}
-      <AppRoute />
+      <AppRoute fallback={trip ? <CrawlFallback kicker="Yatra" title={trip.title} intro={trip.subtitle || (trip.description || '').slice(0, 400)}
+        facts={[['Dates', [trip.startDate, trip.endDate].filter(Boolean).map((d) => new Date(String(d)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })).join(' to ')], ['Where', trip.location], ['From', trip.price != null ? `₹${Number(trip.price).toLocaleString('en-IN')} per person` : '']].filter(([, v]) => v)} /> : null} />
     </>
   );
 }

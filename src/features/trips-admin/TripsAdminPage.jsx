@@ -41,11 +41,16 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
 
   const [view, setView] = useState('trips')
   const [duesTrip, setDuesTrip] = useState(null)
-  const { trips: rawTrips, registrations: rawRegistrations, tripsLoading, regsLoading, resolve } = useTripsData()
+  const { trips: rawTrips, registrations: rawRegistrations, tripsLoading, regsLoading, resolve, guideByUser } = useTripsData()
   const tripActions = useTripActions(rawTrips)
   const regActions = useRegistrationActions(rawRegistrations)
   const { trips } = tripActions
-  const { registrations } = regActions
+  const { registrations: plainRegistrations } = regActions
+  // Each registration carries its member's guide, so the table, the filter, the cards and the CSV all use one source.
+  const registrations = useMemo(() => plainRegistrations.map((r) => {
+    const g = guideByUser.get(r.userId)
+    return { ...r, _guideId: g?.id || '', _guideName: g?.name || '' }
+  }), [plainRegistrations, guideByUser])
 
   const editor = useTripForm({ trips, uid: user?.uid })
   const del = useDeleteTrip()
@@ -63,7 +68,7 @@ const TripsAdminPage = ({ setActiveTab, openTrip }) => {
   if (tripsLoading && trips.length === 0) return <PageSkeleton />
 
   return (
-    <Page revealKey={`${view}-${regsLoading}`} width="max-w-6xl" className="pb-10">
+    <Page revealKey={`${view}-${regsLoading}`} width={view === 'registrations' ? 'max-w-7xl' : 'max-w-6xl'} className="pb-10">
       <PageHeader
         kicker="Yatras"
         title="Manage yatras"

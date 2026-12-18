@@ -19,11 +19,11 @@ const RegistrationFilters = ({ filters, trips, total, onExport }) => (
       <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted/60" size={16} aria-hidden="true" />
       <Input
         value={filters.search} onChange={(e) => filters.setSearch(e.target.value)}
-        placeholder="Search name, phone or email…" aria-label="Search registrations" className="pl-10"
+        placeholder="Search name, phone, email or guide…" aria-label="Search registrations" className="pl-10"
       />
     </div>
 
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <Select value={filters.trip} onChange={(e) => filters.setTrip(e.target.value)} aria-label="Filter by trip" className="min-w-0">
         <option value="all">All trips</option>
         {trips.map((t) => <option key={t.id} value={t.id}>{t.title || t.slug}</option>)}
@@ -31,6 +31,11 @@ const RegistrationFilters = ({ filters, trips, total, onExport }) => (
       <Select value={filters.status} onChange={(e) => filters.setStatus(e.target.value)} aria-label="Filter by status" className="min-w-0">
         <option value="all">All statuses</option>
         {REG_STATUSES.map((s) => <option key={s} value={s}>{capitalize(s)}</option>)}
+      </Select>
+      <Select value={filters.guide} onChange={(e) => filters.setGuide(e.target.value)} aria-label="Filter by FOLK guide" className="min-w-0">
+        <option value="all">All FOLK guides</option>
+        {filters.guides.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+        <option value="none">No guide yet</option>
       </Select>
     </div>
 

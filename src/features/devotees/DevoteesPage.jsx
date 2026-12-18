@@ -3,7 +3,8 @@ import { consumeOpen } from '../../lib/openOnce'
 import { guideLabel } from '../../lib/guideLabel'
 import { Download, Plus } from 'lucide-react'
 import { Page, PageHeader } from '../../components/common'
-import { Button } from '../../components/ui'
+import { Button, Pagination } from '../../components/ui'
+import { usePagination } from '../../hooks/usePagination'
 import { useAuth } from '../../hooks/useAuth'
 import { useFirestore } from '../../hooks/useFirestore'
 import { Alert } from '../staff-common/components'
@@ -33,6 +34,7 @@ const DevoteesPage = () => {
 
   const filtered = useMemo(() => filterDevotees(devotees, guide, search), [devotees, guide, search])
   const summary = useMemo(() => summarize(devotees), [devotees])
+  const pager = usePagination(filtered, { pageSize: 24, resetKey: `${guide}|${search}` })
 
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this member?')) await actions.remove(id)
@@ -59,7 +61,9 @@ const DevoteesPage = () => {
 
       <DevoteeStats summary={summary} isAdmin={isAdmin} />
       <DevoteeToolbar search={search} onSearch={setSearch} guide={guide} onGuide={setGuide} guides={isAdmin ? guides : null} shown={filtered.length} total={devotees.length} />
-      <DevoteeGrid devotees={filtered} loading={loading} canDelete={isAdmin} onQr={setQrFor} onEdit={(devotee) => setForm({ devotee })} onDelete={handleDelete} />
+      <div ref={pager.anchorRef} className="scroll-mt-24" />
+      <DevoteeGrid devotees={pager.pageItems} loading={loading} canDelete={isAdmin} onQr={setQrFor} onEdit={(devotee) => setForm({ devotee })} onDelete={handleDelete} />
+      {!loading && <Pagination pager={pager} label="members" sizes={[12, 24, 48, 96]} className="mt-6" />}
 
       {form && <DevoteeFormModal devotee={form.devotee} isAdmin={isAdmin} existing={everyone} onSubmit={(values, guide) => actions.save(values, form.devotee, guide)} onClose={() => setForm(null)} />}
       <QrPassModal devotee={qrFor} onClose={() => setQrFor(null)} onGenerate={handleQr} />

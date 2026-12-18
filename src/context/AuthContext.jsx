@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, createContext } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, createContext } from 'react';
+import { usePathname } from 'next/navigation';
 import { auth, db } from '../lib/firebase';
 import { 
   onAuthStateChanged, 
@@ -19,6 +20,14 @@ import { normalizePhone } from '../lib/phone';
 
 
 export const AuthContext = createContext();
+
+// Pages search engines crawl. Their server-rendered HTML must be the real page, not the loading spinner, so while the
+// sign-in check is still running an anonymous visitor already sees (and Googlebot already reads) the public page.
+const PUBLIC_PATHS = ['/', '/about', '/programs', '/events', '/trips', '/gallery', '/contact', '/residency'];
+const isPublicPath = (p) => !!p && (PUBLIC_PATHS.includes(p) || p.startsWith('/residency/') || p.startsWith('/trip/'));
+// Runs before the first paint in the browser (so a returning member never sees the public page flash), and is a plain
+// effect during server rendering, where layout effects are not available.
+const useBeforePaint = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const readCachedUser = () => {
   try {
@@ -118,7 +127,9 @@ const RealAuthProvider = ({ children }) => {
   // Set while signing out: a plain spinner covers the screen so the app never flashes an in-between page before the sign-in.
   const [signingOut, setSigningOut] = useState(false);
 
-  useEffect(() => {
+  const pathname = usePathname();
+
+  useBeforePaint(() => {
     const cached = readCachedUser();
     if (cached) {
       setUser(cached);
@@ -362,7 +373,7 @@ const RealAuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={{ user, loading: loading || (!user && !profileLoaded), loginGoogle, loginEmail, registerEmail, resetPassword, sendOTP, verifyOTP, logout, completeProfile }}>
-      {(signingOut || loading || (!user && !profileLoaded)) ? (
+      {(signingOut || ((loading || (!user && !profileLoaded)) && !(isPublicPath(pathname) && !user))) ? (
         <div className="min-h-screen bg-cream flex items-center justify-center">
           <div className="w-16 h-16 border-4 border-saffron border-t-transparent rounded-full animate-spin" />
         </div>

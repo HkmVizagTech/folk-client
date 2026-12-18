@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Activity, Search } from 'lucide-react'
 import { callApi } from '../../lib/api'
-import { Badge, Card, Skeleton } from '../../components/ui'
+import { Badge, Card, Pagination, Skeleton } from '../../components/ui'
+import { usePagination } from '../../hooks/usePagination'
 import { Alert } from '../staff-common/components'
 import { EmptyState, Page, PageHeader } from '../../components/common'
 
@@ -58,6 +59,8 @@ const MemberActivityPage = () => {
     })
   }, [data, filter, q, role])
 
+  const pager = usePagination(rows, { pageSize: 25, resetKey: `${role}|${filter}|${q}` })
+
   // Tiles follow the chosen role, so each group's activity reads at a glance.
   const inRole = useMemo(() => (data ? data.rows.filter((r) => role === 'all' || r.role === role) : []), [data, role])
   const count = (f) => inRole.filter(f).length
@@ -92,8 +95,8 @@ const MemberActivityPage = () => {
             </div>
           </div>
           {rows.length === 0 ? <EmptyState icon={Activity} title="No members match" /> : (
-            <ul className="space-y-2.5">
-              {rows.map((r) => (
+            <ul ref={pager.anchorRef} className="space-y-2.5 scroll-mt-24">
+              {pager.pageItems.map((r) => (
                 <li key={r.id}>
                   <Card className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <div className="min-w-0 flex-1 basis-48">
@@ -110,6 +113,7 @@ const MemberActivityPage = () => {
               ))}
             </ul>
           )}
+          <Pagination pager={pager} label="members" className="mt-4" />
         </>
       )}
     </Page>
