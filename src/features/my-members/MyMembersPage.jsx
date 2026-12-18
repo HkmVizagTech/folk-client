@@ -53,7 +53,7 @@ const MyMembersPage = () => {
       {claim.notice && <p role="status" className="mb-4 rounded-2xl bg-leaf-50 p-4 text-[14px] font-semibold text-leaf-dark">{claim.notice}</p>}
       {claim.error && <p role="alert" className="mb-4 rounded-2xl border border-red-100 bg-red-50 p-4 text-[14px] font-semibold text-red-700">{claim.error}</p>}
       {view === 'unassigned'
-        ? <UnassignedList members={waiting} loading={data.loading} busy={claim.busy} onClaim={claim.claim} canClaim={!!data.guideId} />
+        ? <UnassignedList members={waiting} loading={data.loading} busy={claim.busy} onClaim={claim.claim} canClaim={!!data.guideId || data.isAdmin} isAdmin={data.isAdmin} staff={data.staff} me={data.me} defaultGuide={data.guideId} />
         : <MemberList rows={data.rows} shown={shown} loading={data.loading} view={view} onLog={followUp.open} onHistory={setHistoryFor} />}
 
       <FollowUpModal
