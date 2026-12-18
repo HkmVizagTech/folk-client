@@ -18,6 +18,7 @@ import ResidencyPanel from './components/ResidencyPanel'
 import TripsPanel from './components/TripsPanel'
 import SevaPanel from './components/SevaPanel'
 import TopPerformers from './components/TopPerformers'
+import LastClassPanel from './components/LastClassPanel'
 import CommunityPanel from './components/CommunityPanel'
 import AdminAccessCard from './components/AdminAccessCard'
 
@@ -74,6 +75,7 @@ const AdminDashboardPage = ({ setActiveTab }) => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">
+          <LastClassPanel isAdmin={isAdmin} onNavigate={setActiveTab} />
           <EventsPanel events={data.events} onNavigate={setActiveTab} onCreate={createEvent} />
           {isAdmin && <>
             <RequestsPanel requests={data.requests} onNavigate={setActiveTab} />

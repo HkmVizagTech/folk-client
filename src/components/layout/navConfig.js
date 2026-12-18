@@ -60,7 +60,7 @@ export const NAV_GROUPS = [
 // The four tabs always visible at the bottom on phones (the fifth is "More").
 export const MOBILE_PRIMARY = {
   devotee: ['dashboard', 'sadhana', 'events', 'trips'],
-  staff: ['dashboard', 'my-members', 'devotees', 'events'],
+  staff: ['admin', 'my-members', 'devotees', 'events'],   // staff's Home is the Team dashboard ('admin'), not the member home
   guide: ['my-residency', 'schedule', 'events', 'profile'],
 };
 
