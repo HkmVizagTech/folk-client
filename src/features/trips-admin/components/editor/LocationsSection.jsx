@@ -55,6 +55,7 @@ const LocationRow = ({ row, index, count }) => {
             </div>
             <div className="min-w-0 flex-1 space-y-2">
               <FilePick compact phase={phase} disabled={!up.uploadsConfigured} label={row.image ? 'Replace photo' : 'Add a photo'} onChange={(e) => locations.uploadImage(index, e)} />
+              <p className="text-[12px] text-ink-muted">Landscape 16:10 (1200×750 px)</p>
               {row.image && !phase && (
                 <Button type="button" variant="ghost" size="sm" className="text-red-600 hover:bg-red-50 hover:text-red-700" aria-label={`Remove the photo of ${rowName}`} onClick={() => locations.removeImage(index)}>
                   Remove photo

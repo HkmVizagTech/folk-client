@@ -34,7 +34,7 @@ const SectionNav = ({ items, topClass = 'top-4' }) => {
   }
 
   return (
-    <nav aria-label="On this page" className={cn('sticky z-30 -mx-4 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0', topClass)}>
+    <nav aria-label="On this page" className={cn('sticky z-20 -mx-4 bg-white/95 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0', topClass)}>
       <ul className="scrollbar-hide flex gap-2 overflow-x-auto">
         {items.map((i) => (
           <li key={i.id} className="shrink-0">

@@ -92,29 +92,28 @@ const YatraHero = ({ featured, seatsLeft, stats, isStaff, onManage, onOpen }) =>
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-[2.25rem] bg-sand lg:col-span-7">
-          <Photo
-            src={featured.coverImage}
-            alt={featured.title ? `${featured.title} poster` : ''}
-            tone={surfaceFor(featured.slug || featured.id)}
-            icon={<Compass size={44} strokeWidth={1.5} />}
-            className="h-[460px] w-full sm:h-[520px] lg:h-full lg:min-h-[580px]"
-            eager
-          />
-          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[12px] font-semibold text-ink shadow-premium-sm sm:left-6 sm:top-6">
-            <Compass size={14} className="text-navy" aria-hidden="true" /> FOLK Yatra
-          </span>
-          <div className="absolute inset-x-3 bottom-3 flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-premium-xl sm:inset-x-5 sm:bottom-5 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex flex-col gap-4 lg:col-span-7">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[2.25rem] bg-sand">
+            <Photo
+              src={featured.coverImage}
+              alt={featured.title ? `${featured.title} poster` : ''}
+              tone={surfaceFor(featured.slug || featured.id)}
+              icon={<Compass size={44} strokeWidth={1.5} />}
+              className="h-full w-full"
+              eager
+            />
+          </div>
+          <div className="flex flex-col gap-3 rounded-[2rem] border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-                <span className="user-text max-w-[40%] truncate">{featured.departFrom || 'Vizag'}</span><ArrowRight size={15} className="text-navy" aria-hidden="true" /><span className="user-text truncate">{city}</span>
+                <span className="user-text max-w-[40%] truncate">{featured.departFrom || 'Vizag'}</span><ArrowRight size={15} className="shrink-0 text-navy" aria-hidden="true" /><span className="user-text truncate">{city}</span>
               </p>
               <p className="mt-0.5 text-[13px] text-ink-muted">{seats} · {featured.durationLabel || 'Pilgrimage'}</p>
             </div>
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               {Number(featured.price) > 0 ? (
-                <p className="text-right">
-                  <span className="block text-[22px] font-semibold leading-none tracking-tight text-ink">{hasTiers(featured) && <span className="mr-1 text-[13px] font-medium text-ink-muted">From</span>}{inr(fromPrice(featured))}</span>
+                <p className="text-left sm:text-right">
+                  <span className="block whitespace-nowrap text-[22px] font-semibold leading-none tracking-tight text-ink">{hasTiers(featured) && <span className="mr-1 text-[13px] font-medium text-ink-muted">From</span>}{inr(fromPrice(featured))}</span>
                   <span className="text-[12px] text-ink-muted">{hasOffer && <s className="mr-1">{inr(featured.originalPrice)}</s>}per person</span>
                 </p>
               ) : <p className="text-[15px] font-semibold text-emerald-700">Free / by seva</p>}

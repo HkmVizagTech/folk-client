@@ -4,7 +4,7 @@ import { Card, Skeleton } from '../../../components/ui'
 const DetailSkeleton = () => (
   <div aria-hidden="true">
     <Skeleton className="h-[60svh] w-full rounded-none bg-navy-900/90 sm:h-[64svh]" />
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-[1680px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 2xl:px-12">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-10">
         <Card className="space-y-4 lg:order-2">
           <Skeleton className="h-9 w-36" />

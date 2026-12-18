@@ -70,6 +70,7 @@ const TripDuesModal = ({ trip, onClose }) => {
                         {r.userId ? <MemberLink memberId={r.userId} className="hover:text-saffron-dark hover:underline">{r.name}</MemberLink> : r.name}
                         <span className="ml-1.5 font-normal text-ink-muted">· {r.seats} seat{r.seats > 1 ? 's' : ''}{r.tier && data.trip.priceTiers?.length > 1 ? ` · ${r.tier}` : ''}</span>
                       </p>
+                      {d.length >= 10 && <p className="text-[13px] font-medium text-ink">{d.slice(-10)}</p>}
                       <p className="text-[13px] text-ink-muted">Paid {formatINR(r.paid)} of {formatINR(r.total)}{r.guideName && data.scope === 'all' ? ` · Devotee: ${r.guideName}` : ''}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
