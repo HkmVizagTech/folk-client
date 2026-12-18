@@ -115,6 +115,8 @@ const RealAuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  // Set while signing out: a plain spinner covers the screen so the app never flashes an in-between page before the sign-in.
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const cached = readCachedUser();
@@ -234,6 +236,7 @@ const RealAuthProvider = ({ children }) => {
     // Back to the sign-in each person came from: an admin to /admin, a devotee (guide) to /devotee, a member to /member.
     // Without this everyone landed on the member login.
     const home = user?.role === 'admin' ? '/admin' : user?.role === 'folks_head' ? '/devotee' : '/member';
+    setSigningOut(true);
     try {
       stopProfileWatch();
       await signOut(auth);
@@ -242,6 +245,7 @@ const RealAuthProvider = ({ children }) => {
       console.error("Logout error", error);
     }
     if (typeof window !== 'undefined' && window.location.pathname !== home) window.location.assign(home);
+    else setSigningOut(false);
   };
 
   useEffect(() => {
@@ -358,7 +362,7 @@ const RealAuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={{ user, loading: loading || (!user && !profileLoaded), loginGoogle, loginEmail, registerEmail, resetPassword, sendOTP, verifyOTP, logout, completeProfile }}>
-      {(loading || (!user && !profileLoaded)) ? (
+      {(signingOut || loading || (!user && !profileLoaded)) ? (
         <div className="min-h-screen bg-cream flex items-center justify-center">
           <div className="w-16 h-16 border-4 border-saffron border-t-transparent rounded-full animate-spin" />
         </div>
