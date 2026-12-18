@@ -15,7 +15,7 @@ const MyMembersPage = () => {
   const followUp = useFollowUpLog()
   const data = useMyMembers(followUp.pending)
   const { settle } = followUp
-  const claim = useClaimMember(data.guideId)
+  const claim = useClaimMember(data.guideId, data.staff)
   useEffect(() => settle(data.members), [settle, data.members])
 
   const [view, setView] = useState('attention')
@@ -50,6 +50,7 @@ const MyMembersPage = () => {
         </Tabs>
       </div>
 
+      {claim.notice && <p role="status" className="mb-4 rounded-2xl bg-leaf-50 p-4 text-[14px] font-semibold text-leaf-dark">{claim.notice}</p>}
       {claim.error && <p role="alert" className="mb-4 rounded-2xl border border-red-100 bg-red-50 p-4 text-[14px] font-semibold text-red-700">{claim.error}</p>}
       {view === 'unassigned'
         ? <UnassignedList members={waiting} loading={data.loading} busy={claim.busy} onClaim={claim.claim} canClaim={!!data.guideId} />
