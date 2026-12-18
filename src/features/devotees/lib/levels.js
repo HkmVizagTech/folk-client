@@ -24,5 +24,5 @@ export const formFromDevotee = (d) => ({
   residencyId: d.residencyId || '',
   guideId: d.guideId || '',
   managedResidencyIds: Array.isArray(d.managedResidencyIds) ? d.managedResidencyIds : [],
-  phoneLogin: d.phoneLogin === true,
+  phoneLogin: d.phoneLogin !== false,
 })

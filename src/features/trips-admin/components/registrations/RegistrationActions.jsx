@@ -4,7 +4,7 @@ import Button from '../../../../components/ui/Button'
 import { cn } from '../../../../lib/utils'
 
 /** Status, cash and note controls for one registration (shared by card and table row). */
-const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash }) => {
+const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash, compact }) => {
   const name = reg.userName || 'registration'
   const who = reg.userName || 'this devotee'
   return (
@@ -20,14 +20,14 @@ const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash }
           <Undo2 size={14} /> Undo last cash
         </Button>
       )}
-      <Button size="sm" disabled={busy || status === 'confirmed'} onClick={() => actions.setStatus(reg, 'confirmed')} aria-label={`Confirm ${name}`} className="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700">
-        <CheckCircle2 size={14} /> Confirm
+      <Button size="sm" disabled={busy || status === 'confirmed'} onClick={() => actions.setStatus(reg, 'confirmed')} aria-label={`Confirm ${name}`} title="Confirm" className="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700">
+        <CheckCircle2 size={14} /> {!compact && 'Confirm'}
       </Button>
-      <Button size="sm" variant="secondary" disabled={busy || status === 'waitlisted'} onClick={() => actions.setStatus(reg, 'waitlisted')} aria-label={`Waitlist ${name}`} className="min-h-[44px] rounded-xl text-amber-700">
-        <Hourglass size={14} /> Wait
+      <Button size="sm" variant="secondary" disabled={busy || status === 'waitlisted'} onClick={() => actions.setStatus(reg, 'waitlisted')} aria-label={`Waitlist ${name}`} title="Waitlist" className="min-h-[44px] rounded-xl text-amber-700">
+        <Hourglass size={14} /> {!compact && 'Wait'}
       </Button>
-      <Button size="sm" variant="secondary" disabled={busy || status === 'cancelled'} onClick={() => actions.setStatus(reg, 'cancelled')} aria-label={`Cancel ${name}`} className="min-h-[44px] rounded-xl text-red-600">
-        <Ban size={14} /> Cancel
+      <Button size="sm" variant="secondary" disabled={busy || status === 'cancelled'} onClick={() => actions.setStatus(reg, 'cancelled')} aria-label={`Cancel ${name}`} title="Cancel" className="min-h-[44px] rounded-xl text-red-600">
+        <Ban size={14} /> {!compact && 'Cancel'}
       </Button>
       <button
         type="button" onClick={() => actions.toggleNote(reg, expanded)} aria-label={`Staff note for ${name}`} aria-expanded={expanded}
