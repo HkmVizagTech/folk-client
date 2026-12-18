@@ -14,66 +14,44 @@ const REG_STATUS = {
   cancelled: { label: 'Cancelled', cls: 'border-line bg-paper-dark text-ink-muted', icon: Ban },
 }
 
-const StatusCard = ({ registration }) => {
+/**
+ * The first thing a registered member sees: where they stand (status, what is paid, what is left) in one card.
+ * The pay buttons come straight after it, so paying never needs a scroll.
+ */
+const PayHero = ({ registration, ledger, trip, reservation, onlineAvailable, cashAvailable }) => {
+  const { total, paid, balance, settled, part } = ledger
   const meta = REG_STATUS[statusOf(registration)] || REG_STATUS.pending
   const Icon = meta.icon
-  return (
-    <div className={cn('user-text-box rounded-2xl border p-4', meta.cls)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold"><Icon size={16} className="shrink-0" /> {meta.label}</span>
-        <span className="shrink-0 text-[13px] font-semibold opacity-80">{plural(parseInt(registration.seats, 10) || 1, 'seat')}</span>
-      </div>
-      <p className="user-text mt-2 text-[14px] opacity-80">{inr(registration.amountDue)} due · registered under {registration.userName || 'you'}</p>
-    </div>
-  )
-}
-
-const Money = ({ label, value, strong, tone }) => (
-  <div className="flex items-center justify-between gap-3 text-[14px]">
-    <span className="text-ink-muted">{label}</span>
-    <span className={cn('font-semibold', strong ? 'text-[16px]' : '', tone || 'text-ink')}>{value}</span>
-  </div>
-)
-
-/** Payment truth: online = verified `payments` docs; cash = what staff recorded. Shows fee, paid and balance. */
-const PaymentCard = ({ ledger, trip, onlineAvailable, cashAvailable, reservation }) => {
-  const { total, paid, balance, settled, part } = ledger
-  const title = settled ? 'Paid in full' : part ? 'Seat reserved' : 'Payment pending'
-  const tone = settled ? { box: 'border-emerald-200 bg-emerald-50', chip: 'bg-emerald-600', text: 'text-emerald-800' }
-    : part ? { box: 'border-saffron/30 bg-saffron-50', chip: 'bg-saffron', text: 'text-saffron-dark' }
-      : { box: 'border-amber-200 bg-amber-50', chip: 'bg-amber-500', text: 'text-amber-800' }
-  const Icon = settled ? ShieldCheck : part ? CheckCircle2 : Clock3
   const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0
   const due = trip.balanceDueDate ? formatLong(trip.balanceDueDate) : ''
-  const how = [onlineAvailable && 'online', cashAvailable && 'in cash at the FOLK office'].filter(Boolean).join(' or ')
-
+  const how = [onlineAvailable && 'online', cashAvailable && 'in cash'].filter(Boolean).join(' or ')
+  const tone = settled ? 'border-emerald-200 bg-emerald-50' : 'border-saffron/30 bg-saffron-50'
+  const hint = settled ? 'Every rupee is received. See you on the yatra.'
+    : part ? `Pay the rest ${how || 'with the yatra team'}${due ? `, by ${due}` : ', before departure'}.`
+      : reservation > 0 && reservation < total ? `Reserve your seat with ${inr(reservation)}; the balance can follow later.`
+        : 'The yatra team will confirm your seat and arrange payment with you.'
   return (
-    <div className={cn('user-text-box rounded-2xl border p-4', tone.box)}>
-      <div className="flex items-start gap-3">
-        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white', tone.chip)}><Icon size={18} /></span>
+    <div id="my-booking" className={cn('user-text-box scroll-mt-40 rounded-2xl border p-4', tone)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold', meta.cls)}><Icon size={14} className="shrink-0" /> {meta.label}</span>
+        <span className="text-[13px] font-semibold text-ink-muted">{plural(parseInt(registration.seats, 10) || 1, 'seat')}</span>
+      </div>
+      <div className="mt-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className={cn('user-text text-[15px] font-semibold', tone.text)}>{title}</p>
-          <p className="user-text mt-0.5 text-[13.5px] leading-snug text-ink-muted">
-            {settled
-              ? 'Every rupee is received. See you on the yatra.'
-              : part
-                ? `Your seat is held with ${inr(paid)}. ${how ? `Pay the balance ${how}` : 'The team will arrange the balance with you'}${due ? `, by ${due}` : ', before departure'}.`
-                : reservation > 0 && reservation < total
-                  ? `Reserve your seat with ${inr(reservation)}${how ? `, ${how}` : ''}. The balance can follow later.`
-                  : 'The yatra team will confirm your seat and arrange payment with you.'}
-          </p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-ink-muted">{settled ? 'Payment' : 'Balance to pay'}</p>
+          <p className={cn('text-[34px] font-semibold leading-none tracking-tight', settled ? 'text-emerald-700' : 'text-ink')}>{settled ? 'Paid in full' : inr(balance)}</p>
         </div>
+        {settled && <ShieldCheck size={34} className="shrink-0 text-emerald-600" aria-hidden="true" />}
       </div>
       {total > 0 && (
-        <div className="mt-3.5 space-y-2.5 rounded-xl bg-white/80 p-3.5">
-          <div className="h-2 overflow-hidden rounded-full bg-ink/10" role="img" aria-label={`${pct}% paid`}>
+        <div className="mt-3 space-y-1.5">
+          <div className="h-2.5 overflow-hidden rounded-full bg-white" role="img" aria-label={`${pct}% paid`}>
             <div className={cn('h-full rounded-full', settled ? 'bg-emerald-500' : 'bg-saffron')} style={{ width: `${pct}%` }} />
           </div>
-          <Money label="Total fee" value={inr(total)} />
-          <Money label="Paid so far" value={inr(paid)} tone="text-emerald-700" />
-          <div className="border-t border-line pt-2.5"><Money label="Balance" value={inr(balance)} strong tone={balance > 0 ? 'text-saffron-dark' : 'text-emerald-700'} /></div>
+          <p className="text-[13.5px] text-ink-muted">Paid <span className="font-semibold text-emerald-700">{inr(paid)}</span> of <span className="font-semibold text-ink">{inr(total)}</span></p>
         </div>
       )}
+      <p className="user-text mt-2 text-[13px] leading-snug text-ink-muted">{hint}</p>
     </div>
   )
 }
@@ -89,8 +67,7 @@ const RegistrationSummary = ({
   const next = ledger.paid < reservation ? reservation - ledger.paid : balance
   return (
     <div className="space-y-3">
-      <StatusCard registration={registration} />
-      <PaymentCard ledger={ledger} trip={trip} onlineAvailable={onlineAvailable} cashAvailable={cashAvailable} reservation={reservation} />
+      <PayHero registration={registration} ledger={ledger} trip={trip} reservation={reservation} onlineAvailable={onlineAvailable} cashAvailable={cashAvailable} />
 
       {live && balance > 0 && onlineAvailable && (
         <PayAmountPicker paid={ledger.paid} balance={balance} reservation={reservation} busy={payingExisting} onPay={(amount, full) => onPayExisting(full, amount)} />

@@ -3,12 +3,12 @@ import { ArrowRight, Ticket } from 'lucide-react'
 import { Button } from '../../../components/ui'
 
 /** The top-of-page Reserve button. Shows a spinner the moment it is tapped, so a slow sign-in or modal never feels dead. */
-const QuickBookButton = ({ label = 'Reserve your seat', onBook, className = '' }) => {
+const QuickBookButton = ({ label = 'Reserve your seat', onBook, className = '', spin = true }) => {
   const [busy, setBusy] = useState(false)
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
   const click = () => {
-    setBusy(true)
+    if (spin) setBusy(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setBusy(false), 2500)
     onBook?.()
