@@ -145,10 +145,10 @@ function App() {
   // the user lands straight back on the same trip, now able to register.
   const [forceLogin, setForceLogin] = useState(false);
 
-  const setActiveTab = useCallback((tab) => {
+  const setActiveTab = useCallback((tab, opts) => {
     setForceLogin(false)
     const path = tabToPath(tab)
-    startTransition(() => { router.push(path) })
+    startTransition(() => { if (opts?.replace) router.replace(path); else router.push(path) })
   }, [router]);
 
   // Open one trip's landing page at /trip/<slug>.
@@ -183,9 +183,17 @@ function App() {
     const fromUrl = pathToTab(pathname);
     const isStaff = user.role === 'folks_head' || user.role === 'admin';
     if (fromUrl === 'dashboard') {
-      setActiveTab(isStaff ? 'admin' : isResidencyOnlyGuide(user) && user.residencyId ? 'my-residency' : 'dashboard')
+      setActiveTab(isStaff ? 'admin' : isResidencyOnlyGuide(user) && user.residencyId ? 'my-residency' : 'dashboard', { replace: true })
     }
   }, [user, setActiveTab, pathname]);
+
+  // While that landing redirect is pending (we are on "/" but about to move to the staff home), do not mount the
+  // member dashboard first: it fired a whole set of requests and flashed on screen, and then the page "refreshed"
+  // a second time when the real home loaded.
+  const landingTarget = user
+    ? (user.role === 'folks_head' || user.role === 'admin' ? 'admin' : isResidencyOnlyGuide(user) && user.residencyId ? 'my-residency' : 'dashboard')
+    : 'dashboard'
+  const landingPending = !!user && pathToTab(pathname) === 'dashboard' && landingTarget !== 'dashboard' && landedForUid.current !== `${user.uid}:${user.role || ''}`
 
   useEffect(() => { if (user) preloadPages() }, [user])
 
@@ -375,7 +383,7 @@ function App() {
 
   return (
     <MainLayout activeTab={activeTab === 'calendar' ? 'events' : activeTab} setActiveTab={setActiveTab}>
-      {renderContent()}
+      {landingPending ? <Fallback /> : renderContent()}
       {user && <ActivityPing uid={user.uid || user.id} />}
       <ScanningOverlay 
         isOpen={globalScanner.isOpen}

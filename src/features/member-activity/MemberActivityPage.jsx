@@ -13,6 +13,7 @@ const STATUS = {
   never: { label: 'Never opened', tone: 'danger' },
 }
 const ROLE = { admin: 'Admin', folks_head: 'Devotee', devotee: 'FOLK member' }
+const ROLES = [['all', 'Everyone'], ['admin', 'Admins'], ['folks_head', 'Devotees (guides)'], ['devotee', 'FOLK members']]
 const FILTERS = [['all', 'All'], ['online', 'Online now'], ['today', 'Today'], ['week', 'This week'], ['never', 'Never opened']]
 
 const when = (iso) => {
@@ -34,6 +35,7 @@ const MemberActivityPage = () => {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
+  const [role, setRole] = useState('all')
 
   useEffect(() => {
     let live = true
@@ -47,15 +49,20 @@ const MemberActivityPage = () => {
     if (!data) return []
     const term = q.trim().toLowerCase()
     return data.rows.filter((r) => {
+      if (role !== 'all' && r.role !== role) return false
       if (filter === 'online' && r.status !== 'online') return false
       if (filter === 'today' && !['online', 'today'].includes(r.status)) return false
       if (filter === 'week' && !['online', 'today', 'week'].includes(r.status)) return false
       if (filter === 'never' && r.status !== 'never') return false
       return !term || `${r.name} ${r.phone} ${r.guideName}`.toLowerCase().includes(term)
     })
-  }, [data, filter, q])
+  }, [data, filter, q, role])
 
-  const s = data?.summary
+  // Tiles follow the chosen role, so each group's activity reads at a glance.
+  const inRole = useMemo(() => (data ? data.rows.filter((r) => role === 'all' || r.role === role) : []), [data, role])
+  const count = (f) => inRole.filter(f).length
+  const roleCount = (k) => (data ? data.rows.filter((r) => k === 'all' || r.role === k).length : 0)
+
   return (
     <Page width="max-w-5xl" className="pb-10">
       <PageHeader kicker="Team" title="Member activity" description="When each member last logged in and last had the app or website open. Updates every minute." />
@@ -63,10 +70,15 @@ const MemberActivityPage = () => {
       {!data ? <Skeleton className="h-40 rounded-3xl" /> : (
         <>
           <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile label="Online now" value={s.online} tone="bg-leaf-50" />
-            <Tile label="Active today" value={s.today} tone="bg-saffron-50" />
-            <Tile label="Active in 7 days" value={s.week} tone="bg-navy-50" />
-            <Tile label="Never opened" value={s.never} tone="bg-paper-dark" />
+            <Tile label="Online now" value={count((r) => r.status === 'online')} tone="bg-leaf-50" />
+            <Tile label="Active today" value={count((r) => r.status === 'online' || r.status === 'today')} tone="bg-saffron-50" />
+            <Tile label="Active in 7 days" value={count((r) => ['online', 'today', 'week'].includes(r.status))} tone="bg-navy-50" />
+            <Tile label="Never opened" value={count((r) => r.status === 'never')} tone="bg-paper-dark" />
+          </div>
+          <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Show activity of">
+            {ROLES.map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={role === id} onClick={() => setRole(id)} className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] font-semibold ${role === id ? 'bg-navy text-white' : 'bg-white text-ink-soft border border-line'}`}>{label} <span className="opacity-70">{roleCount(id)}</span></button>
+            ))}
           </div>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
