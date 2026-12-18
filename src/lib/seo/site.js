@@ -1,6 +1,6 @@
 import { SITE } from '../../content/site';
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://folkvizag.org').replace(/\/+$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.folkvizag.org').replace(/\/+$/, '');
 export const BACKEND = (process.env.NEXT_PUBLIC_BACKEND_URL || process.env.NEXT_PUBLIC_API_BASE_URL
   || 'https://folk-server-main-production.up.railway.app').replace(/\/+$/, '');
 
@@ -156,7 +156,7 @@ export const fetchResidencies = async ({ fresh = false } = {}) => {
 /** The questions people type into search about a hostel / residency, answered from what the site really offers. */
 export const RESIDENCY_FAQ = [
   { q: 'Is there a hostel or residency for students and working youth in Visakhapatnam (Vizag)?', a: 'Yes. FOLK Vizag, the youth club of the Hare Krishna Movement, Visakhapatnam, runs temple residencies for students and working youth who want a clean, disciplined, devotional place to stay near the temple.' },
-  { q: 'What is the food like at the FOLK residency?', a: 'Pure vegetarian, nutritious and freshly prepared meals, in a clean environment free from unhealthy habits.' },
+  { q: 'What is the food like at the FOLK residency?', a: 'Pure vegetarian sattvic prasadam: simple, nutritious, freshly prepared meals offered to Krishna, in a clean environment free from smoking and drinking.' },
   { q: 'How do I book a stay at a FOLK residency in Vizag?', a: 'Sign in as a FOLK member, open Hostel, choose the residency and send a request with your check-in and check-out dates. The devotee who runs that residency reviews it and approves your stay.' },
   { q: 'Where is the FOLK Vizag residency located?', a: 'Our centre is at Chaitanya Bhavan, Hare Krishna Vaikuntham Cultural Centre, IIM Road, opposite Akshaya Patra Foundation, Gambhiram, Visakhapatnam, Andhra Pradesh 531163. Each residency page lists its own address.' },
   { q: 'Who can stay at a FOLK residency?', a: 'Students and young professionals who want to live in a progressive association with like-minded people and follow a regular, peaceful routine.' },

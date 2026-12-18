@@ -25,15 +25,18 @@ export const detailsComplete = (reg) => {
   return list.slice(0, seats).every((t) => String(t?.name || '').trim() && Number(t?.age) > 0)
 }
 
-export const filterRegistrations = (registrations, { trip, status, method, search }, resolve) => {
+export const guideKeyOf = (r) => r._guideId || r._guideName || ''
+
+export const filterRegistrations = (registrations, { trip, status, method, search, guide = 'all' }, resolve) => {
   const term = search.trim().toLowerCase()
   return (registrations || [])
     .filter((r) => (trip === 'all' ? true : r.tripId === trip))
     .filter((r) => (status === 'all' ? true : regStatusOf(r) === status))
     .filter((r) => (method === 'all' ? true : payMeta(resolve(r).state).rail === method))
+    .filter((r) => (guide === 'all' ? true : guide === 'none' ? !guideKeyOf(r) : guideKeyOf(r) === guide))
     .filter((r) => {
       if (!term) return true
-      return ['userName', 'userPhone', 'userEmail', 'tripTitle']
+      return ['userName', 'userPhone', 'userEmail', 'tripTitle', '_guideName']
         .some((k) => String(r[k] || '').toLowerCase().includes(term))
     })
     .sort((a, b) => (tsToDate(b.createdAt)?.getTime() || 0) - (tsToDate(a.createdAt)?.getTime() || 0))
@@ -85,7 +88,7 @@ export const tripRegStats = (registrations) => {
 
 // The travel manifest staff carry; the office reconciles the cash box against it.
 const EXPORT_HEADERS = [
-  'Name', 'Phone', 'Email', 'Trip', 'Trip Slug', 'Seats',
+  'Name', 'Phone', 'Email', 'FOLK Guide', 'Trip', 'Trip Slug', 'Seats',
   'Amount Due (INR)', 'Payment Method', 'Payment State',
   'Online Verified (INR)', 'Order ID',
   'Cash Collected', 'Cash Amount (INR)', 'Cash Collected On', 'Cash Collected By',
@@ -102,6 +105,7 @@ export const buildExport = (regs, resolve) => ({
       r.userName || '',
       r.userPhone || '',
       r.userEmail || '',
+      r._guideName || '',
       r.tripTitle || '',
       r.tripSlug || '',
       toInt(r.seats) || 1,

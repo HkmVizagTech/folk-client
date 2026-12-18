@@ -2,7 +2,8 @@ import MemberLink from '../../member-profile/MemberLink'
 import React, { useCallback, useEffect, useState } from 'react'
 import { UserMinus, UserPlus, Users } from 'lucide-react'
 import { callApi } from '../../../lib/api'
-import { Button, Switch } from '../../../components/ui'
+import { Button, Pagination, Switch } from '../../../components/ui'
+import { usePagination } from '../../../hooks/usePagination'
 import { Alert, PanelCard } from '../../staff-common/components'
 import AddMembersModal from './AddMembersModal'
 
@@ -16,6 +17,7 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
   const [busyId, setBusyId] = useState('')
+  const pager = usePagination(members || [], { pageSize: 10, resetKey: residencyId })
 
   const load = useCallback(() => callApi('getResidencyMembers', { residencyId }).then(setMembers).catch((e) => setError(e.message)), [residencyId])
   useEffect(() => { load() }, [load])
@@ -40,8 +42,9 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
       {!members ? <p className="text-[14px] text-ink-muted">Loading…</p> : members.length === 0 ? (
         <p className="text-[14px] text-ink-muted">{canManage ? 'No members yet. Add the people who belong to this residency.' : 'No members yet.'}</p>
       ) : (
-        <ul className="divide-y divide-line/70">
-          {members.map((m) => (
+        <>
+        <ul ref={pager.anchorRef} className="scroll-mt-24 divide-y divide-line/70">
+          {pager.pageItems.map((m) => (
             <li key={m.id} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium text-ink">{canManage ? <MemberLink memberId={m.id} className="hover:text-saffron-dark hover:underline">{m.name}</MemberLink> : m.name}</p>
@@ -67,6 +70,8 @@ const MembersPanel = ({ residencyId, isAdmin, canManage, onChanged, addRequest =
             </li>
           ))}
         </ul>
+        <Pagination pager={pager} label="members" sizes={[10, 25, 50]} className="mt-4" />
+        </>
       )}
       {canManage && <AddMembersModal open={adding} residencyId={residencyId} isAdmin={isAdmin} existing={members || []} busy={busyId === 'bulk'} onClose={() => setAdding(false)} onAssign={async (ids, manage) => { if (await assign(ids, isAdmin ? manage : undefined)) setAdding(false) }} />}
     </PanelCard>

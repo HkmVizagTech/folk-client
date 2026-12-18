@@ -3,6 +3,8 @@ import { ArrowRight, History } from 'lucide-react'
 import { callApi } from '../../lib/api'
 import { Badge, Card, Skeleton } from '../../components/ui'
 import { Alert } from '../staff-common/components'
+import Pagination from '../../components/ui/Pagination'
+import { usePagination } from '../../hooks/usePagination'
 import { EmptyState, Page, PageHeader } from '../../components/common'
 
 const ROLE = { admin: 'Admin', folks_head: 'Devotee', devotee: 'FOLK member' }
@@ -38,6 +40,7 @@ const EditHistoryPage = () => {
     return () => { live = false }
   }, [kind, actorId, onlyOthers])
 
+  const pager = usePagination(data?.rows || [], { pageSize: 10, resetKey: `${kind}|${actorId}|${onlyOthers}|${data ? data.rows.length : -1}` })
   const sel = 'h-10 min-w-0 rounded-full border border-line bg-white px-4 text-[13px] font-medium text-ink outline-none focus:border-saffron'
   return (
     <Page width="max-w-4xl" className="pb-10">
@@ -56,8 +59,9 @@ const EditHistoryPage = () => {
         </label>
       </div>
       {!data ? <Skeleton className="h-40 rounded-3xl" /> : data.rows.length === 0 ? <EmptyState icon={History} title="No edits recorded yet" description="Changes made from now on will appear here." /> : (
-        <ul className="space-y-3">
-          {data.rows.map((r) => (
+        <>
+        <ul ref={pager.anchorRef} className="space-y-3 scroll-mt-24">
+          {pager.pageItems.map((r) => (
             <li key={r.id}>
               <Card className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -85,6 +89,8 @@ const EditHistoryPage = () => {
             </li>
           ))}
         </ul>
+        <Pagination pager={pager} label="edits" sizes={[10, 25, 50]} className="mt-4" />
+        </>
       )}
     </Page>
   )

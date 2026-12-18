@@ -9,14 +9,14 @@ import { PayChip, RegStatusBadge } from '../StatusBadges'
 import RegistrationActions from './RegistrationActions'
 import RegistrationDetails from './RegistrationDetails'
 
-const COLUMNS = ['FOLK member', 'Yatra', 'Total', 'Paid', 'Pending', 'Status', 'Actions']
+const COLUMNS = ['FOLK member', 'FOLK guide', 'Yatra', 'Total', 'Paid', 'Pending', 'Status', 'Actions']
 const NUM = new Set(['Total', 'Paid', 'Pending'])
 
 /** The reconciliation table, from xl up. */
 const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions, cash }) => (
-  <Card padded={false} className="hidden overflow-hidden xl:block">
+  <Card padded={false} className="hidden overflow-hidden min-[1600px]:block">
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[960px]">
+      <table className="w-full min-w-[1000px]">
         <thead>
           <tr className="border-b border-line bg-paper text-left text-[12px] font-semibold uppercase tracking-label text-ink-muted">
             {COLUMNS.map((c, i) => (
@@ -45,6 +45,9 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                     </div>
                   </td>
                   <td className="px-3 py-4">
+                    <p className={cn('min-w-[90px] max-w-[150px] text-[14px] user-text', reg._guideName ? 'font-semibold text-ink-soft' : 'text-ink-muted')}>{reg._guideName || 'No guide yet'}</p>
+                  </td>
+                  <td className="px-3 py-4">
                     <div className="min-w-[120px] max-w-[200px] user-text-box">
                       <p className="text-[14px] font-semibold text-ink-soft user-text">{reg.tripTitle || '—'}</p>
                       <p className="text-[12px] text-ink-muted">{toInt(reg.seats) || 1} seat{(toInt(reg.seats) || 1) === 1 ? '' : 's'} · {formatStamp(reg.createdAt)}</p>
@@ -53,7 +56,7 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                   <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-ink">{formatINR(pay.total)}</td>
                   <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-emerald-700">
                     {formatINR(pay.paid)}
-                    <span className="mt-1 block text-[11px] font-medium text-ink-muted">{pay.onlineAmount > 0 ? `${formatINR(pay.onlineAmount)} online` : ''}{pay.onlineAmount > 0 && pay.cashAmount > 0 ? ' · ' : ''}{pay.cashAmount > 0 ? `${formatINR(pay.cashAmount)} offline` : ''}</span>
+                    <span className="ml-auto mt-1 block max-w-[120px] whitespace-normal text-[11px] font-medium leading-tight text-ink-muted">{pay.onlineAmount > 0 ? `${formatINR(pay.onlineAmount)} online` : ''}{pay.onlineAmount > 0 && pay.cashAmount > 0 ? ' · ' : ''}{pay.cashAmount > 0 ? `${formatINR(pay.cashAmount)} offline` : ''}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-4 text-right">
                     <span className={cn('text-[15px] font-semibold', pay.balance > 0 ? 'text-orange-600' : 'text-ink-muted')}>{pay.balance > 0 ? formatINR(pay.balance) : '—'}</span>
@@ -66,7 +69,7 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                     </div>
                   </td>
                   <td className="py-4 pl-3 pr-5">
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[260px] ml-auto">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[240px] ml-auto">
                       <RegistrationActions reg={reg} pay={pay} status={status} expanded={expanded} busy={busy} actions={actions} cash={cash} compact />
                     </div>
                   </td>

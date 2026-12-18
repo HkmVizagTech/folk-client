@@ -1,12 +1,14 @@
-import React from 'react'
-import { Ban, Banknote, CheckCircle2, Hourglass, MessageSquare, Undo2 } from 'lucide-react'
+import React, { useState } from 'react'
+import { Ban, Banknote, CheckCircle2, History, Hourglass, MessageSquare, Undo2 } from 'lucide-react'
 import Button from '../../../../components/ui/Button'
 import { cn } from '../../../../lib/utils'
+import PaymentHistoryModal from './PaymentHistoryModal'
 
 /** Status, cash and note controls for one registration (shared by card and table row). */
 const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash, compact }) => {
   const name = reg.userName || 'registration'
   const who = reg.userName || 'this devotee'
+  const [showHistory, setShowHistory] = useState(false)
   return (
     <>
       {/* Cash actions only for a declared-cash seat, or to undo one staff already recorded. */}
@@ -29,6 +31,14 @@ const RegistrationActions = ({ reg, pay, status, expanded, busy, actions, cash, 
       <Button size="sm" variant="secondary" disabled={busy || status === 'cancelled'} onClick={() => actions.setStatus(reg, 'cancelled')} aria-label={`Cancel ${name}`} title="Cancel" className="min-h-[44px] rounded-xl text-red-600">
         <Ban size={14} /> {!compact && 'Cancel'}
       </Button>
+      <button
+        type="button" onClick={() => setShowHistory(true)} aria-label={`Payment history for ${name}`} title="Payment history"
+        className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-paper-dark text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+      >
+        <History size={16} />
+        {(pay.entries || []).length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-teal-600 px-1 text-[11px] font-semibold text-white">{pay.entries.length}</span>}
+      </button>
+      <PaymentHistoryModal reg={showHistory ? reg : null} pay={pay} onClose={() => setShowHistory(false)} />
       <button
         type="button" onClick={() => actions.toggleNote(reg, expanded)} aria-label={`Staff note for ${name}`} aria-expanded={expanded}
         className={cn(

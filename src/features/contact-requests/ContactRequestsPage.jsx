@@ -3,7 +3,8 @@ import { Check, Inbox, Mail, Phone, RotateCcw } from 'lucide-react'
 import { orderBy, limit, doc, updateDoc, serverTimestamp } from '../../lib/pgstore'
 import { db } from '../../lib/firebase'
 import { useFirestore } from '../../hooks/useFirestore'
-import { Badge, Button, Card, Skeleton } from '../../components/ui'
+import { Badge, Button, Card, Pagination, Skeleton } from '../../components/ui'
+import { usePagination } from '../../hooks/usePagination'
 import { Alert } from '../staff-common/components'
 import { EmptyState, Page, PageHeader } from '../../components/common'
 
@@ -25,6 +26,7 @@ const ContactRequestsPage = () => {
     try { await updateDoc(doc(db, 'contact_messages', m.id), { status, updatedAt: serverTimestamp() }) } catch (e) { setError(e.message || 'Could not update') }
   }
   const items = data.filter((m) => (filter === 'new' ? m.status !== 'done' : m.status === 'done'))
+  const pager = usePagination(items, { pageSize: 10, resetKey: filter })
   const openCount = data.filter((m) => m.status !== 'done').length
 
   return (
@@ -38,8 +40,9 @@ const ContactRequestsPage = () => {
       {loading ? <Skeleton className="h-32 rounded-2xl" /> : items.length === 0 ? (
         <EmptyState icon={Inbox} title={filter === 'new' ? 'No open requests' : 'Nothing marked done yet'} />
       ) : (
-        <ul className="space-y-3">
-          {items.map((m) => (
+        <>
+        <ul ref={pager.anchorRef} className="scroll-mt-24 space-y-3">
+          {pager.pageItems.map((m) => (
             <li key={m.id}>
               <Card className="space-y-2">
                 <div className="flex items-start justify-between gap-3">
@@ -62,6 +65,8 @@ const ContactRequestsPage = () => {
             </li>
           ))}
         </ul>
+        <Pagination pager={pager} label="requests" sizes={[10, 25, 50]} className="mt-4" />
+        </>
       )}
     </Page>
   )
