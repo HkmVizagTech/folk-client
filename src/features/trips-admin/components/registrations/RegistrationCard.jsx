@@ -49,7 +49,12 @@ const RegistrationCard = ({ reg, pay, busy, expanded, actions, cash }) => {
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[14px] text-ink-muted">
             <span>{seats} seat{seats === 1 ? '' : 's'}</span>
-            <span className="text-right font-semibold text-ink-soft">{formatINR(reg.amountDue)} due</span>
+            <span className="text-right text-[12px]">Registered {formatStamp(reg.createdAt)}</span>
+            <div className="col-span-2 grid grid-cols-3 gap-2 rounded-2xl bg-paper p-3 text-center">
+              <div><p className="text-[11px] font-medium text-ink-muted">Total</p><p className="text-[15px] font-semibold text-ink">{formatINR(pay.total)}</p></div>
+              <div><p className="text-[11px] font-medium text-ink-muted">Paid</p><p className="text-[15px] font-semibold text-emerald-700">{formatINR(pay.paid)}</p></div>
+              <div><p className="text-[11px] font-medium text-ink-muted">Pending</p><p className={cn('text-[15px] font-semibold', pay.balance > 0 ? 'text-orange-600' : 'text-ink-muted')}>{pay.balance > 0 ? formatINR(pay.balance) : '—'}</p></div>
+            </div>
             {reg.userPhone && (
               <a href={`tel:${reg.userPhone}`} className="col-span-2 -my-1 flex min-h-[44px] items-center gap-1.5 hover:text-saffron-dark">
                 <Phone size={13} className="shrink-0" /> <span className="user-text">{reg.userPhone}</span>
@@ -58,7 +63,6 @@ const RegistrationCard = ({ reg, pay, busy, expanded, actions, cash }) => {
             {reg.userEmail && (
               <span className="col-span-2 flex items-center gap-1.5 user-text-box"><Mail size={13} className="shrink-0" /> <span className="user-text">{reg.userEmail}</span></span>
             )}
-            <span className="col-span-2 text-[13px] text-ink-muted/70">Registered {formatStamp(reg.createdAt)}</span>
           </div>
           <TravelDetails reg={reg} />
         </div>

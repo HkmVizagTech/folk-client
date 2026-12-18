@@ -95,7 +95,7 @@ const DevoteeFormModal = ({ devotee, isAdmin, existing = [], onSubmit, onClose }
         {runsResidencies && (
           <label className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
             <span><span className="block text-[14px] font-semibold text-ink">Sign in with mobile number</span><span className="block text-[13px] text-ink-muted">They get an SMS code on this number each time they sign in.</span></span>
-            <Switch checked={form.phoneLogin === true} onCheckedChange={(v) => setForm((f) => ({ ...f, phoneLogin: v }))} />
+            <Switch checked={form.phoneLogin !== false} onCheckedChange={(v) => setForm((f) => ({ ...f, phoneLogin: v }))} />
           </label>
         )}
         {runsResidencies ? (

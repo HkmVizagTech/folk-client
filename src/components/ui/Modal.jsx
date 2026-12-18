@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils'
 
 export { Field, inputClass, textareaClass } from './Field'
 
-const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' }
+const WIDTH = { sm: 'sm:max-w-sm', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl', '2xl': 'sm:max-w-6xl' }
 
 /**
  * Accessible dialog on Radix: bottom sheet on phones, centred panel above sm.

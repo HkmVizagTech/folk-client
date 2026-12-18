@@ -9,25 +9,18 @@ import { PayChip, RegStatusBadge } from '../StatusBadges'
 import RegistrationActions from './RegistrationActions'
 import RegistrationDetails from './RegistrationDetails'
 
-const COLUMNS = ['FOLK member', 'Trip', 'Seats', 'Amount', 'Payment', 'Status', 'Registered', 'Actions']
-
-const PaymentNote = ({ pay }) => {
-  if (pay.state === 'cash_collected') return <p className="mt-1 text-[13px] font-semibold text-teal-700 user-text">{formatINR(pay.cashAmount)} · {formatStamp(pay.cashAt)}</p>
-  if (pay.state === 'online_paid' && pay.onlineAmount > 0) return <p className="mt-1 text-[13px] font-semibold text-emerald-700 user-text">{formatINR(pay.onlineAmount)} verified</p>
-  if (pay.state === 'cash_pending') return <p className="mt-1 text-[13px] font-semibold text-orange-600 user-text">to collect at office</p>
-  if (pay.state === 'online_pending' && pay.orderId) return <p className="mt-1 font-mono text-[12px] text-ink-muted user-text" title={pay.orderId}>{pay.orderId}</p>
-  return null
-}
+const COLUMNS = ['FOLK member', 'Yatra', 'Total', 'Paid', 'Pending', 'Status', 'Actions']
+const NUM = new Set(['Total', 'Paid', 'Pending'])
 
 /** The reconciliation table, from xl up. */
 const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions, cash }) => (
   <Card padded={false} className="hidden overflow-hidden xl:block">
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[900px]">
+      <table className="w-full min-w-[960px]">
         <thead>
           <tr className="border-b border-line bg-paper text-left text-[12px] font-semibold uppercase tracking-label text-ink-muted">
             {COLUMNS.map((c, i) => (
-              <th key={c} scope="col" className={cn('px-3 py-3.5', i === 0 && 'pl-5', i === COLUMNS.length - 1 && 'pr-5 text-right')}>{c}</th>
+              <th key={c} scope="col" className={cn('px-3 py-3.5', i === 0 && 'pl-5', NUM.has(c) && 'text-right', i === COLUMNS.length - 1 && 'pr-5 text-right')}>{c}</th>
             ))}
           </tr>
         </thead>
@@ -52,24 +45,29 @@ const RegistrationsTable = ({ registrations, resolve, busyId, noteOpen, actions,
                     </div>
                   </td>
                   <td className="px-3 py-4">
-                    <div className="min-w-[120px] max-w-[210px] user-text-box">
+                    <div className="min-w-[120px] max-w-[200px] user-text-box">
                       <p className="text-[14px] font-semibold text-ink-soft user-text">{reg.tripTitle || '—'}</p>
-                      <p className="font-mono text-[12px] text-ink-muted user-text">{reg.tripSlug || ''}</p>
+                      <p className="text-[12px] text-ink-muted">{toInt(reg.seats) || 1} seat{(toInt(reg.seats) || 1) === 1 ? '' : 's'} · {formatStamp(reg.createdAt)}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-4 text-[15px] font-semibold text-ink-soft">{toInt(reg.seats) || 1}</td>
-                  <td className="whitespace-nowrap px-3 py-4 text-[15px] font-semibold text-ink-soft">{formatINR(reg.amountDue)}</td>
+                  <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-ink">{formatINR(pay.total)}</td>
+                  <td className="whitespace-nowrap px-3 py-4 text-right text-[15px] font-semibold text-emerald-700">
+                    {formatINR(pay.paid)}
+                    <span className="mt-1 block text-[11px] font-medium text-ink-muted">{pay.onlineAmount > 0 ? `${formatINR(pay.onlineAmount)} online` : ''}{pay.onlineAmount > 0 && pay.cashAmount > 0 ? ' · ' : ''}{pay.cashAmount > 0 ? `${formatINR(pay.cashAmount)} cash` : ''}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-right">
+                    <span className={cn('text-[15px] font-semibold', pay.balance > 0 ? 'text-orange-600' : 'text-ink-muted')}>{pay.balance > 0 ? formatINR(pay.balance) : '—'}</span>
+                    <span className="ml-auto mt-1.5 block h-1.5 w-20 overflow-hidden rounded-full bg-paper-dark" aria-hidden="true"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pay.total > 0 ? Math.min(100, Math.round((pay.paid / pay.total) * 100)) : 0}%` }} /></span>
+                  </td>
                   <td className="px-3 py-4">
-                    <div className="min-w-[130px] max-w-[200px] user-text-box">
+                    <div className="flex flex-col items-start gap-1.5">
+                      <RegStatusBadge status={status} />
                       <PayChip pay={pay} />
-                      <PaymentNote pay={pay} />
                     </div>
                   </td>
-                  <td className="px-3 py-4"><RegStatusBadge status={status} /></td>
-                  <td className="whitespace-nowrap px-3 py-4 text-[14px] text-ink-muted">{formatStamp(reg.createdAt)}</td>
                   <td className="py-4 pl-3 pr-5">
-                    <div className="flex flex-wrap items-center justify-end gap-1.5">
-                      <RegistrationActions reg={reg} pay={pay} status={status} expanded={expanded} busy={busy} actions={actions} cash={cash} />
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-[260px] ml-auto">
+                      <RegistrationActions reg={reg} pay={pay} status={status} expanded={expanded} busy={busy} actions={actions} cash={cash} compact />
                     </div>
                   </td>
                 </tr>
