@@ -13,6 +13,9 @@ export const useCashRecording = (user) => {
   const [recordTarget, setRecordTarget] = useState(null)
   const [undoTarget, setUndoTarget] = useState(null)
   const [draft, setDraft] = useState('')
+  const [method, setMethod] = useState('phonepe')
+  const [ref, setRef] = useState('')
+  const [paidOn, setPaidOn] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -20,6 +23,9 @@ export const useCashRecording = (user) => {
     setRecordTarget(reg)
     // Default to what is still owed, so a final payment is one tap.
     setDraft(String(Math.max(0, toNumber(reg.amountDue) - (reg.cashCollected === true ? (toNumber(reg.cashAmount) || toNumber(reg.amountDue)) : 0)) || ''))
+    setMethod('phonepe')
+    setRef('')
+    setPaidOn(new Date().toISOString().slice(0, 10))
     setError('')
   }
 
@@ -35,6 +41,15 @@ export const useCashRecording = (user) => {
       setError('Enter the amount actually received')
       return
     }
+    const reference = ref.trim()
+    if (method !== 'cash' && reference.length < 6) {
+      setError('Enter the UTR or transaction id from the payment (at least 6 characters)')
+      return
+    }
+    // The day it was paid, at the current time of day when that is today (so the history keeps a real time).
+    const day = paidOn ? new Date(`${paidOn}T12:00:00`) : new Date()
+    if (day.getTime() > Date.now() + 36e5) { setError('The payment date cannot be in the future'); return }
+    const at = paidOn === new Date().toISOString().slice(0, 10) ? Date.now() : day.getTime()
     setSaving(true)
     setError('')
     try {
@@ -45,7 +60,7 @@ export const useCashRecording = (user) => {
       await updateDoc(doc(db, 'trip_registrations', recordTarget.id), {
         cashCollected: true,
         cashAmount: before + amount,
-        cashLog: [...log, { amount, at: Date.now(), by }],
+        cashLog: [...log, { amount, at, by, byName: user?.name || '', method, ref: reference }],
         cashCollectedAt: serverTimestamp(),
         cashCollectedBy: user?.uid || user?.name || auth.currentUser?.uid || 'staff',
         updatedAt: serverTimestamp(),
@@ -86,7 +101,7 @@ export const useCashRecording = (user) => {
   }
 
   return {
-    recordTarget, undoTarget, draft, setDraft, saving, error,
+    recordTarget, undoTarget, draft, setDraft, method, setMethod, ref, setRef, paidOn, setPaidOn, saving, error,
     askRecord, askUndo, confirmRecord, confirmUndo,
     cancelRecord: () => { if (!saving) setRecordTarget(null) },
     cancelUndo: () => { if (!saving) setUndoTarget(null) },

@@ -10,7 +10,7 @@ import { capitalize } from '../../lib/format'
 const METHODS = [
   { key: 'all', label: 'All', icon: Layers },
   { key: 'online', label: 'Online', icon: CreditCard },
-  { key: 'cash', label: 'Cash', icon: Banknote },
+  { key: 'cash', label: 'Offline', icon: Banknote },
 ]
 
 const RegistrationFilters = ({ filters, trips, total, onExport }) => (
