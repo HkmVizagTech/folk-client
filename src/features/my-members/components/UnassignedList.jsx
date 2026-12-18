@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { HeartHandshake, MessageCircle, Phone, UserPlus } from 'lucide-react'
-import { Avatar, Badge, Button, Card, Select, Skeleton } from '../../../components/ui'
+import { Avatar, Badge, Button, Card, Pagination, Select, Skeleton } from '../../../components/ui'
+import { usePagination } from '../../../hooks/usePagination'
 import { EmptyState } from '../../../components/common'
 import { stageLabel } from '../../../content/journey'
 import { formatDay, toDate } from '../../../lib/dates'
@@ -58,6 +59,7 @@ const WaitingCard = ({ m, busy, onClaim, canClaim, isAdmin, options, defaultGuid
 
 /** Members nobody guides yet, newest first. */
 const UnassignedList = ({ members, loading, busy, onClaim, canClaim, isAdmin, staff = [], me, defaultGuide }) => {
+  const pager = usePagination(members, { pageSize: 10, resetKey: members.length })
   const options = [
     ...(me?.uid ? [{ id: me.uid, label: 'Me (assign to myself)', short: 'me' }] : []),
     ...staff.filter((s) => s.id !== me?.uid).map((s) => ({ id: s.id, label: s.displayName || 'Guide', short: (s.displayName || 'guide').split(' ')[0] })),
@@ -67,11 +69,18 @@ const UnassignedList = ({ members, loading, busy, onClaim, canClaim, isAdmin, st
     return <EmptyState icon={HeartHandshake} title="Everyone has a guide" description="New members who have not been matched yet will appear here." />
   }
   return (
-    <ul data-reveal className="grid gap-4 lg:grid-cols-2">
-      {members.map((m) => (
-        <li key={m.id}><WaitingCard m={m} busy={busy} onClaim={onClaim} canClaim={canClaim} isAdmin={isAdmin} options={options} defaultGuide={defaultGuide} /></li>
-      ))}
-    </ul>
+    <>
+      <p ref={pager.anchorRef} className="mb-4 scroll-mt-24 rounded-2xl bg-saffron-50 px-4 py-3 text-[15px] text-ink">
+        <strong className="font-display text-[20px] font-semibold">{members.length}</strong>{' '}
+        {members.length === 1 ? 'member is' : 'members are'} waiting for a guide
+      </p>
+      <ul data-reveal className="grid gap-4 lg:grid-cols-2">
+        {pager.pageItems.map((m) => (
+          <li key={m.id}><WaitingCard m={m} busy={busy} onClaim={onClaim} canClaim={canClaim} isAdmin={isAdmin} options={options} defaultGuide={defaultGuide} /></li>
+        ))}
+      </ul>
+      <Pagination pager={pager} label="members" sizes={[10, 20, 50]} className="mt-5" />
+    </>
   )
 }
 
