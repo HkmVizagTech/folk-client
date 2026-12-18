@@ -1,3 +1,4 @@
+import { fromPrice, hasTiers } from '../../lib/tiers'
 import { useMemo } from 'react'
 import { ArrowRight, Calendar, Clock, Compass, MapPin } from 'lucide-react'
 import { Button } from '../../../../components/ui'
@@ -85,7 +86,7 @@ const YatraFeature = ({ trip, seatsLeft, flip, onOpen }) => {
           <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
             {Number(trip.price) > 0 ? (
               <p className="flex items-baseline gap-2">
-                <span className="text-[28px] font-semibold leading-none tracking-tight text-ink">{inr(trip.price)}</span>
+                <span className="text-[28px] font-semibold leading-none tracking-tight text-ink">{hasTiers(trip) && <span className="mr-1.5 text-[14px] font-medium text-ink-muted">From</span>}{inr(fromPrice(trip))}</span>
                 {hasOffer && <span className="text-[14px] text-ink-muted line-through">{inr(trip.originalPrice)}</span>}
                 <span className="text-[12.5px] text-ink-muted">per person</span>
               </p>

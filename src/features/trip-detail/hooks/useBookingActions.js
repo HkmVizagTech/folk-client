@@ -56,6 +56,7 @@ export const useBookingActions = ({
     travellerNotes: (form.travellerNotes || '').trim(),
     emergencyContact: (form.emergencyContact || '').trim(),
     amountDue: total,
+    tier: pricing.tier?.id || null,
     paymentMode: paymentMode === 'cash' ? 'cash' : 'online',
     paymentOrderId: null,
     status: 'pending',

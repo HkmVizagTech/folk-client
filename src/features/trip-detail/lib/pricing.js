@@ -1,11 +1,15 @@
+import { tierOf, tiersOf } from '../../trips/lib/tiers'
+
 export const MAX_SEATS = 20
 
 export const isOnlineEnabled = (trip) => trip?.onlinePaymentEnabled !== false
 export const isCashEnabled = (trip) => trip?.cashPaymentEnabled === true
 
 /** Price figures for `seatsInput` travellers. */
-export const computePricing = (trip, seatsInput) => {
-  const price = Number(trip?.price) || 0
+export const computePricing = (trip, seatsInput, tierId) => {
+  const tiers = tiersOf(trip)
+  const tier = tierOf(trip, tierId)
+  const price = tier ? tier.price : Number(trip?.price) || 0
   // Only a real saving is shown: a stray or smaller number is ignored.
   const originalPrice = Number(trip?.originalPrice) || 0
   const advance = Number(trip?.advanceAmount) || 0
@@ -13,7 +17,7 @@ export const computePricing = (trip, seatsInput) => {
   const total = price * seats
   const payNow = advance > 0 ? Math.min(advance * seats, total || advance * seats) : total
   return {
-    price, originalPrice, hasOffer: originalPrice > price, advance, seats, total, payNow,
+    price, tiers, tier, originalPrice, hasOffer: !tiers.length && originalPrice > price, advance, seats, total, payNow,
     balance: Math.max(0, total - payNow),
   }
 }

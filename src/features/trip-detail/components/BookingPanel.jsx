@@ -20,7 +20,16 @@ const Price = ({ pricing, modes, dueDate }) => {
     <div className="user-text-box space-y-4 px-5 pb-1 pt-6 sm:px-7 sm:pt-7">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-muted">{price > 0 ? 'Price per person' : 'Contribution'}</p>
-        {price > 0 ? (
+        {pricing.tiers?.length > 1 ? (
+          <ul className="mt-2 space-y-2">
+            {pricing.tiers.map((t) => (
+              <li key={t.id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
+                <span className="text-[14px] font-semibold text-ink">{t.label}</span>
+                <span className="whitespace-nowrap text-[24px] font-semibold leading-none text-ink">{inr(t.price)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : price > 0 ? (
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-[40px] font-semibold leading-none tracking-tight text-ink">{inr(price)}</span>
             {hasOffer && <span className="text-[17px] text-ink-muted line-through">{inr(originalPrice)}</span>}

@@ -1,3 +1,4 @@
+import { tierOf } from './tiers'
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0)
 
 /**
@@ -27,7 +28,7 @@ export const ledgerOf = (reg, payments = []) => {
 /** The reservation (advance) for this registration, never above the fee. */
 export const reservationOf = (trip, reg) => {
   const seats = parseInt(reg?.seats, 10) || 1
-  const price = num(trip?.price)
+  const price = tierOf(trip, reg?.tier)?.price ?? num(trip?.price)
   const advance = num(trip?.advanceAmount)
   return advance > 0 ? Math.min(advance * seats, price * seats) : price * seats
 }

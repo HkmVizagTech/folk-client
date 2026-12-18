@@ -1,5 +1,5 @@
 import React from 'react'
-import { Banknote, CreditCard } from 'lucide-react'
+import { Banknote, CreditCard, Plus, Trash2 } from 'lucide-react'
 import { Field, Input, Select } from '../../../../components/ui/Field'
 import Switch from '../../../../components/ui/Switch'
 import { TRIP_STATUSES } from '../../lib/constants'
@@ -16,6 +16,8 @@ const NumberInput = ({ value, onChange, placeholder }) => (
 const PricingSection = () => {
   const { form, setField, errors, showErrors } = useEditor()
   const err = (k) => (showErrors ? errors[k] : '')
+  const tiers = form.priceTiers || []
+  const setTier = (i, k, v) => setField('priceTiers', tiers.map((t, j) => (j === i ? { ...t, [k]: v } : t)))
   const noRails = !form.onlinePaymentEnabled && !form.cashPaymentEnabled
 
   return (
@@ -34,8 +36,8 @@ const PricingSection = () => {
       </Field>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Price (₹ per person)" error={err('price')}>
-          <NumberInput value={form.price} onChange={(v) => setField('price', v)} placeholder="7500" />
+        <Field label="Price (₹ per person)" error={err('price')} hint={tiers.length > 1 ? 'Set from the lowest category below' : undefined}>
+          <NumberInput value={tiers.length > 1 ? Math.min(...tiers.map((t) => Number(t.price) || 0)) : form.price} onChange={(v) => setField('price', v)} placeholder="7500" />
         </Field>
         <Field label="Actual cost (₹)" hint="Shown struck through">
           <NumberInput value={form.originalPrice} onChange={(v) => setField('originalPrice', v)} placeholder="1300" />
@@ -55,6 +57,21 @@ const PricingSection = () => {
           </Select>
         </Field>
       </div>
+
+      <FieldGroup label="Price categories (optional)">
+        <div className="space-y-3">
+          <p className="text-[13px] text-ink-muted">Charge different fees to different people, for example Student and Working professional. Members pick their category when they book; you can change it later. The reservation amount is the same for all.</p>
+          {tiers.map((t, i) => (
+            <div key={i} className="grid grid-cols-[1fr_120px_44px] items-center gap-2">
+              <Input value={t.label} onChange={(e) => setTier(i, 'label', e.target.value)} placeholder="Student" aria-label="Category name" />
+              <NumberInput value={t.price} onChange={(v) => setTier(i, 'price', v)} placeholder="6500" />
+              <button type="button" aria-label="Remove category" onClick={() => setField('priceTiers', tiers.filter((_, j) => j !== i))} className="flex h-11 w-11 items-center justify-center rounded-full bg-paper-dark text-ink-muted hover:text-red-600"><Trash2 size={16} /></button>
+            </div>
+          ))}
+          {err('priceTiers') && <p role="alert" className="text-[13px] text-red-600">{err('priceTiers')}</p>}
+          <button type="button" onClick={() => setField('priceTiers', [...tiers, { id: '', label: '', price: '' }])} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink hover:bg-paper-dark"><Plus size={16} /> Add a category</button>
+        </div>
+      </FieldGroup>
 
       <FieldGroup label="Registrations">
         <div className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-line bg-white px-4">
