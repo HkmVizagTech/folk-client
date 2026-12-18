@@ -30,6 +30,7 @@ const UnassignedList = ({ members, loading, busy, onClaim, canClaim }) => {
                   <Badge tone="leaf" size="sm">{stageLabel(m.stage)}</Badge>
                   {joinedText(m) && <span>{joinedText(m)}</span>}
                 </p>
+                {m.spiritualGuideName && <p className="user-text mt-1 text-[13px] text-ink-soft">Says their guide is {m.spiritualGuideName}</p>}
                 {(m.college || m.course) && <p className="user-text mt-1 text-[13px] text-ink-soft">{[m.course, m.college].filter(Boolean).join(' · ')}</p>}
               </div>
             </div>
