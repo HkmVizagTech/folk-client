@@ -12,7 +12,7 @@ const CoverField = () => {
   const { form, up, media } = useEditor()
   const busy = !!up.uploads.cover
   return (
-    <FieldGroup label="Cover image" hint="Landscape 16:10 · card and trip page" error={!busy ? up.uploadErrors.cover : ''}>
+    <FieldGroup label="Cover image" hint="Exactly 16:10 (1920×1200 px) · shown on the yatra card, the yatras page and the trip page" error={!busy ? up.uploadErrors.cover : ''}>
       <div className="flex flex-col gap-4 sm:flex-row">
         <div className="flex aspect-[16/10] w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-paper sm:w-56">
           {form.coverImage
@@ -44,7 +44,7 @@ const GalleryField = () => {
   const gallery = form.gallery || []
   const blocked = up.galleryBusy || !up.uploadsConfigured
   return (
-    <FieldGroup label="Gallery" hint={`${gallery.length}/${GALLERY_MAX} images`} error={!up.galleryBusy ? up.uploadErrors.gallery : ''}>
+    <FieldGroup label="Gallery" hint={`${gallery.length}/${GALLERY_MAX} images · landscape 16:10 (1600×1000 px) so they sit perfectly in the photo grid`} error={!up.galleryBusy ? up.uploadErrors.gallery : ''}>
       <div className="columns-2 gap-3 sm:columns-3">
         {gallery.map((src, i) => (
           <div key={`${src}-${i}`} className="relative mb-3 break-inside-avoid overflow-hidden rounded-2xl border border-line bg-paper">

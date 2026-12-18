@@ -44,7 +44,7 @@ const Fact = ({ icon: Icon, label, tone, children }) => (
 
 // Collage shapes by photo count (the first photo always leads and is the only one on phones).
 const SHAPE = {
-  1: { grid: '', lead: '' },
+  1: { grid: 'lg:max-w-5xl', lead: '' },
   2: { grid: 'sm:grid-cols-2', lead: '' },
   3: { grid: 'sm:grid-cols-3 sm:grid-rows-2', lead: 'sm:col-span-2 sm:row-span-2' },
   5: { grid: 'sm:grid-cols-4 sm:grid-rows-2', lead: 'sm:col-span-2 sm:row-span-2' },
@@ -57,11 +57,11 @@ const Collage = ({ photos, total, title, slug, onOpen }) => {
   const shape = SHAPE[n] || SHAPE[1]
   return (
     <div className="relative">
-      <div className={`grid h-[300px] gap-3 sm:h-[400px] lg:h-[500px] ${shape.grid}`}>
+      <div className={`grid gap-3 ${shape.grid}`}>
         {shown.map((src, i) => (
           <button
             key={`${src}-${i}`} type="button" onClick={() => onOpen(i)} aria-label={`Open photo ${i + 1} of ${total}`}
-            className={`group relative min-h-0 min-w-0 overflow-hidden rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 ${i === 0 ? shape.lead : 'hidden sm:block'}`}
+            className={`group relative min-h-0 min-w-0 overflow-hidden rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 ${i === 0 ? `aspect-[16/10] ${n > 1 ? 'sm:aspect-auto' : ''} ${shape.lead}` : 'hidden aspect-[16/10] sm:block'}`}
           >
             <Photo
               src={src} alt={i === 0 && title ? `${title} photo` : ''} tone={surfaceFor(`${slug}-${i}`)}
@@ -105,7 +105,7 @@ const TripHero = ({ trip, status, pricing, placeCount, registrationClosed, photo
 
   return (
     <section ref={ref} className={`relative bg-paper ${publicView ? 'pt-24 sm:pt-28' : 'pt-8 sm:pt-10'}`}>
-      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8">
+      <div className="mx-auto w-full max-w-[1680px] px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8 2xl:px-12">
         <button
           data-hero type="button" onClick={onBack}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink transition-colors hover:border-ink/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"

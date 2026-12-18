@@ -33,6 +33,9 @@ const Donate = lazyPage(() => import('./features/donate'))
 const WeeklySchedule = lazyPage(() => import('./features/weekly-schedule'))
 const Residencies = lazyPage(() => import('./features/residencies'))
 const ContactRequests = lazyPage(() => import('./features/contact-requests'))
+import ActivityPing from './features/member-activity/ActivityPing'
+const MemberActivity = lazyPage(() => import('./features/member-activity'))
+const EditHistory = lazyPage(() => import('./features/edit-history'))
 const SiteContent = lazyPage(() => import('./features/site-content'))
 const MyResidency = lazyPage(() => import('./features/my-residency'))
 const Stay = lazyPage(() => import('./features/rent'))
@@ -55,6 +58,8 @@ const TAB_TO_PATH = {
   courses: '/courses',
   reports: '/reports',
   messages: '/messages',
+  activity: '/activity',
+  'edit-history': '/edit-history',
   events: '/events',
   dashboard: '/',
   sadhana: '/sadhana',
@@ -305,6 +310,10 @@ function App() {
         return <UserRoleGuard allowedRoles={['admin']}><SiteContent setActiveTab={setActiveTab} /></UserRoleGuard>
       case 'messages':
         return <UserRoleGuard allowedRoles={['admin']}><ContactRequests /></UserRoleGuard>
+      case 'activity':
+        return <UserRoleGuard allowedRoles={['admin']}><MemberActivity /></UserRoleGuard>
+      case 'edit-history':
+        return <UserRoleGuard allowedRoles={['admin']}><EditHistory /></UserRoleGuard>
       case 'residencies':
         return <UserRoleGuard allowedRoles={['admin']}><Residencies /></UserRoleGuard>
       case 'my-residency':
@@ -367,6 +376,7 @@ function App() {
   return (
     <MainLayout activeTab={activeTab === 'calendar' ? 'events' : activeTab} setActiveTab={setActiveTab}>
       {renderContent()}
+      {user && <ActivityPing uid={user.uid || user.id} />}
       <ScanningOverlay 
         isOpen={globalScanner.isOpen}
         onClose={() => setGlobalScanner({ ...globalScanner, isOpen: false })}

@@ -35,7 +35,7 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
   const pastRoutes = useMemo(() => routesFrom(data.completed.slice(0, 4)), [data.completed])
 
   const content = (
-    <Page width="max-w-7xl" className="pb-12">
+    <Page width="max-w-[1680px]" className="pb-12 min-[1500px]:w-full">
       <YatraStyles />
       <YatraHero
         featured={featured}
@@ -84,7 +84,7 @@ const TripsPage = ({ openTrip, setActiveTab, onLoginClick, isPublicView = false 
   if (isPublicView) {
     return (
       <PublicLayout path="/trips" onLoginClick={onLoginClick}>
-        <div className="mx-auto max-w-7xl px-4 pb-8 pt-28 sm:px-6 sm:pt-32 lg:px-8">{content}</div>
+        <div className="mx-auto max-w-[1680px] px-4 pb-8 pt-28 sm:px-6 sm:pt-32 lg:px-8 2xl:px-12">{content}</div>
       </PublicLayout>
     )
   }

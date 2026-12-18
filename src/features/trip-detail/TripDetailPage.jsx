@@ -120,12 +120,12 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
       />
 
       <div className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto max-w-[1680px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 2xl:px-12">
           <NoticeBanner notice={notice} onDismiss={() => setNotice(null)} />
 
           <div className="user-text-box grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-10">
             <aside data-reveal className="min-w-0 lg:order-2">
-              <div className="lg:sticky lg:top-6">
+              <div className="lg:sticky lg:top-24">
                 <BookingRail
                   trip={trip} pricing={pricing} modes={modes} capacity={data.capacity} seatsTaken={data.seatsTaken} seatsLeft={data.seatsLeft}
                   user={user} registration={myRegistration} blockedReason={blockedReason}
@@ -136,7 +136,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
             </aside>
 
             <div className="min-w-0 space-y-10 sm:space-y-14 lg:order-1 lg:col-span-2">
-              <SectionNav items={navItems} topClass={isPublicView ? 'top-[70px]' : 'top-0'} />
+              <SectionNav items={navItems} topClass={isPublicView ? 'top-[70px]' : 'top-[57px] sm:top-[65px]'} />
               {hasNoContent(trip, content) && <ComingSoon />}
               {trip.description && <AboutSection description={trip.description} />}
               <PlacesSection locations={content.locations} tripTitle={trip.title} />
