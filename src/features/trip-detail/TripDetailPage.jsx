@@ -2,13 +2,15 @@ import { useMemo, useState } from 'react'
 import { Page } from '../../components/common'
 import PublicTopBar from '../trips/components/PublicTopBar'
 import YatraStyles from '../trips/components/YatraStyles'
-import { waNumber } from '../trips/lib/format'
+import { inr, waNumber } from '../trips/lib/format'
+import { fromPrice, hasTiers } from '../trips/lib/tiers'
 import { useTripDetailData } from './hooks/useTripDetailData'
 import { useBookingForm } from './hooks/useBookingForm'
 import { useBookingActions } from './hooks/useBookingActions'
 import { useLightbox } from './hooks/useLightbox'
 import { buildWhatsappHref, getTripContent, hasNoContent, pickOtherTrips } from './lib/content'
 import { buildFaq } from './lib/faq'
+import { bookLabel } from './lib/pricing'
 import { getEditions } from './lib/editions'
 import { reservationOf } from '../trips/lib/ledger'
 import { getBlockedReason, isLive } from './lib/registration'
@@ -19,6 +21,8 @@ import NoticeBanner from './components/NoticeBanner'
 import BookingRail from './components/BookingRail'
 import BookingModal from './components/BookingModal'
 import MobileBookBar from './components/MobileBookBar'
+import TopBookBar from './components/TopBookBar'
+import QuickBookButton from './components/QuickBookButton'
 import QuickPhoneLogin from './components/QuickPhoneLogin'
 import ComingSoon from './components/ComingSoon'
 import AboutSection from './components/AboutSection'
@@ -67,8 +71,10 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   const lightbox = useLightbox(photos.length)
   const openUrl = (url) => lightbox.open(Math.max(0, photos.indexOf(url)))
 
+  // Set once the trip has loaded; the shell reads it for the public header.
+  let topAction = null
   const shell = (children) => (isPublicView
-    ? <div className="min-h-screen bg-paper"><PublicTopBar onLoginClick={onLoginClick} />{children}</div>
+    ? <div className="min-h-screen bg-paper"><PublicTopBar onLoginClick={onLoginClick} action={topAction} />{children}</div>
     : children)
   const goBack = () => setActiveTab?.('trips')
 
@@ -90,6 +96,9 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   const otherTrips = pickOtherTrips(data.allTrips, trip, data.isStaff)
   const startBooking = () => (user ? setModalOpen(true) : setLoginOpen(true))
   const showMobileBar = isPublicView && !blockedReason && !isLive(myRegistration)
+  const canBookNow = !blockedReason && !isLive(myRegistration)
+  const bookText = user ? bookLabel(modes, 'Book & pay') : 'Reserve a seat'
+  topAction = isPublicView && canBookNow ? <QuickBookButton label={bookText} onBook={startBooking} className="h-10 px-4 sm:h-11 sm:px-5" /> : null
 
   const summaryProps = {
     trip, payment: data.myPayment, isPaid: data.isPaid, isCashRegistration: data.isCashRegistration,
@@ -113,6 +122,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
   const page = (
     <Page width="max-w-none" className={isPublicView ? '' : BLEED} revealKey={trip.id}>
       <YatraStyles />
+      {!isPublicView && canBookNow && <TopBookBar title={trip.title} priceLabel={pricing.price > 0 ? `${hasTiers(trip) ? 'From ' : ''}${inr(fromPrice(trip) || pricing.price)} per person` : 'By seva'} label={bookText} onBook={startBooking} />}
       <TripHero
         trip={trip} status={status} pricing={pricing} placeCount={content.locations.length}
         registrationClosed={registrationClosed} photos={photos.slice(0, 5)} photoCount={photos.length} onOpenPhoto={lightbox.open}
@@ -125,7 +135,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
 
           <div className="user-text-box grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-10">
             <aside data-reveal className="min-w-0 lg:order-2">
-              <div className="lg:sticky lg:top-24">
+              <div className={isPublicView ? 'lg:sticky lg:top-24' : 'lg:sticky lg:top-36'}>
                 <BookingRail
                   trip={trip} pricing={pricing} modes={modes} capacity={data.capacity} seatsTaken={data.seatsTaken} seatsLeft={data.seatsLeft}
                   user={user} registration={myRegistration} blockedReason={blockedReason}
@@ -136,7 +146,7 @@ const TripDetailPage = ({ slug, openTrip, setActiveTab, onLoginClick, isPublicVi
             </aside>
 
             <div className="min-w-0 space-y-10 sm:space-y-14 lg:order-1 lg:col-span-2">
-              <SectionNav items={navItems} topClass={isPublicView ? 'top-[70px]' : 'top-[57px] sm:top-[65px]'} />
+              <SectionNav items={navItems} topClass={isPublicView ? 'top-[70px]' : 'top-[113px] sm:top-[121px]'} />
               {hasNoContent(trip, content) && <ComingSoon />}
               {trip.description && <AboutSection description={trip.description} />}
               <PlacesSection locations={content.locations} tripTitle={trip.title} />
